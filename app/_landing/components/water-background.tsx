@@ -41,7 +41,8 @@ export function WaterBackground({
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = matchMedia("(any-hover: hover) and (any-pointer: fine)");
     const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
+    // The displacement map is written and read back on every active frame.
+    const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return;
 
     let width = 0;
