@@ -19,6 +19,8 @@ type WaterTap = {
 const simulationStep = 1000 / 60;
 const tapMovement = 10;
 const tapDuration = 500;
+const activationImpulse = 1;
+const activationRadius = 72;
 const rippleIntensity = 0.8;
 const spreadResponse = 0.06;
 const refractionScale = 28 * rippleIntensity;
@@ -84,6 +86,7 @@ export function WaterBackground({
     let motionOrigin: WaterPoint | null = null;
     let pendingTap: WaterTap | null = null;
     let visible = true;
+    let activated = false;
 
     function stop() {
       cancelAnimationFrame(frame);
@@ -94,6 +97,7 @@ export function WaterBackground({
       spread = 1;
       targetSpread = 1;
       restingTime = 0;
+      activated = false;
       motionOrigin = null;
       current.fill(0);
       previous.fill(0);
@@ -205,7 +209,8 @@ export function WaterBackground({
       }
       // Dissipate travelling waves while briefly preserving fresh cursor disturbances.
       // Fade both time levels together so this does not inject a new impulse.
-      const decay = 1 - Math.exp(-simulationStep / 900);
+      // A tap needs time to reach the distant faces, especially on narrow screens.
+      const decay = 1 - Math.exp(-simulationStep / (activated ? 1900 : 900));
       const cooling = Math.exp(-simulationStep / 180);
       for (let i = 0; i < current.length; i++) {
         const retention = 1 - decay * (1 - sourceActivity[i]);
@@ -274,15 +279,16 @@ export function WaterBackground({
         lastPoint &&
         Math.hypot(target.x - lastPoint.x, target.y - lastPoint.y) > 0.01;
       restingTime = following ? 0 : restingTime + elapsed;
+      const fadeDuration = activated ? 3200 : 1800;
       if (
         !following &&
-        (energy < 0.001 || (restingTime >= 1800 && strength < 0.001))
+        (energy < 0.001 || (restingTime >= fadeDuration && strength < 0.001))
       ) {
         stop();
         return;
       }
 
-      const tail = 1 - smoothstep(restingTime / 1800);
+      const tail = 1 - smoothstep(restingTime / fadeDuration);
       const envelope = Math.min(1, energy / 0.035) * tail;
       strength += (envelope - strength) * (1 - Math.exp(-elapsed / 110));
       if (useGPU) {
@@ -300,8 +306,8 @@ export function WaterBackground({
       frame = requestAnimationFrame(paint);
     }
 
-    function disturb(x: number, y: number, strength: number) {
-      const radius = 5;
+    function disturb(x: number, y: number, strength: number, radius = 5) {
+      const falloff = (8 * radius * radius) / 25;
       for (let oy = -radius; oy <= radius; oy++) {
         for (let ox = -radius; ox <= radius; ox++) {
           const px = Math.round(x) + ox;
@@ -309,7 +315,7 @@ export function WaterBackground({
           if (px < 1 || px >= width - 1 || py < 1 || py >= height - 1) continue;
           const dx = px - x;
           const dy = py - y;
-          const weight = Math.exp(-(dx * dx + dy * dy) / 8);
+          const weight = Math.exp(-(dx * dx + dy * dy) / falloff);
           const i = py * width + px;
           current[i] += weight * strength;
           sourceActivity[i] = Math.max(sourceActivity[i], weight);
@@ -420,7 +426,14 @@ export function WaterBackground({
     }
 
     function rippleAt(point: WaterPoint) {
-      disturb(point.x, point.y, 0.4);
+      activated = true;
+      // Keep the initial reach in CSS pixels rather than shrinking with the grid.
+      disturb(
+        point.x,
+        point.y,
+        activationImpulse,
+        Math.max(5, Math.round(activationRadius / cellSize)),
+      );
       targetSpread = 1;
       restingTime = 0;
       if (!frame) frame = requestAnimationFrame(paint);
