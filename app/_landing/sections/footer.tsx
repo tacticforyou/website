@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Actions } from "../components/actions";
 import { Art, Portrait, Wave } from "../components/art";
 import { BackToTopLink } from "../components/back-to-top-link";
 import { Tagline } from "../components/tagline";
 import { StudioWordmark } from "../components/studio-wordmark";
 import { FooterWaterBackground } from "../components/footer-water-background";
-import { contact, ui } from "../server-copy";
+import { blog, contact, ui } from "../server-copy";
 
 function FooterColumn({
   title,
@@ -39,6 +40,9 @@ export function Footer() {
         <Tagline />
         <div className="mx-auto mt-[calc(106*var(--u))] grid min-h-[calc(210*var(--u))] w-full max-w-[calc(1117*var(--u))] grid-cols-4 gap-x-[min(12.44%,calc(139*var(--u)))] text-start studio-mobile:mt-12 studio-mobile:grid-cols-2 studio-mobile:gap-x-4 studio-mobile:gap-y-6 studio-tablet:contents">
           <FooterColumn title={ui.quickAccess}>
+            <li>
+              <Link href="/blog">{blog.title}</Link>
+            </li>
             <li>
               <a href="#top">{ui.home}</a>
             </li>

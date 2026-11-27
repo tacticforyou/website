@@ -6,6 +6,26 @@ export const navigation = [
   { label: "تماس با ما", href: "#contact" },
 ] as const;
 
+export const blog = {
+  title: "یادداشت‌ها",
+  heading: "درباره طراحی و کار دیجیتال",
+  description:
+    "یادداشت‌های کاربردی درباره تجربه کاربر، محتوای روشن و همکاری بهتر در پروژه‌های دیجیتال.",
+  allArticles: "همه یادداشت‌ها",
+  readingTime: "دقیقه مطالعه",
+  editorial: "تیم تاکتیک",
+  published: "انتشار",
+  updated: "به‌روزرسانی",
+  empty: "هنوز یادداشتی منتشر نشده است.",
+  loading: "در حال بارگذاری یادداشت…",
+  feed: "دریافت خوراک RSS",
+  contact: "درباره پروژه‌تان صحبت کنیم",
+  next: "یادداشت‌های دیگر",
+  outro: "از خواندن تا اجرا",
+  outroDescription:
+    "اگر مسئله‌ای مشابه در کسب‌وکارتان دارید، می‌توانیم درباره مسیر حل آن صحبت کنیم.",
+} as const;
+
 export const contact = {
   email: "Tacticforyou@gmail.com",
   phone: "+98 912 332 0019",

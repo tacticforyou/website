@@ -4,6 +4,7 @@ import { getCopy } from "@/lib/i18n/messages";
 
 export const {
   navigation,
+  blog,
   contact,
   approaches,
   services,

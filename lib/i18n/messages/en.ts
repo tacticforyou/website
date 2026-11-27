@@ -17,6 +17,26 @@ export const navigation = [
   { label: "Contact", href: "#contact" },
 ] as const satisfies Translation<typeof fa.navigation>;
 
+export const blog = {
+  title: "Journal",
+  heading: "Notes on design and digital products",
+  description:
+    "Practical perspectives on positioning, product decisions, and responsible AI workflows.",
+  allArticles: "All articles",
+  readingTime: "min read",
+  editorial: "Tactic editorial",
+  published: "Published",
+  updated: "Updated",
+  empty: "No articles have been published yet.",
+  loading: "Loading article…",
+  feed: "Subscribe via RSS",
+  contact: "Discuss your project",
+  next: "Other articles",
+  outro: "Put the idea to work",
+  outroDescription:
+    "Working through a similar question? We can help you decide what to build and where to start.",
+} as const satisfies Translation<typeof fa.blog>;
+
 export const contact = {
   email: "Tacticforyou@gmail.com",
   phone: "+98 912 332 0019",

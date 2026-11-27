@@ -44,6 +44,29 @@ npm run format:check
 
 See [AGENTS.md](AGENTS.md) for project conventions and the planned Payload field mapping.
 
+## Independent blog publications
+
+The shared blog UI is at `/blog`; articles use `/blog/<slug>`. Persian articles live in `content/blog/fa/` and English articles in `content/blog/en/`. These are independently authored publications. Matching slugs do not imply a translation, neither language falls back to the other, and article language switches always lead to the other publication's `/blog` index. Blog metadata and sitemap entries do not declare language counterparts.
+
+Each Markdown filename must match its lowercase, hyphen-separated slug. Use this front matter, with quoted ISO calendar dates:
+
+```yaml
+title: A descriptive article title
+slug: a-descriptive-article-title
+description: A short standalone summary.
+category: Product design
+status: draft
+publishedAt: "2026-11-27"
+# Optional, on or after publishedAt:
+# updatedAt: "2026-11-27"
+```
+
+Write a nonempty plain Markdown body below the front matter, starting body headings at level 2. Set `status: published` to expose an article in that deployment's list, detail routes, sitemap, and `/blog/feed.xml`. Publication is controlled explicitly by status; `publishedAt` is a date, not a scheduling mechanism. The list sorts newest first, then by slug for equal dates. Reading time is an estimate derived from word count. No author identities or translation relationships are inferred from content files.
+
+Read articles through `lib/content/articles.ts`. `ArticleRepository` in `lib/content/types.ts` is the page-facing boundary; the Markdown adapter validates and normalizes source records. Future Payload (Persian) and Sanity (English) adapters belong behind that boundary, with publication filtering preserved. Neither CMS is connected now. Markdown edits require redeployment in production; restart local previews if a cached read retains old content.
+
+Production canonicals, article structured data, and feed URLs use `SITE_URL`. Local feeds use their corresponding localhost port while previews remain `noindex` with no canonical URL and an empty sitemap. A production preview without `SITE_URL` does not expose a feed. The existing branded share image is used for blog social metadata; articles currently have no cover-image requirement. The six initial articles are original editorial content prepared for review, dated on their authoring day. No external research, customer statistics, or case-study claims are presented as evidence.
+
 ## Docker and Hamravesh Darkube
 
 The root `Dockerfile` builds Next.js standalone output with Node.js 22 and runs `node server.js` as the non-root `node` user. The final image contains the traced server dependencies, both languages' Markdown files, `public/`, and `.next/static/`. No CMS or database service is required. Local environment files, Git history, and build output are excluded by `.dockerignore`.

@@ -36,7 +36,9 @@ export default function configure(phase: string): NextConfig {
     outputFileTracingIncludes: {
       "/": ["./content/projects/**/*.md"],
       "/projects/*": ["./content/projects/**/*.md"],
-      "/sitemap.xml": ["./content/projects/**/*.md"],
+      "/blog": ["./content/blog/**/*.md"],
+      "/blog/*": ["./content/blog/**/*.md"],
+      "/sitemap.xml": ["./content/projects/**/*.md", "./content/blog/**/*.md"],
     },
     turbopack: {
       rules: {

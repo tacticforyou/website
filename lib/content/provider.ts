@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { locales } from "../i18n/locales";
 import { readContentSource } from "./config";
 import { createMarkdownProjectRepository } from "./providers/markdown";
-import type { ProjectRepository } from "./types";
+import { createMarkdownArticleRepository } from "./providers/markdown-articles";
+import type { ArticleRepository, ProjectRepository } from "./types";
 
 readContentSource(process.env.CONTENT_SOURCE);
 
@@ -14,3 +15,6 @@ export const projectRepository: ProjectRepository =
     join(process.cwd(), "content", "projects"),
     locales,
   );
+
+export const articleRepository: ArticleRepository =
+  createMarkdownArticleRepository(join(process.cwd(), "content", "blog"));

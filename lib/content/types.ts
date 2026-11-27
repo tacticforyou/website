@@ -10,7 +10,8 @@ export type ProjectImage = {
 };
 
 // Add native rich-text formats when their provider and renderer ship together.
-export type ProjectBody = { format: "markdown"; value: string };
+export type ContentBody = { format: "markdown"; value: string };
+export type ProjectBody = ContentBody;
 
 export type Project = {
   title: string;
@@ -26,4 +27,21 @@ export interface ProjectRepository {
   getProjectBySlug(slug: string, locale: Locale): Promise<Project | null>;
   // Publication metadata is separate from fetching another language's full content.
   getPublishedProjectLocales(slug: string): Promise<Locale[]>;
+}
+
+export type Article = {
+  locale: Locale;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  publishedAt: string;
+  updatedAt?: string;
+  body: ContentBody;
+};
+
+/** Independent publications. A matching slug never establishes a translation. */
+export interface ArticleRepository {
+  getPublishedArticles(locale: Locale): Promise<Article[]>;
+  getArticleBySlug(slug: string, locale: Locale): Promise<Article | null>;
 }

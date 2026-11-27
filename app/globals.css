@@ -77,4 +77,36 @@
   .markdown :where(ol) {
     @apply list-decimal;
   }
+
+  .blog-prose {
+    @apply space-y-6 text-lg leading-9;
+  }
+
+  .blog-prose :where(h2) {
+    @apply mt-12 mb-5 text-2xl leading-relaxed font-bold;
+  }
+
+  .blog-prose :where(h3) {
+    @apply mt-8 text-xl font-semibold;
+  }
+
+  .blog-prose :where(ul, ol) {
+    @apply space-y-3 ps-6;
+  }
+
+  .blog-prose :where(ul) {
+    @apply list-disc;
+  }
+  .blog-prose :where(ol) {
+    @apply list-decimal;
+  }
+  .blog-prose :where(a) {
+    @apply rounded-sm text-studio-focus underline underline-offset-4;
+  }
+  .blog-prose :where(strong) {
+    @apply font-bold;
+  }
+  .blog-prose :where(blockquote) {
+    @apply border-s-2 border-studio-sage ps-6 text-muted;
+  }
 }

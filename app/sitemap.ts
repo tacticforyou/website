@@ -5,11 +5,16 @@ import {
 } from "@/lib/content/projects";
 import { projectPath, siteUrl } from "@/lib/site";
 import { languageAlternates } from "@/lib/metadata";
+import { getPublishedArticles } from "@/lib/content/articles";
+import { articleSitemapEntries } from "@/lib/content/article-publication";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!siteUrl) return [];
 
-  const projects = await getPublishedProjects();
+  const [projects, articles] = await Promise.all([
+    getPublishedProjects(),
+    getPublishedArticles(),
+  ]);
   const projectEntries = await Promise.all(
     projects.map(async ({ slug }) => ({
       url: new URL(projectPath(slug), siteUrl).href,
@@ -28,5 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages: languageAlternates("/projects") },
     },
     ...projectEntries,
+    { url: new URL("/blog", siteUrl).href },
+    ...articleSitemapEntries(articles, siteUrl),
   ];
 }
