@@ -1,0 +1,29 @@
+import type { Locale } from "../i18n/locales";
+
+export type ContentSource = "markdown" | "sanity" | "payload";
+
+export type ProjectImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+// Add native rich-text formats when their provider and renderer ship together.
+export type ProjectBody = { format: "markdown"; value: string };
+
+export type Project = {
+  title: string;
+  slug: string;
+  description: string;
+  coverImage: ProjectImage;
+  body: ProjectBody;
+};
+
+/** Public, validated, published content only. Provider records stay behind this boundary. */
+export interface ProjectRepository {
+  getPublishedProjects(locale: Locale): Promise<Project[]>;
+  getProjectBySlug(slug: string, locale: Locale): Promise<Project | null>;
+  // Publication metadata is separate from fetching another language's full content.
+  getPublishedProjectLocales(slug: string): Promise<Locale[]>;
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useCopy } from "../use-copy";
+
 import {
   useCallback,
   useEffect,
@@ -39,6 +41,7 @@ function playFeedback(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 export function BackToTopLink({ children }: { children: ReactNode }) {
+  const { ui } = useCopy();
   const [dwelling, setDwelling] = useState(false);
   const progress = useRef<SVGCircleElement>(null);
   const dwell = useRef<Animation | null>(null);
@@ -117,7 +120,7 @@ export function BackToTopLink({ children }: { children: ReactNode }) {
     <a
       href="#top"
       className="studio-back-to-top"
-      aria-label="بازگشت به بالای صفحه"
+      aria-label={ui.backToTop}
       data-click-sound="back-to-top"
       data-dwelling={dwelling}
       onPointerEnter={startDwell}

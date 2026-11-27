@@ -2,14 +2,18 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { QuickAccessButtonArt } from "./components/quick-access-button-art";
-import { navigation } from "./copy";
+import { useCopy } from "./use-copy";
 import { usePortfolioTheme } from "./portfolio-theme";
 
-const quickLinks = ["#top", "#work", "#services", "#contact", "#approach"].map(
-  (href) => navigation.find((link) => link.href === href)!,
-);
-
 export function QuickAccessMenu() {
+  const { navigation, ui } = useCopy();
+  const quickLinks = [
+    "#top",
+    "#work",
+    "#services",
+    "#contact",
+    "#approach",
+  ].map((href) => navigation.find((link) => link.href === href)!);
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -137,7 +141,7 @@ export function QuickAccessMenu() {
         className="studio-quick-access-toggle"
         type="button"
         ref={toggleRef}
-        aria-label={open ? "بستن دسترسی سریع" : "باز کردن دسترسی سریع"}
+        aria-label={open ? ui.closeQuickAccess : ui.openQuickAccess}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={(event) => {
@@ -149,7 +153,7 @@ export function QuickAccessMenu() {
       <nav
         className="studio-quick-access-panel"
         id={panelId}
-        aria-label="دسترسی سریع"
+        aria-label={ui.quickAccess}
         inert={!open}
       >
         <ul className="grid">
@@ -170,7 +174,7 @@ export function QuickAccessMenu() {
           href="#contact"
           onClick={() => setOpen(false)}
         >
-          مشاوره
+          {ui.shortConsultation}
         </a>
       </nav>
     </div>

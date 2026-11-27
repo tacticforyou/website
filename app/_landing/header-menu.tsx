@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { navigation, services } from "./copy";
+import { useCopy } from "./use-copy";
 import { HoverNavigationLink } from "./components/hover-navigation-link";
 
 const navLinkClassName =
@@ -14,6 +14,7 @@ export function HeaderMenu({
   children: ReactNode;
   chevron: ReactNode;
 }) {
+  const { navigation, services, ui } = useCopy();
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const panelId = useId();
@@ -94,10 +95,10 @@ export function HeaderMenu({
         }}
       >
         <span className="studio-menu-icon" aria-hidden="true" />
-        منو
+        {ui.menu}
       </button>
       <div className="studio-header-links" id={panelId} data-open={open}>
-        <nav aria-label="ناوبری اصلی">
+        <nav aria-label={ui.mainNavigation}>
           <ul className="flex flex-wrap items-center justify-center gap-[calc(49*var(--u))] studio-condensed:gap-[calc(25*var(--u))] studio-mobile:grid studio-mobile:items-stretch studio-mobile:justify-stretch studio-mobile:gap-0">
             {navigation.map(({ label, href }) =>
               href === "#services" ? (

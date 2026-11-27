@@ -45,3 +45,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Start codebase questions with `graphify query "<question>"` when `graphify-out/graph.json` exists. Verify implementation details in the referenced source files.
 - Run `graphify update .` to create or refresh the local index, report, and interactive graph. The update covers code and Markdown structure.
+
+## Git pushes
+
+- Whenever the user requests a push for this repository, push the requested branch or refs to both `origin` and `hamgit`.
+- Verify both remote results and report any partial failure explicitly. A successful push to only one remote does not complete the request.
+- Do not force-push unless the user explicitly authorizes it.

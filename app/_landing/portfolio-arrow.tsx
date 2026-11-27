@@ -5,7 +5,7 @@ import { Art } from "./components/art";
 import { useHoverActivation } from "./components/use-hover-activation";
 import { animatePress } from "./press-animation";
 
-const labels = { right: "پروژه بعدی", left: "پروژه قبلی" };
+import { useCopy } from "./use-copy";
 
 export function PortfolioArrow({
   direction,
@@ -13,11 +13,13 @@ export function PortfolioArrow({
   onSelect,
   onPrepare,
 }: {
-  direction: keyof typeof labels;
+  direction: "right" | "left";
   position: number;
   onSelect: () => void;
   onPrepare?: () => void;
 }) {
+  const { ui } = useCopy();
+  const labels = { right: ui.nextProject, left: ui.previousProject };
   const hover = useHoverActivation(
     ".studio-art",
     "translate",

@@ -1,3 +1,4 @@
+import { ui } from "../server-copy";
 import type { ReactNode } from "react";
 import { AnimatedActionLink } from "./animated-action-link";
 import { Art } from "./art";
@@ -40,7 +41,7 @@ function StudioButton({
 export function ConsultationLink({ header = false }: { header?: boolean }) {
   return (
     <StudioButton tone={header ? "outline" : "sage"} href="#contact">
-      درخواست مشاوره
+      {ui.consultation}
     </StudioButton>
   );
 }
@@ -50,7 +51,7 @@ export function Actions() {
     <div className="flex flex-wrap items-center justify-center gap-[calc(16*var(--u))]">
       <ConsultationLink />
       <StudioButton tone="rose" href="#work">
-        نمونه کار ها
+        {ui.work}
       </StudioButton>
     </div>
   );

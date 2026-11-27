@@ -1,3 +1,4 @@
+import { ui } from "../server-copy";
 import { Art } from "./art";
 
 const wordmarks = {
@@ -19,5 +20,5 @@ export function StudioWordmark({
 }: {
   variant: keyof typeof wordmarks;
 }) {
-  return <Art {...wordmarks[variant]} alt="تاکتیک" />;
+  return <Art {...wordmarks[variant]} alt={ui.brand} />;
 }

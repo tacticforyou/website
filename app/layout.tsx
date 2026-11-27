@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
+import { LocaleProvider } from "./_components/locale-provider";
+import { siteLocale } from "@/lib/i18n/server";
+import { localeSettings } from "@/lib/i18n/locales";
 
 const peyda = localFont({
   src: [
@@ -38,11 +41,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="fa"
+      lang={siteLocale}
+      dir={localeSettings[siteLocale].direction}
       className={`${peyda.variable} ${yekan.variable}`}
       data-scroll-behavior="smooth"
     >
-      <body>{children}</body>
+      <body>
+        <LocaleProvider locale={siteLocale}>{children}</LocaleProvider>
+      </body>
     </html>
   );
 }

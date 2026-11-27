@@ -1,6 +1,6 @@
 import { Art, Wave } from "../components/art";
 import { SectionHeading } from "../components/section-heading";
-import { testimonials } from "../copy";
+import { testimonials, sections } from "../server-copy";
 
 export function Testimonials() {
   return (
@@ -14,12 +14,7 @@ export function Testimonials() {
         unoptimized
       />
       <div className="studio-shell relative">
-        <SectionHeading
-          id="testimonials-title"
-          title="از تجارب بشنوید"
-          subtitle="اعتماد، در تجربه ساخته می‌شود."
-          description="بهترین روایت از یک همکاری موفق را کسانی بیان می‌کنند که آن را تجربه کرده‌اند. تجربه مشتریان ما، بخشی از داستان تاکتیک است."
-        />
+        <SectionHeading id="testimonials-title" {...sections.testimonials} />
         <div className="isolate mt-[calc(185*var(--u))] grid grid-cols-2 gap-x-[calc(62*var(--u))] gap-y-[calc(58*var(--u))] studio-mobile:mt-12 studio-mobile:gap-4 studio-compact:grid-cols-1">
           {testimonials.map(({ name, image, role, quote }) => (
             <figure className="studio-quote relative" key={name}>

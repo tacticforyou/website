@@ -1,4 +1,4 @@
-import { services } from "../copy";
+import { services } from "../server-copy";
 
 export function ServiceCopy({
   service,

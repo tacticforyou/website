@@ -1,3 +1,4 @@
+import { ui } from "../server-copy";
 import { Actions, ConsultationLink } from "../components/actions";
 import { Art, Portrait, Wave } from "../components/art";
 import { ExperienceCount } from "../components/experience-count";
@@ -9,6 +10,7 @@ import { Tagline } from "../components/tagline";
 import { StudioWordmark } from "../components/studio-wordmark";
 import { TeamPortraits } from "../components/team-portraits";
 import { WebServiceCard } from "../components/web-service-card";
+import { LanguageSwitch } from "@/app/_components/language-switch";
 import { HeaderMenu } from "../header-menu";
 
 function HeroOrbs() {
@@ -33,7 +35,7 @@ function SiteHeader() {
         <Art
           className="aspect-112/26 w-[calc(112*var(--u))]"
           name="wordmark-nav.svg"
-          alt="تاکتیک"
+          alt={ui.brand}
           sizes="112px"
           eager
         />
@@ -48,7 +50,10 @@ function SiteHeader() {
           />
         }
       >
-        <ConsultationLink header />
+        <div className="flex items-center justify-end gap-2 studio-mobile:flex-wrap">
+          <LanguageSwitch />
+          <ConsultationLink header />
+        </div>
       </HeaderMenu>
     </header>
   );
@@ -73,7 +78,7 @@ export function Hero() {
             <StudioWordmark variant="hero" />
             <HeroOrbs />
             <span className="whitespace-nowrap studio-mobile:basis-full studio-mobile:text-balance studio-mobile:whitespace-normal">
-              راه رسیدن به نتایج واقعی
+              {ui.heroHeadline}
             </span>
           </h1>
           <div className="mt-[calc(44*var(--u))] flex items-center gap-[calc(56*var(--u))] studio-mobile:mt-5 studio-mobile:flex-col-reverse studio-mobile:gap-5 studio-mobile:text-center">
@@ -82,7 +87,7 @@ export function Hero() {
           </div>
         </div>
         <section
-          aria-label="خدمات و تجربه تاکتیک"
+          aria-label={ui.heroServices}
           className="mt-[calc(89*var(--u))] grid grid-cols-[minmax(0,326fr)_minmax(0,606fr)_minmax(0,326fr)] gap-[calc(8*var(--u))] max-[600px]:mt-[2.8rem] max-[600px]:grid-cols-2 studio-tablet:mt-10 studio-tablet:grid-cols-3 studio-tablet:grid-rows-[auto_minmax(7.5rem,auto)] studio-tablet:gap-2 studio-tablet:[grid-template-areas:'web_ai_brand'_'years_team_team']"
         >
           <WebServiceCard hero />
@@ -90,8 +95,8 @@ export function Hero() {
             <div className="studio-pane group/team relative flex items-center justify-between gap-[0.6rem] ps-[10%] pe-[12%] text-[max(0.8rem,calc(20*var(--u)))] font-light studio-mobile:min-h-[5.1rem] studio-mobile:ps-[8%] studio-mobile:pe-[8%] studio-tablet:[grid-area:team]">
               <TeamPortraits />
               <p>
-                تیمی برای خلق نتایج{" "}
-                <strong className="font-bold">بزرگ‌تر</strong>
+                {ui.teamPrefix}{" "}
+                <strong className="font-bold">{ui.bigger}</strong>
               </p>
               <Art
                 name="team-wave.svg"
@@ -107,10 +112,11 @@ export function Hero() {
                   eager
                 />
                 <p>
-                  سال هایی که <strong>ساختیم</strong>
-                  <br />و تجربه کردیم.
+                  {ui.yearsPrefix} <strong>{ui.yearsEmphasis}</strong>
+                  <br />
+                  {ui.yearsSuffix}
                 </p>
-                <span className="sr-only">۱۳ سال یا بیشتر</span>
+                <span className="sr-only">{ui.yearsAccessible}</span>
                 <div
                   className="mt-auto flex items-baseline gap-[0.04em] self-end text-[clamp(1.75rem,43cqi-0.8rem,calc(94*var(--u)))] leading-none font-semibold text-[#0e100e] studio-tablet:text-[clamp(2rem,7vw,3.25rem)]"
                   dir="ltr"
@@ -136,10 +142,7 @@ export function Hero() {
                   <span />
                   <span />
                 </div>
-                <ServiceCopy
-                  service="ai"
-                  description="کسب و کارتان را هوشمند تر کنید"
-                />
+                <ServiceCopy service="ai" description={ui.smarterBusiness} />
               </article>
             </div>
           </div>

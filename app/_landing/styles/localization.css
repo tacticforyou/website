@@ -1,0 +1,71 @@
+@layer components {
+  .studio-landing:dir(ltr) .studio-wave {
+    transform: translateX(-50%);
+  }
+
+  .studio-landing:dir(ltr) .studio-wave-top {
+    transform: translateX(-50%) scaleY(-1);
+  }
+
+  .studio-landing:dir(ltr)
+    :is(.studio-footer-wave-left, .studio-footer-wave-right) {
+    transform: none;
+  }
+
+  .studio-landing:dir(ltr) .studio-button-glint {
+    transform: translate(-50%, 41.58%);
+  }
+
+  .studio-landing:dir(ltr) .studio-tagline-underline {
+    transform: translateX(-50%);
+  }
+
+  .studio-landing:dir(ltr) .studio-card-wave {
+    transform: translate(-18.53%, 39.11%);
+  }
+
+  .studio-landing:dir(ltr) .studio-service-menu-list {
+    transform: translateX(-50%);
+  }
+
+  .studio-landing:dir(ltr) .studio-hero-years p {
+    text-align: start;
+  }
+
+  .studio-landing:dir(ltr) .studio-section-heading > div:first-child {
+    min-width: 0;
+  }
+
+  .studio-landing:dir(ltr) .studio-service-copy h3 {
+    max-width: none;
+  }
+
+  .studio-landing:dir(ltr) .studio-service-copy {
+    line-height: 1.45;
+  }
+
+  @media (max-width: 760px) {
+    .studio-landing:dir(ltr) .studio-header-links .studio-service-menu-list {
+      transform: none;
+    }
+  }
+
+  @media (width < 600px) {
+    /* Keep the English copy in the original artwork's clear right-hand area. */
+    .studio-landing:dir(ltr) .studio-service-card .studio-service-copy {
+      inset-inline-start: auto;
+    }
+  }
+
+  @media (600px <= width <= 960px) {
+    .studio-landing:dir(ltr) .studio-service-ai .studio-service-copy {
+      inset-inline-start: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .studio-landing:dir(ltr) .studio-button:focus-visible .studio-button-glint {
+      transform: translate(-50%, 43%) scale(1.025, 0.9);
+    }
+  }
+}

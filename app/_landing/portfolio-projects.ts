@@ -1,3 +1,4 @@
+import { projectAlts } from "./server-copy";
 import { projectArtwork } from "./project-artwork-data";
 import type { PortfolioProject } from "./portfolio-project";
 
@@ -20,7 +21,7 @@ export const portfolioProjects: readonly [
       height: 1092,
       cardBounds: [0, 1, 1387, 1092],
     },
-    alt: "هویت بصری و طراحی اپلیکیشن Prevaisor، همراه با نمونه لوگو، پوستر و رابط کاربری",
+    alt: projectAlts["Prevaisor"],
     color: "#A0CDF7",
   },
   {
@@ -33,7 +34,7 @@ export const portfolioProjects: readonly [
       height: 2217,
       cardBounds: [150, 0, 2969, 2217],
     },
-    alt: "هویت بصری Doshi، همراه با لوگو، کارت برند و نمونه کیف‌های دستی و دوشی",
+    alt: projectAlts["Doshi"],
     color: "#D4B7AA",
   },
   {
@@ -46,7 +47,7 @@ export const portfolioProjects: readonly [
       height: 2625,
       cardBounds: [0, 76, 3232, 2625],
     },
-    alt: "هویت بصری Radian Robots، همراه با لوگو، ربات و نمونه نمایش برند روی دستگاه‌ها",
+    alt: projectAlts["Radian Robots"],
     color: "#A8CFAD",
   },
   {
@@ -69,7 +70,7 @@ export const portfolioProjects: readonly [
         projectArtwork.uninect.poster.height,
       ],
     },
-    alt: "هویت بصری Uninect، همراه با نشان برند، پرتره، تابلو و ارتباط دانشجویان با دانشگاه‌ها",
+    alt: projectAlts["Uninect"],
     color: "#A7E7DD",
   },
   {
@@ -82,7 +83,7 @@ export const portfolioProjects: readonly [
       height: 2217,
       cardBounds: [88, 0, 2912, 2217],
     },
-    alt: "هویت بصری Collision Centers، همراه با لوگو، تابلو، خودرو و نمونه نمایش روی گوشی",
+    alt: projectAlts["Collision Centers"],
     color: "#F1D88D",
   },
   {
@@ -95,7 +96,7 @@ export const portfolioProjects: readonly [
       height: 544,
       cardBounds: [51, 22, 716, 544],
     },
-    alt: "هویت بصری Milan، همراه با لوگو و نمونه نمایش برند روی گوشی، ساعت و کارت",
+    alt: projectAlts["Milan"],
     color: "#C8CBD1",
   },
   {
@@ -113,7 +114,7 @@ export const portfolioProjects: readonly [
       height: 492,
       cardBounds: [39, 0, 712, 492],
     },
-    alt: "هویت بصری Puressis، همراه با لوگوی محصولات مراقبت از حیوانات و نمونه بسته بندی شامپو",
+    alt: projectAlts["Puressis"],
     color: "#C9D3BE",
   },
 ] as const;

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { faq } from "./copy";
+import { useCopy } from "./use-copy";
 import type { prepareFaqMotion } from "./faq-motion";
 
 const faqHoverLayout = "(width > 960px) and (any-hover: hover)";
 const reducedMotion = "(prefers-reduced-motion: reduce)";
 
 export function FaqGrid() {
+  const { faq } = useCopy();
   const [activeIndex, setActiveIndex] = useState(0);
   const [prepareMotion, setPrepareMotion] = useState<
     typeof prepareFaqMotion | null

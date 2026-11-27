@@ -3,10 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import Markdown from "react-markdown";
-import { getProjectBySlug } from "@/lib/content/projects";
+import {
+  getProjectBySlug,
+  getPublishedProjectLocales,
+} from "@/lib/content/projects";
+import { ProjectBody } from "@/app/_components/project-body";
 import { imageQuality } from "@/lib/image-quality";
-import { projectPath, siteName, siteUrl } from "@/lib/site";
+import { projectPath } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
+import { siteLocale } from "@/lib/i18n/server";
+import { otherLocale } from "@/lib/i18n/locales";
+import { ui } from "@/app/_landing/server-copy";
+import { LanguageSwitch } from "@/app/_components/language-switch";
 
 type ProjectPageProps = Pick<PageProps<"/projects/[slug]">, "params">;
 
@@ -22,33 +30,39 @@ export async function generateMetadata({
   const { src, alt, width, height } = coverImage;
   const image = { url: src, alt, width, height };
 
-  return {
+  return pageMetadata({
     title,
     description,
-    alternates: siteUrl ? { canonical: path } : undefined,
-    openGraph: siteUrl
-      ? {
-          type: "website",
-          siteName,
-          title,
-          description,
-          url: path,
-          images: [image],
-        }
-      : undefined,
-    twitter: siteUrl
-      ? { card: "summary_large_image", title, description, images: [image] }
-      : undefined,
-  };
+    path,
+    image,
+    absoluteTitle: false,
+    availableLocales: await getPublishedProjectLocales(slug),
+  });
 }
 
 async function ProjectDetails({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
+  const publishedLocales = await getPublishedProjectLocales(slug);
 
   return (
     <article>
+      <div className="mb-8 flex items-center justify-between gap-4">
+        <Link
+          className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
+          href="/projects"
+        >
+          {ui.allProjects}
+        </Link>
+        <LanguageSwitch
+          path={
+            publishedLocales.includes(otherLocale(siteLocale))
+              ? projectPath(slug)
+              : "/projects"
+          }
+        />
+      </div>
       <header className="mb-8">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
           {project.title}
@@ -63,7 +77,7 @@ async function ProjectDetails({ params }: ProjectPageProps) {
         quality={imageQuality}
       />
       <div className="markdown mt-8 max-w-prose">
-        <Markdown skipHtml>{project.body}</Markdown>
+        <ProjectBody body={project.body} />
       </div>
     </article>
   );
@@ -71,14 +85,10 @@ async function ProjectDetails({ params }: ProjectPageProps) {
 
 export default function ProjectPage({ params }: ProjectPageProps) {
   return (
-    <main lang="en" className="mx-auto max-w-3xl px-6 py-12 sm:py-16">
-      <Link
-        className="mb-8 inline-block text-accent underline underline-offset-4"
-        href="/"
+    <main className="mx-auto max-w-3xl px-6 py-12 font-studio-body sm:py-16">
+      <Suspense
+        fallback={<output className="block">{ui.loadingProject}</output>}
       >
-        All projects
-      </Link>
-      <Suspense fallback={<output className="block">Loading project…</output>}>
         <ProjectDetails params={params} />
       </Suspense>
     </main>

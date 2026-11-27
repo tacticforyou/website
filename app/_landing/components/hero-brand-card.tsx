@@ -1,5 +1,7 @@
 "use client";
 
+import { useCopy } from "../use-copy";
+
 import {
   useEffect,
   useRef,
@@ -70,6 +72,7 @@ export function HeroBrandCard({
   children: ReactNode;
   badge: ReactNode;
 }) {
+  const { ui } = useCopy();
   const pose = useRef<HTMLSpanElement>(null);
   const impact = useRef<HTMLSpanElement>(null);
   const surface = useRef<HTMLSpanElement>(null);
@@ -209,7 +212,7 @@ export function HeroBrandCard({
         <span ref={surface} className="studio-hero-brand-surface absolute">
           <button
             type="button"
-            aria-label="تکان دادن نشان تاکتیک"
+            aria-label={ui.moveBadge}
             className="studio-hero-brand-trigger absolute cursor-pointer rounded-full"
             onPointerMove={tilt}
             onPointerLeave={settle}

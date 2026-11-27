@@ -1,17 +1,17 @@
 ---
-title: Sample project
+title: پروژه نمونه
 slug: sample-project
-description: A small project entry demonstrating the Markdown content format.
+description: یک پروژه کوچک برای نمایش ساختار محتوای مارک‌داون.
 status: published
 coverImage:
   src: /images/projects/sample-project.png
-  alt: Three green blocks arranged on a pale grid
+  alt: سه بلوک سبز روی یک شبکه روشن
   width: 1200
   height: 630
 ---
 
-## Project overview
+## معرفی پروژه
 
-This example shows how a project can use **plain Markdown** for its body and structured front matter for its title, description, and cover.
+این نمونه نشان می‌دهد که متن پروژه می‌تواند با **مارک‌داون ساده** نوشته شود و عنوان، توضیح و تصویر جلد در اطلاعات ساختاریافته ابتدای فایل قرار بگیرند.
 
-Each published project gets a stable URL based on its slug.
+هر پروژه منتشرشده یک آدرس پایدار بر اساس شناسه خود دارد.

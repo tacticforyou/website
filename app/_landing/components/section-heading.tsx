@@ -7,6 +7,7 @@ export function SectionHeading({
   subtitle,
   description,
   stars = false,
+  stackOnTablet = false,
   action,
 }: {
   id: string;
@@ -14,10 +15,16 @@ export function SectionHeading({
   subtitle: string;
   description: string;
   stars?: boolean;
+  stackOnTablet?: boolean;
   action?: ReactNode;
 }) {
   return (
-    <div className="studio-section-heading flex items-start justify-between gap-6 studio-mobile:block">
+    <div
+      className={
+        "studio-section-heading flex items-start justify-between gap-6 studio-mobile:block " +
+        (stackOnTablet ? "studio-tablet:block" : "")
+      }
+    >
       <div className="relative">
         {stars && (
           <Art
@@ -36,7 +43,14 @@ export function SectionHeading({
           </span>
         </h2>
       </div>
-      <div className="mt-[calc(14*var(--u))] ml-[calc(25*var(--u))] w-[min(28%,calc(351*var(--u)))] flex-none studio-mobile:mt-[0.9rem] studio-mobile:ml-0 studio-mobile:w-full studio-mobile:max-w-104">
+      <div
+        className={
+          "me-[calc(25*var(--u))] mt-[calc(14*var(--u))] w-[min(28%,calc(351*var(--u)))] flex-none studio-mobile:me-0 studio-mobile:mt-[0.9rem] studio-mobile:w-full studio-mobile:max-w-104 " +
+          (stackOnTablet
+            ? "studio-tablet:me-0 studio-tablet:mt-4 studio-tablet:w-full"
+            : "")
+        }
+      >
         <p className="text-[max(0.84rem,calc(18*var(--u)))] leading-[1.64] font-light text-[#4e5149]">
           {description}
         </p>

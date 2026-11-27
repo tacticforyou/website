@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useSyncExternalStore, type CSSProperties } from "react";
+import { useCopy } from "./use-copy";
 import { Art } from "./components/art";
 
 export type PortfolioLogo = {
@@ -69,6 +70,7 @@ function PortfolioLogoItem({
   onSelect: (index: number) => void;
   onPrepare?: (index: number) => void;
 }) {
+  const { ui } = useCopy();
   // Recycle only beyond the visible slots, where the logo has faded out.
   const offset = useTransform(progress, (value) =>
     cyclicOffset(index, value, count),
@@ -96,7 +98,7 @@ function PortfolioLogoItem({
     >
       <button
         type="button"
-        aria-label={`نمایش پروژه ${project.name}`}
+        aria-label={`${ui.showProject} ${project.name}`}
         aria-pressed={isActive}
         onClick={() => onSelect(index)}
         onPointerEnter={() => onPrepare?.(index)}
@@ -136,6 +138,7 @@ export function PortfolioLogos({
   onSelect: (index: number) => void;
   onPrepare?: (index: number) => void;
 }) {
+  const { ui } = useCopy();
   const progress = useMotionValue(position);
   const reduceMotion = useReducedMotion();
   const visibleCount = useSyncExternalStore(
@@ -158,7 +161,7 @@ export function PortfolioLogos({
   return (
     <LazyMotion features={domAnimation} strict>
       <ul
-        aria-label="لوگوهای پروژه ها"
+        aria-label={ui.projectLogos}
         className="studio-project-logos relative col-span-full mx-auto mt-[calc(94*var(--u))] h-[calc(70*var(--u))] w-full overflow-hidden max-[600px]:col-span-1 max-[600px]:col-start-2 max-[600px]:row-start-2 max-[600px]:mt-0 studio-mobile:h-12 studio-compact:h-10 studio-tablet:studio-mobile:mt-8"
         dir="ltr"
         style={{ "--project-logo-max-aspect": maxLogoAspect } as CSSProperties}

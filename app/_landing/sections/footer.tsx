@@ -5,7 +5,7 @@ import { BackToTopLink } from "../components/back-to-top-link";
 import { Tagline } from "../components/tagline";
 import { StudioWordmark } from "../components/studio-wordmark";
 import { FooterWaterBackground } from "../components/footer-water-background";
-import { contact } from "../copy";
+import { contact, ui } from "../server-copy";
 
 function FooterColumn({
   title,
@@ -38,44 +38,44 @@ export function Footer() {
       <div className="studio-shell relative text-center studio-tablet:grid studio-tablet:grid-cols-6 studio-tablet:items-start studio-tablet:gap-x-6 studio-tablet:gap-y-10 studio-tablet:[&>p]:col-span-full">
         <Tagline />
         <div className="mx-auto mt-[calc(106*var(--u))] grid min-h-[calc(210*var(--u))] w-full max-w-[calc(1117*var(--u))] grid-cols-4 gap-x-[min(12.44%,calc(139*var(--u)))] text-start studio-mobile:mt-12 studio-mobile:grid-cols-2 studio-mobile:gap-x-4 studio-mobile:gap-y-6 studio-tablet:contents">
-          <FooterColumn title="دسترسی سریع">
+          <FooterColumn title={ui.quickAccess}>
             <li>
-              <a href="#top">صفحه اصلی</a>
+              <a href="#top">{ui.home}</a>
             </li>
             <li>
-              <a href="#approach">درباره ما</a>
+              <a href="#approach">{ui.about}</a>
             </li>
             <li>
-              <a href="#approach-title">رویکرد ما</a>
+              <a href="#approach-title">{ui.approach}</a>
             </li>
             <li>
-              <a href="#work">نمونه‌کارها</a>
+              <a href="#work">{ui.work}</a>
             </li>
             <li>
-              <a href="#contact">تماس با ما</a>
+              <a href="#contact">{ui.contact}</a>
             </li>
           </FooterColumn>
-          <FooterColumn title="خدمات ما">
+          <FooterColumn title={ui.ourServices}>
             <li>
-              <a href="#service-brand">استراتژی و هویت برند</a>
+              <a href="#service-brand">{ui.brandStrategy}</a>
             </li>
             <li>
-              <a href="#service-web">طراحی وب‌سایت</a>
+              <a href="#service-web">{ui.webDesign}</a>
             </li>
             <li>
-              <a href="#service-ai">خدمات هوش مصنوعی</a>
+              <a href="#service-ai">{ui.aiServices}</a>
             </li>
-            <li>تولید محتوای خلاقانه</li>
-            <li>طراحی محصول</li>
+            <li>{ui.creativeContent}</li>
+            <li>{ui.productDesign}</li>
           </FooterColumn>
-          <FooterColumn title="ما را دنبال کنید">
+          <FooterColumn title={ui.followUs}>
             <li>
               <a
                 href="https://www.instagram.com/tacticgroup/"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                اینستاگرام
+                {ui.instagram}
               </a>
             </li>
             <li>
@@ -84,7 +84,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                لینکدین
+                {ui.linkedin}
               </a>
             </li>
             <li>
@@ -93,7 +93,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                دریبل
+                {ui.dribbble}
               </a>
             </li>
             <li>
@@ -102,7 +102,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                بیهنس
+                {ui.behance}
               </a>
             </li>
             <li>
@@ -111,17 +111,17 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                تلگرام
+                {ui.telegram}
               </a>
             </li>
           </FooterColumn>
           <FooterColumn
-            title="ارتباط با ما"
+            title={ui.getInTouch}
             className="studio-tablet:col-span-2 studio-tablet:row-start-3"
           >
             <li>
               <a
-                className="inline-block max-w-full text-right"
+                className="inline-block max-w-full text-start"
                 dir="ltr"
                 href={"mailto:" + contact.email}
               >
@@ -145,7 +145,7 @@ export function Footer() {
             </li>
             <li>
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                واتس‌اپ
+                {ui.whatsapp}
               </a>
             </li>
             <li>
@@ -154,10 +154,10 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                تلگرام
+                {ui.telegram}
               </a>
             </li>
-            <li>بله</li>
+            <li>{ui.bale}</li>
           </FooterColumn>
         </div>
         <div className="studio-tablet:col-span-4 studio-tablet:row-start-3 studio-tablet:mt-4 studio-tablet:w-[calc(50%+0.75rem+193*var(--u))] studio-tablet:justify-self-start studio-tablet:[&_.studio-button]:min-h-11 studio-tablet:[&_.studio-button]:min-w-0 studio-tablet:[&_.studio-button]:flex-1 studio-tablet:[&_.studio-button]:px-2 studio-tablet:[&>div]:mx-auto studio-tablet:[&>div]:w-full studio-tablet:[&>div]:max-w-80">

@@ -10,7 +10,8 @@
     "lint": "oxlint --deny-warnings",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:content": "node --experimental-strip-types --test tests/content/*.test.mjs"
   },
   "dependencies": {
     "motion": "^14.14.0",

@@ -1,10 +1,18 @@
 import "server-only";
+import { siteLocale } from "./i18n/server";
+import { localeSettings } from "./i18n/locales";
+import { getCopy } from "./i18n/messages";
 
-export const siteName = "Tactic Studio";
-export const siteDescription = "Projects from Tactic Studio.";
+const { seo } = getCopy(siteLocale);
+export const siteName = seo.siteName;
+export const siteDescription = seo.homeDescription;
 
 function readSiteUrl(value: string | undefined) {
   if (!value) return undefined;
+
+  if (!process.env.SITE_LOCALE) {
+    throw new Error("Set SITE_LOCALE explicitly when setting SITE_URL.");
+  }
 
   const url = new URL(value);
   if (
@@ -18,6 +26,13 @@ function readSiteUrl(value: string | undefined) {
     throw new Error(
       "SITE_URL must be an HTTP or HTTPS origin, such as https://example.com.",
     );
+  }
+
+  if (
+    Object.values(localeSettings).some(({ origin }) => origin === url.origin) &&
+    url.origin !== localeSettings[siteLocale].origin
+  ) {
+    throw new Error("SITE_URL does not match the domain for SITE_LOCALE.");
   }
 
   return url;

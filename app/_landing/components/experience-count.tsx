@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 
 const years = 13;
-const number = new Intl.NumberFormat("fa-IR");
+import { useLocale } from "@/app/_components/locale-provider";
+import { localeSettings } from "@/lib/i18n/locales";
 
 export function ExperienceCount() {
+  const locale = useLocale();
+  const number = new Intl.NumberFormat(localeSettings[locale].numberLocale);
   const [progress, setProgress] = useState(0);
   const count = Math.floor(years * (1 - (1 - progress) ** 2));
 

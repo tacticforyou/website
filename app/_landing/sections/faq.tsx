@@ -1,3 +1,5 @@
+import { sections } from "../server-copy";
+import { siteLocale } from "@/lib/i18n/server";
 import { SectionHeading } from "../components/section-heading";
 import { FaqGrid } from "../faq-grid";
 
@@ -9,9 +11,8 @@ export function Faq() {
     >
       <SectionHeading
         id="faq-title"
-        title="سؤالات شما"
-        subtitle="+ پاسخ های ما"
-        description="پیش از شروع همکاری، ممکن است درباره خدمات، هزینه‌ها یا نحوه اجرای پروژه سؤالاتی داشته باشید. پاسخ برخی از رایج‌ترین پرسش‌ها را اینجا گردآوری کرده‌ایم تا با دید روشن‌تری تصمیم بگیرید."
+        {...sections.faq}
+        stackOnTablet={siteLocale === "en"}
       />
       <FaqGrid />
     </section>

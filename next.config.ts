@@ -9,9 +9,9 @@ const nextConfig: NextConfig = {
     qualities: [75, imageQuality],
   },
   outputFileTracingIncludes: {
-    "/": ["./content/projects/*.md"],
-    "/projects/*": ["./content/projects/*.md"],
-    "/sitemap.xml": ["./content/projects/*.md"],
+    "/": ["./content/projects/**/*.md"],
+    "/projects/*": ["./content/projects/**/*.md"],
+    "/sitemap.xml": ["./content/projects/**/*.md"],
   },
   turbopack: {
     rules: {
