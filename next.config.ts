@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
         destination: "https://tacticstudio.ir/:path*",
         permanent: true,
       },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.tacticforyou\\.com" }],
+        destination: "https://tacticforyou.com/:path*",
+        permanent: true,
+      },
     ];
   },
   cacheComponents: true,
