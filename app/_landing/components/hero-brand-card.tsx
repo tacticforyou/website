@@ -1,6 +1,7 @@
 "use client";
 
 import { useCopy } from "../use-copy";
+import { useLocale } from "@/app/_components/locale-provider";
 
 import {
   useEffect,
@@ -31,8 +32,11 @@ function badgeTilt(
   clientX: number,
   clientY: number,
   intensity = 1,
+  mirrored = false,
 ) {
-  const x = Math.min(1, Math.max(-1, ((clientX - left) / width) * 2 - 1));
+  const x =
+    Math.min(1, Math.max(-1, ((clientX - left) / width) * 2 - 1)) *
+    (mirrored ? -1 : 1);
   const y = Math.min(1, Math.max(-1, ((clientY - top) / height) * 2 - 1));
 
   // The side corners sit on a slanted line. Keep their response neutral.
@@ -67,12 +71,15 @@ function badgeTilt(
 
 export function HeroBrandCard({
   children,
+  art,
   badge,
 }: {
   children: ReactNode;
+  art: ReactNode;
   badge: ReactNode;
 }) {
   const { ui } = useCopy();
+  const mirrored = useLocale() === "en";
   const pose = useRef<HTMLSpanElement>(null);
   const impact = useRef<HTMLSpanElement>(null);
   const surface = useRef<HTMLSpanElement>(null);
@@ -109,6 +116,8 @@ export function HeroBrandCard({
         badgeSurface.getBoundingClientRect(),
         clientX,
         clientY,
+        1,
+        mirrored,
       );
       badgePose.style.setProperty("--brand-badge-pose", rotation);
       badgePose.style.setProperty("--brand-badge-lighting", lighting);
@@ -139,9 +148,10 @@ export function HeroBrandCard({
     const bounds = badgeSurface.getBoundingClientRect();
     const { rotation, lighting } = badgeTilt(
       bounds,
-      detail ? clientX : bounds.left + bounds.width * 0.33,
+      detail ? clientX : bounds.left + bounds.width * (mirrored ? 0.67 : 0.33),
       detail ? clientY : bounds.top + bounds.height * 0.7,
       0.85,
+      mirrored,
     );
     // These are press deltas only. The outer hover pose keeps following the
     // pointer, including when it leaves or moves while the badge resurfaces.
@@ -190,35 +200,38 @@ export function HeroBrandCard({
   return (
     <article className="studio-hero-card studio-hero-brand studio-tablet:[grid-area:brand]">
       {children}
-      <span
-        ref={motion}
-        className="studio-hero-brand-art studio-hero-brand-motion"
-        style={badgeCamera}
-      >
+      <span className="studio-directional-scene" dir="rtl">
+        {art}
         <span
-          ref={pose}
-          className="studio-hero-brand-pose absolute inset-0"
-          aria-hidden="true"
+          ref={motion}
+          className="studio-hero-brand-art studio-hero-brand-motion"
+          style={badgeCamera}
         >
           <span
-            ref={impact}
-            className="studio-hero-brand-impact absolute inset-0"
+            ref={pose}
+            className="studio-hero-brand-pose absolute inset-0"
+            aria-hidden="true"
           >
-            <span className="studio-hero-brand-face absolute inset-0">
-              {badge}
+            <span
+              ref={impact}
+              className="studio-hero-brand-impact absolute inset-0"
+            >
+              <span className="studio-hero-brand-face absolute inset-0">
+                {badge}
+              </span>
             </span>
           </span>
-        </span>
-        <span ref={surface} className="studio-hero-brand-surface absolute">
-          <button
-            type="button"
-            aria-label={ui.moveBadge}
-            className="studio-hero-brand-trigger absolute cursor-pointer rounded-full"
-            onPointerMove={tilt}
-            onPointerLeave={settle}
-            onPointerCancel={settle}
-            onClick={dip}
-          />
+          <span ref={surface} className="studio-hero-brand-surface absolute">
+            <button
+              type="button"
+              aria-label={ui.moveBadge}
+              className="studio-hero-brand-trigger absolute cursor-pointer rounded-full"
+              onPointerMove={tilt}
+              onPointerLeave={settle}
+              onPointerCancel={settle}
+              onClick={dip}
+            />
+          </span>
         </span>
       </span>
     </article>

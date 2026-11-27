@@ -15,8 +15,8 @@ export function WebServiceCard({ hero = false }: { hero?: boolean }) {
         aria-hidden="true"
         className={
           hero
-            ? "[container-type:size] pointer-events-none absolute inset-0 -z-1 grid place-items-center studio-compact:top-auto studio-compact:aspect-326/361"
-            : "pointer-events-none absolute inset-0 -z-1 max-[600px]:right-auto max-[600px]:w-[55%]"
+            ? "studio-web-background [container-type:size] pointer-events-none absolute inset-0 -z-1 grid place-items-center studio-compact:top-auto studio-compact:aspect-326/361"
+            : "studio-web-background pointer-events-none absolute inset-0 -z-1 max-[600px]:start-auto max-[600px]:w-[55%]"
         }
       >
         <div
@@ -46,8 +46,8 @@ export function WebServiceCard({ hero = false }: { hero?: boolean }) {
       <div
         className={
           hero
-            ? "pointer-events-none relative -z-1 row-start-3"
-            : "pointer-events-none relative -z-1 row-start-3 max-[600px]:absolute max-[600px]:inset-y-0 max-[600px]:left-0 max-[600px]:row-auto max-[600px]:w-[52%] max-[600px]:overflow-hidden"
+            ? "studio-phone-frame pointer-events-none relative -z-1 row-start-3"
+            : "studio-phone-frame pointer-events-none relative -z-1 row-start-3 max-[600px]:absolute max-[600px]:inset-y-0 max-[600px]:end-0 max-[600px]:row-auto max-[600px]:w-[52%] max-[600px]:overflow-hidden"
         }
         aria-hidden="true"
       >

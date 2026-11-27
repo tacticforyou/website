@@ -30,8 +30,8 @@ function HeroOrbs() {
 
 function SiteHeader() {
   return (
-    <header className="relative z-3 mx-auto grid min-h-[calc(48*var(--u))] w-[min(calc(100%-3rem),calc(1136*var(--u)))] grid-cols-[auto_1fr_auto] items-center gap-4 studio-condensed:gap-[0.7rem] studio-mobile:w-[calc(100%-2rem)] studio-mobile:grid-cols-[1fr_auto]">
-      <a href="#top">
+    <header className="relative z-3 mx-auto grid min-h-[calc(48*var(--u))] w-[min(calc(100%-3rem),calc(1136*var(--u)))] grid-cols-[auto_1fr_auto] items-center gap-4 min-[761px]:ltr:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] studio-condensed:gap-[0.7rem] studio-mobile:w-[calc(100%-2rem)] studio-mobile:grid-cols-[1fr_auto]">
+      <a href="#top" className="justify-self-start">
         <Art
           className="aspect-112/26 w-[calc(112*var(--u))]"
           name="wordmark-nav.svg"
@@ -50,7 +50,7 @@ function SiteHeader() {
           />
         }
       >
-        <div className="flex items-center justify-end gap-2 studio-mobile:flex-wrap">
+        <div className="flex items-center justify-end gap-2 min-[761px]:justify-self-end studio-mobile:flex-wrap">
           <LanguageSwitch />
           <ConsultationLink header />
         </div>
@@ -147,6 +147,22 @@ export function Hero() {
             </div>
           </div>
           <HeroBrandCard
+            art={
+              <>
+                <Art
+                  name="hero-brand-art.svg"
+                  className="studio-hero-brand-art studio-mobile:left-0 studio-mobile:overflow-hidden studio-mobile:rounded-[inherit]"
+                  imageClassName="object-contain studio-mobile:object-cover"
+                  sizes="(max-width: 640px) 55vw, 28vw"
+                  eager
+                />
+                <Art
+                  name="hero-brand-badge-shadow.svg"
+                  className="studio-hero-brand-art studio-hero-brand-shadow pointer-events-none"
+                  eager
+                />
+              </>
+            }
             badge={
               <Art
                 name="hero-brand-badge.svg"
@@ -155,18 +171,6 @@ export function Hero() {
               />
             }
           >
-            <Art
-              name="hero-brand-art.svg"
-              className="studio-hero-brand-art studio-mobile:left-0 studio-mobile:overflow-hidden studio-mobile:rounded-[inherit]"
-              imageClassName="object-contain studio-mobile:object-cover"
-              sizes="(max-width: 640px) 55vw, 28vw"
-              eager
-            />
-            <Art
-              name="hero-brand-badge-shadow.svg"
-              className="studio-hero-brand-art studio-hero-brand-shadow pointer-events-none"
-              eager
-            />
             <ServiceCopy service="brand" />
           </HeroBrandCard>
         </section>

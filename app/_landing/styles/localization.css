@@ -50,16 +50,37 @@
     }
   }
 
+  /* Mirror the artwork canvas; keep copy, controls, and layout direction separate. */
+  .studio-directional-scene {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .studio-landing:dir(ltr)
+    :is(
+      .studio-directional-scene,
+      .studio-web-background,
+      .studio-phone-frame,
+      .studio-step-scene
+    ) {
+    scale: -1 1;
+  }
+
+  .studio-landing:dir(ltr) .studio-hero-brand {
+    --studio-service-gradient-angle: 138deg;
+  }
+
   @media (width < 600px) {
-    /* Keep the English copy in the original artwork's clear right-hand area. */
-    .studio-landing:dir(ltr) .studio-service-card .studio-service-copy {
-      inset-inline-start: auto;
+    .studio-landing:dir(ltr) .studio-service-card {
+      --studio-service-gradient-angle: 138deg;
     }
   }
 
-  @media (600px <= width <= 960px) {
-    .studio-landing:dir(ltr) .studio-service-ai .studio-service-copy {
-      inset-inline-start: auto;
+  @media (width <= 960px) {
+    .studio-landing:dir(ltr) .studio-service-ai {
+      --studio-service-gradient-angle: 138deg;
     }
   }
 
