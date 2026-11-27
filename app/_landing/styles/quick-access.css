@@ -23,7 +23,8 @@
     .studio-quick-access {
       position: fixed;
       z-index: 10;
-      inset-inline-start: calc(120 * var(--u));
+      /* Keep the utility on the same viewport side in both languages. */
+      right: calc(120 * var(--u));
       inset-block-end: calc(100 * var(--u));
       display: block;
       inline-size: max(44px, calc(64 * var(--u)));
@@ -83,7 +84,7 @@
 
     .studio-quick-access-panel {
       position: absolute;
-      inset-inline-start: 0;
+      right: 0;
       inset-block-end: 100%;
       inline-size: max-content;
       min-inline-size: 100%;
@@ -151,7 +152,7 @@
 
     .studio-quick-access-consultation {
       position: absolute;
-      inset-inline-start: 0;
+      right: 0;
       inset-block-start: calc(100% + max(44px, 64 * var(--u)) + 20 * var(--u));
       gap: calc(12 * var(--u));
       color: var(--studio-quick-label);
