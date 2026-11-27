@@ -1,3 +1,4 @@
+import { developmentPorts } from "@/lib/i18n/development.mjs";
 import { siteLocale } from "@/lib/i18n/server";
 import { localizedUrl, localeSettings, otherLocale } from "@/lib/i18n/locales";
 
@@ -9,9 +10,14 @@ export function LanguageSwitch({
   className?: string;
 }) {
   const target = otherLocale(siteLocale);
+  const productionUrl = localizedUrl(target, path);
+  const targetUrl =
+    process.env.NODE_ENV === "development"
+      ? new URL(path, `http://localhost:${developmentPorts[target]}`).href
+      : productionUrl;
   return (
     <a
-      href={localizedUrl(target, path)}
+      href={targetUrl}
       lang={target}
       hrefLang={target}
       dir={localeSettings[target].direction}

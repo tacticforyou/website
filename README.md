@@ -1,13 +1,17 @@
 # Tactic Studio
 
-Start the Next.js development server with npm.
+Start both language previews from the same source tree with npm.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` if a local environment file does not exist. Open [localhost:3100](http://localhost:3100) for the landing page or visit [the sample project](http://localhost:3100/projects/sample-project) to see the Markdown-backed route. [The sample file](content/projects/sample-project.md) shows the front matter and body format. Entries with `status: draft` stay out of public pages and the sitemap.
+Copy `.env.example` to `.env.local` if a local environment file does not exist. `npm run dev` (or `npm run dev:both`) starts Persian at [localhost:3100](http://localhost:3100) and English at [localhost:3101](http://localhost:3101). The language switch moves between these local addresses while preserving the existing route/translation fallback behavior. Both processes watch the same source files; no extra checkout is needed. Press Ctrl+C once to stop both. If either process exits, the runner stops the other too; occupied ports are reported rather than silently selecting another port.
+
+Use `npm run dev:fa` or `npm run dev:en` to start just one language. The launcher sets `SITE_LOCALE` and an empty `SITE_URL` per process without changing environment files. Other environment settings still load normally. Next.js uses `.next-fa/` and `.next-en/` for separate development output and retains `.next/` for production builds. The dev directories are excluded from Git and Docker build contexts.
+
+Visit [the Persian sample project](http://localhost:3100/projects/sample-project) or [its English translation](http://localhost:3101/projects/sample-project) to see the Markdown-backed route. [The sample file](content/projects/sample-project.md) shows the front matter and body format. Entries with `status: draft` stay out of public pages and the sitemap.
 
 ## Languages and deployments
 
@@ -18,13 +22,13 @@ One codebase is built and deployed independently for each language:
 
 Keep `CONTENT_SOURCE=markdown` on both deployments. The maintained production templates are `.env.production.fa.example` and `.env.production.en.example`. On Hamravesh, configure these values in the environment used for both the build and server, or copy its template to `.env.production`. On Vercel, configure the English values for the Production environment in project settings. Never copy the local `.env.local` to production: Next.js gives it precedence over `.env.production`.
 
-Set both variables before `npm run build`. Keep the same values when starting that build. Changing language requires a fresh build and deployment; do not promote a Persian build to the English server or change the language of an existing build. During development, restart `npm run dev` after changing environment files.
+Set both variables before `npm run build`. Keep the same values when starting that build. Changing language requires a fresh build and deployment; do not promote a Persian build to the English server or change the language of an existing build. During development, the launcher selects each process's language. Restart it after changing other environment values.
 
 Keep `SITE_URL` empty on local and preview deployments. Without it, the app requests no indexing and publishes an empty sitemap. A configured URL must be an HTTP(S) origin without credentials, path, query, or fragment. Known production domains must match their language. `SITE_LOCALE` defaults to Persian for local development and must be explicit when `SITE_URL` is set; other language values fail with an error.
 
 The canonical hosts are `tacticstudio.ir` for Persian and `tacticforyou.com` for English. Requests whose host is exactly `www.tacticstudio.ir` or `www.tacticforyou.com` receive a permanent HTTP 308 redirect to the corresponding HTTPS origin without `www`, preserving the path and query parameters. The rules live in `next.config.ts` and require a fresh build/deployment when changed. Configure DNS, attach each `www` hostname to its hosting project (Darkube for Persian, Vercel for English), and activate a trusted HTTPS certificate for it: TLS validation happens before the redirect can run. Canonical hosts, local hosts, and preview hosts do not match these rules.
 
-The language switch uses a normal link to the other production domain. It does not depend on an API, shared cookies, browser language, or IP location. Home and project-index pages preserve the route. A project detail links to the matching published translation, or to the target language’s project index if that translation is absent. Both production domains must be deployed and accessible for these links and reciprocal search annotations to work live.
+In production, the language switch uses a normal link to the other production domain. In development, it links to the other language's localhost port. It does not depend on an API, shared cookies, browser language, or IP location. Home and project-index pages preserve the route. A project detail links to the matching published translation, or to the target language’s project index if that translation is absent. Both production domains must be deployed and accessible for these links and reciprocal search annotations to work live.
 
 UI translations live in `lib/i18n/messages/fa.ts` and `lib/i18n/messages/en.ts`. The English dictionary is type-checked against the Persian fields. The root server layout provides the configured locale to interactive components; server-only environment variables are not exposed to the browser.
 
