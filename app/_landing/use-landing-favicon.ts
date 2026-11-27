@@ -1,9 +1,28 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-const white = [255, 255, 255];
+// The archived mark's #a0c39b: only hue changes, not saturation or lightness.
+const defaultHue = 112.5;
+const saturation = 25;
+const lightness = (175 / 255) * 100;
 const footerAccent = "#CDCFC0";
 const duration = 300;
 const steps = 8;
+
+function accentHue(hex: string) {
+  const [red, green, blue] = [1, 3, 5].map((offset) =>
+    parseInt(hex.slice(offset, offset + 2), 16),
+  );
+  const max = Math.max(red, green, blue);
+  const delta = max - Math.min(red, green, blue);
+  if (delta === 0) return defaultHue;
+  const hue =
+    max === red
+      ? (green - blue) / delta
+      : max === green
+        ? (blue - red) / delta + 2
+        : (red - green) / delta + 4;
+  return (hue * 60 + 360) % 360;
+}
 
 async function loadFavicon(signal: AbortSignal) {
   const link = document.head.querySelector<HTMLLinkElement>(
@@ -19,10 +38,10 @@ async function loadFavicon(signal: AbortSignal) {
     await response.text(),
     "image/svg+xml",
   ).documentElement;
-  const background = svg.querySelector("#favicon-background");
-  if (!background) return;
+  const mark = svg.querySelector("#favicon-mark");
+  if (!mark) return;
 
-  return { link, href, svg, background, color: white };
+  return { link, href, svg, mark, hue: defaultHue };
 }
 
 export function useLandingFavicon(
@@ -94,13 +113,13 @@ export function useLandingFavicon(
       if (!icon || controller.signal.aborted) return;
       favicon.current = icon;
 
-      const from = icon.color;
-      const to = activeAccent
-        ? [1, 3, 5].map((offset) =>
-            parseInt(activeAccent.slice(offset, offset + 2), 16),
-          )
-        : white;
-      if (from.every((value, index) => value === to[index])) return;
+      const from = icon.hue;
+      const to = activeAccent ? accentHue(activeAccent) : defaultHue;
+      const delta = ((to - from + 540) % 360) - 180;
+      if (Math.abs(delta) < 0.001) {
+        if (!activeAccent) icon.link.setAttribute("href", icon.href);
+        return;
+      }
 
       const start = performance.now();
       const reduced = window.matchMedia(
@@ -115,16 +134,14 @@ export function useLandingFavicon(
           : Math.min(steps, Math.floor(((now - start) / duration) * steps));
         if (step !== previous) {
           previous = step;
-          icon.color = from.map((value, index) =>
-            Math.round(value + ((to[index] - value) * step) / steps),
-          );
+          icon.hue = (from + (delta * step) / steps + 360) % 360;
 
           if (!activeAccent && step === steps) {
             icon.link.setAttribute("href", icon.href);
           } else {
-            icon.background.setAttribute(
+            icon.mark.setAttribute(
               "fill",
-              `rgb(${icon.color.join(",")})`,
+              `hsl(${icon.hue} ${saturation}% ${lightness}%)`,
             );
             icon.link.href = `data:image/svg+xml,${encodeURIComponent(icon.svg.outerHTML)}`;
           }

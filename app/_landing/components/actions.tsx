@@ -23,7 +23,7 @@ function StudioButton({
   return (
     <AnimatedActionLink
       className={
-        "studio-button relative inline-flex min-h-[calc(48*var(--u))] items-center justify-center rounded-[999px] border px-4 py-1 text-center text-[max(0.75rem,calc(16*var(--u)))] leading-[1.1511] whitespace-nowrap studio-mobile:min-h-11 " +
+        "studio-button relative inline-flex min-h-[calc(48*var(--u))] items-center justify-center rounded-[999px] border px-4 py-1 text-center text-[max(0.75rem,calc(16*var(--u)))] leading-[1.1511] whitespace-nowrap ltr:font-normal ltr:[word-spacing:0.12em] studio-mobile:min-h-11 " +
         buttonTones[tone]
       }
       href={href}

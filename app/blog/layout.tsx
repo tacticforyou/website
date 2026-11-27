@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { LanguageSwitch } from "@/app/_components/language-switch";
 import { blog, ui } from "@/app/_landing/server-copy";
 import { blogFeedUrl } from "@/lib/content/blog-site";
+import { siteLocale } from "@/lib/i18n/server";
 
 const linkClass =
   "inline-flex min-h-11 items-center rounded-sm text-sm font-semibold underline-offset-4 hover:underline";
@@ -14,9 +15,13 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
       <header className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-6 py-6 md:grid-cols-[1fr_auto_1fr] md:px-10 md:py-9">
         <Link href="/" className="w-fit rounded-sm">
           <Image
-            src="/images/landing/wordmark-nav.svg"
+            src={
+              siteLocale === "en"
+                ? "/images/landing/wordmark-en-nav.svg"
+                : "/images/landing/wordmark-nav.svg"
+            }
             alt={ui.brand}
-            width={112}
+            width={siteLocale === "en" ? 111 : 112}
             height={26}
             loading="eager"
           />

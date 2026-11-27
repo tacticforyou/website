@@ -12,6 +12,7 @@ import { TeamPortraits } from "../components/team-portraits";
 import { WebServiceCard } from "../components/web-service-card";
 import { LanguageSwitch } from "@/app/_components/language-switch";
 import { HeaderMenu } from "../header-menu";
+import { siteLocale } from "@/lib/i18n/server";
 
 function HeroOrbs() {
   return (
@@ -34,7 +35,9 @@ function SiteHeader() {
       <a href="#top" className="justify-self-start">
         <Art
           className="aspect-112/26 w-[calc(112*var(--u))]"
-          name="wordmark-nav.svg"
+          name={
+            siteLocale === "en" ? "wordmark-en-nav.svg" : "wordmark-nav.svg"
+          }
           alt={ui.brand}
           sizes="112px"
           eager
@@ -77,7 +80,7 @@ export function Hero() {
           <h1 className="flex min-h-[calc(101*var(--u))] items-center justify-center gap-[calc(22*var(--u))] text-[clamp(1.85rem,calc(56*var(--u)),3.5rem)] leading-[1.42] font-black max-[600px]:text-[clamp(1.85rem,8.6vw,2.375rem)] studio-mobile:flex-wrap studio-mobile:gap-x-[0.9rem] studio-mobile:gap-y-[0.65rem] studio-mobile:text-center studio-mobile:leading-[1.26] studio-tablet:text-[clamp(2rem,4vw,2.25rem)]">
             <StudioWordmark variant="hero" />
             <HeroOrbs />
-            <span className="whitespace-nowrap studio-mobile:basis-full studio-mobile:text-balance studio-mobile:whitespace-normal">
+            <span className="studio-hero-headline whitespace-nowrap ltr:font-semibold ltr:[word-spacing:0.12em] studio-mobile:basis-full studio-mobile:text-balance studio-mobile:whitespace-normal">
               {ui.heroHeadline}
             </span>
           </h1>
