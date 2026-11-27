@@ -1,0 +1,33 @@
+FROM node:22-bookworm-slim AS base
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+
+FROM base AS dependencies
+COPY package.json package-lock.json ./
+RUN npm ci
+
+FROM base AS configured
+# Public build configuration only; never pass credentials through build arguments.
+ARG SITE_LOCALE=fa
+ARG SITE_URL=https://tacticstudio.ir
+ARG CONTENT_SOURCE=markdown
+ENV NODE_ENV=production \
+    SITE_LOCALE=${SITE_LOCALE} \
+    SITE_URL=${SITE_URL} \
+    CONTENT_SOURCE=${CONTENT_SOURCE}
+
+FROM configured AS builder
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+FROM configured AS runner
+ENV HOSTNAME=0.0.0.0 \
+    PORT=3000
+LABEL com.tactic.project="website"
+COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]

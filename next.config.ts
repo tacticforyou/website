@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { imageQuality } from "./lib/image-quality";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

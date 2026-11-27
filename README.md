@@ -38,6 +38,31 @@ npm run format:check
 
 See [AGENTS.md](AGENTS.md) for project conventions and the planned Payload field mapping.
 
+## Docker and Hamravesh Darkube
+
+The root `Dockerfile` builds Next.js standalone output with Node.js 22 and runs `node server.js` as the non-root `node` user. The final image contains the traced server dependencies, both languages' Markdown files, `public/`, and `.next/static/`. No CMS or database service is required. Local environment files, Git history, and build output are excluded by `.dockerignore`.
+
+The default image is the Persian production deployment: `SITE_LOCALE=fa`, `SITE_URL=https://tacticstudio.ir`, and `CONTENT_SOURCE=markdown`. These public values are available during both the build and runtime. For the current Persian deployment, no build arguments or environment file uploads are needed. In Darkube, select the website repository and `main`, use the repository root as build context and `Dockerfile` as its path, and set the service port to `3000`. Leave the startup command unset so the image's command runs. Attach `tacticstudio.ir` through the app's domain settings. See [Hamravesh's deployment guide](https://docs.hamravesh.com/products/darkube/getting-started).
+
+If app-level environment overrides already exist, keep them consistent with the image's build values. A runtime-only locale or canonical URL change cannot update the prerendered pages; rebuild the image instead. Do not supply CMS credentials through Docker build arguments. The image uses port `3000` by default; if `PORT` is overridden, the Darkube service port must match. The server binds to `0.0.0.0`.
+
+Build and run the Persian image locally:
+
+```bash
+docker build -t tactic-website:fa .
+docker run -d --name tactic-website-fa -p 127.0.0.1:3200:3000 tactic-website:fa
+```
+
+For an English Docker deployment, override both public build values together:
+
+```bash
+docker build --build-arg SITE_LOCALE=en --build-arg SITE_URL=https://tacticforyou.com -t tactic-website:en .
+```
+
+For a non-indexed preview image, pass `--build-arg SITE_URL=`. Vercel continues to build directly from the repository using its English production environment settings; it does not use this Dockerfile. Standalone artifacts can also be launched outside Docker with `node .next/standalone/server.js` after copying `public/` and `.next/static/` into the standalone directory, as described in [Next.js output documentation](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
+
+The container needs a writable `.next` directory for Next.js caches. The image owns its copied runtime files as `node`; a persistent disk is not needed for the current Markdown deployment. Caches are disposable and are local to each replica. See [DOCKER-RESOURCES.md](DOCKER-RESOURCES.md) for the resource inventory and verification evidence.
+
 ## Content providers
 
 The active data source is `CONTENT_SOURCE=markdown` on both deployments. The website is independent of either CMS runtime and does not need CMS credentials or a database. Selecting `sanity` or `payload` currently fails explicitly; those adapters are future work, not enabled integrations.

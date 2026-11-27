@@ -1,0 +1,25 @@
+# Keep local state and environment files out of every build stage.
+.git
+node_modules
+.next
+.vercel
+graphify-out
+coverage
+out
+build
+.env*
+**/.env*
+**/*.env
+*.pem
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.idea
+.vscode
+.DS_Store
+AGENTS.md
+README.md
+DOCKER-RESOURCES.md
+tests
+Dockerfile
+.dockerignore
