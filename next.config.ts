@@ -3,6 +3,16 @@ import { imageQuality } from "./lib/image-quality";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.tacticstudio\\.ir" }],
+        destination: "https://tacticstudio.ir/:path*",
+        permanent: true,
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
