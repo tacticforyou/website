@@ -65,6 +65,10 @@ For a non-indexed preview image, pass `--build-arg SITE_URL=`. Vercel continues 
 
 The container needs a writable `.next` directory for Next.js caches. The image owns its copied runtime files as `node`; a persistent disk is not needed for the current Markdown deployment. Caches are disposable and are local to each replica. See [DOCKER-RESOURCES.md](DOCKER-RESOURCES.md) for the resource inventory and verification evidence.
 
+## Analytics, error monitoring, and the archived inquiry
+
+Clarity and Sentry are optional per deployment. Configure `NEXT_PUBLIC_CLARITY_PROJECT_ID` and/or `NEXT_PUBLIC_SENTRY_DSN` before building to enable them; leave either empty to disable that integration. Source-map uploads optionally use `SENTRY_ORG`, `SENTRY_PROJECT`, and the private build-only `SENTRY_AUTH_TOKEN`. See [observability setup](docs/observability.md) for Vercel/Docker configuration and the [archived inquiry review](docs/archived-inquiry.md) for the old Resend/Upstash variables. The inquiry feature itself has not been restored.
+
 ## Content providers
 
 The active data source is `CONTENT_SOURCE=markdown` on both deployments. The website is independent of either CMS runtime and does not need CMS credentials or a database. Selecting `sanity` or `payload` currently fails explicitly; those adapters are future work, not enabled integrations.

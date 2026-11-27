@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Clarity } from "./_components/clarity";
 import localFont from "next/font/local";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <LocaleProvider locale={siteLocale}>{children}</LocaleProvider>
+        <Clarity />
       </body>
     </html>
   );
