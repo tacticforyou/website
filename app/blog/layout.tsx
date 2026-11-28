@@ -11,7 +11,7 @@ const linkClass =
 
 export default function BlogLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-white font-studio-body text-studio-ink ltr:[word-spacing:0.06em]">
+    <div className="min-h-screen bg-white font-studio-body text-studio-ink">
       <header className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-6 py-6 md:grid-cols-[1fr_auto_1fr] md:px-10 md:py-9">
         <Link href="/" className="w-fit rounded-sm">
           <Image

@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import { AnimatedActionLink } from "./animated-action-link";
 import { Art } from "./art";
 import { ButtonShadow } from "./button-shadow";
+import { siteLocale } from "@/lib/i18n/server";
 
 const buttonTones = {
-  outline:
-    "studio-button-outline min-w-[calc(168*var(--u))] text-studio-ink font-bold",
-  sage: "studio-button-sage min-w-[calc(193*var(--u))] text-white font-semibold",
-  rose: "studio-button-rose min-w-[calc(193*var(--u))] text-white font-semibold",
+  outline: "studio-button-outline min-w-[calc(168*var(--u))] text-studio-ink",
+  sage: "studio-button-sage min-w-[calc(193*var(--u))] text-white",
+  rose: "studio-button-rose min-w-[calc(193*var(--u))] text-white",
 };
 
 function StudioButton({
@@ -23,8 +23,14 @@ function StudioButton({
   return (
     <AnimatedActionLink
       className={
-        "studio-button relative inline-flex min-h-[calc(48*var(--u))] items-center justify-center rounded-[999px] border px-4 py-1 text-center text-[max(0.75rem,calc(16*var(--u)))] leading-[1.1511] whitespace-nowrap ltr:font-normal ltr:[word-spacing:0.12em] studio-mobile:min-h-11 " +
-        buttonTones[tone]
+        "studio-button relative inline-flex min-h-[calc(48*var(--u))] items-center justify-center rounded-[999px] border px-4 py-1 text-center text-[max(0.75rem,calc(16*var(--u)))] leading-[1.1511] whitespace-nowrap studio-mobile:min-h-11 " +
+        buttonTones[tone] +
+        " " +
+        (siteLocale === "en"
+          ? "font-medium"
+          : tone === "outline"
+            ? "font-bold"
+            : "font-semibold")
       }
       href={href}
     >

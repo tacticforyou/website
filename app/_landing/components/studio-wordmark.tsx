@@ -1,9 +1,10 @@
 import { ui } from "../server-copy";
 import { Art } from "./art";
+import { siteLocale } from "@/lib/i18n/server";
 
 const wordmarks = {
   hero: {
-    name: "wordmark-hero.svg",
+    name: siteLocale === "en" ? "wordmark-hero-en.svg" : "wordmark-hero.svg",
     className: "studio-wordmark studio-hero-mark",
     sizes: "310px",
     eager: true,

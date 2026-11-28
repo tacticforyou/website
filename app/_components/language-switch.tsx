@@ -23,6 +23,9 @@ export function LanguageSwitch({
       dir={localeSettings[target].direction}
       className={
         "inline-flex min-h-11 items-center rounded-sm px-3 text-sm font-semibold text-studio-focus underline-offset-4 hover:underline " +
+        (target === "fa"
+          ? "[font-family:var(--font-peyda)] "
+          : "[font-family:var(--font-geist)] ") +
         className
       }
     >

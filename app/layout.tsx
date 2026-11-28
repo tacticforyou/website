@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clarity } from "./_components/clarity";
 import localFont from "next/font/local";
+import { Geist } from "next/font/google";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 import { LocaleProvider } from "./_components/locale-provider";
@@ -29,6 +30,14 @@ const yekan = localFont({
   adjustFontFallback: "Arial",
 });
 
+const geist = Geist({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-geist",
+  display: "swap",
+  preload: true,
+});
+
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: {
@@ -44,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={siteLocale}
       dir={localeSettings[siteLocale].direction}
-      className={`${peyda.variable} ${yekan.variable}`}
+      className={`${peyda.variable} ${yekan.variable} ${geist.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>

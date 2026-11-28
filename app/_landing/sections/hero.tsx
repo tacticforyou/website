@@ -76,26 +76,26 @@ export function Hero() {
       </HeroWaterBackground>
       <SiteHeader />
       <div className="studio-shell relative studio-tablet:max-w-3xl">
-        <div className="mx-auto mt-[calc(98*var(--u))] w-full max-w-[calc(1040*var(--u))] studio-mobile:mt-[clamp(2.5rem,9vw,3.6rem)]">
-          <h1 className="flex min-h-[calc(101*var(--u))] items-center justify-center gap-[calc(22*var(--u))] text-[clamp(1.85rem,calc(56*var(--u)),3.5rem)] leading-[1.42] font-black max-[600px]:text-[clamp(1.85rem,8.6vw,2.375rem)] studio-mobile:flex-wrap studio-mobile:gap-x-[0.9rem] studio-mobile:gap-y-[0.65rem] studio-mobile:text-center studio-mobile:leading-[1.26] studio-tablet:text-[clamp(2rem,4vw,2.25rem)]">
+        <div className="studio-hero-intro mx-auto mt-[calc(98*var(--u))] w-full max-w-[calc(1040*var(--u))] ltr:max-w-[calc(1060*var(--u))] studio-mobile:mt-[clamp(2.5rem,9vw,3.6rem)]">
+          <h1 className="studio-hero-heading min-h-[calc(101*var(--u))] items-center justify-center gap-[calc(22*var(--u))] text-[clamp(1.85rem,calc(56*var(--u)),3.5rem)] leading-[1.42] font-black max-[600px]:text-[clamp(1.85rem,8.6vw,2.375rem)] ltr:gap-0 studio-mobile:flex-wrap studio-mobile:gap-x-[0.9rem] studio-mobile:gap-y-[0.65rem] studio-mobile:text-center studio-mobile:leading-[1.26] studio-mobile:ltr:gap-0 studio-tablet:text-[clamp(2rem,4vw,2.25rem)]">
             <StudioWordmark variant="hero" />
             <HeroOrbs />
-            <span className="studio-hero-headline whitespace-nowrap ltr:font-semibold ltr:[word-spacing:0.12em] studio-mobile:basis-full studio-mobile:text-balance studio-mobile:whitespace-normal">
+            <span className="studio-hero-headline whitespace-nowrap ltr:font-light ltr:italic studio-mobile:basis-full studio-mobile:text-balance studio-mobile:whitespace-normal">
               {ui.heroHeadline}
             </span>
           </h1>
-          <div className="mt-[calc(44*var(--u))] flex items-center gap-[calc(56*var(--u))] studio-mobile:mt-5 studio-mobile:flex-col-reverse studio-mobile:gap-5 studio-mobile:text-center">
+          <div className="studio-hero-actions mt-[calc(44*var(--u))] flex items-center gap-[calc(56*var(--u))] ltr:mt-[calc(-15.27*var(--u))] ltr:items-start studio-mobile:mt-5 studio-mobile:flex-col-reverse studio-mobile:gap-5 studio-mobile:text-center studio-mobile:ltr:mt-5 studio-mobile:ltr:items-center">
             <Actions />
             <Tagline />
           </div>
         </div>
         <section
           aria-label={ui.heroServices}
-          className="mt-[calc(89*var(--u))] grid grid-cols-[minmax(0,326fr)_minmax(0,606fr)_minmax(0,326fr)] gap-[calc(8*var(--u))] max-[600px]:mt-[2.8rem] max-[600px]:grid-cols-2 studio-tablet:mt-10 studio-tablet:grid-cols-3 studio-tablet:grid-rows-[auto_minmax(7.5rem,auto)] studio-tablet:gap-2 studio-tablet:[grid-template-areas:'web_ai_brand'_'years_team_team']"
+          className="studio-hero-cards mt-[calc(89*var(--u))] grid grid-cols-[minmax(0,326fr)_minmax(0,606fr)_minmax(0,326fr)] gap-[calc(8*var(--u))] max-[600px]:mt-[2.8rem] max-[600px]:grid-cols-2 studio-tablet:mt-10 studio-tablet:grid-cols-3 studio-tablet:grid-rows-[auto_minmax(7.5rem,auto)] studio-tablet:gap-2 studio-tablet:ltr:[grid-template-areas:'brand_ai_web'_'team_team_years'] studio-tablet:rtl:[grid-template-areas:'web_ai_brand'_'years_team_team']"
         >
           <WebServiceCard hero />
           <div className="grid min-w-0 grid-rows-[150fr_203fr] gap-[calc(8*var(--u))] max-[600px]:grid-rows-[auto_auto] max-[600px]:[grid-area:2/1/3/-1] studio-tablet:contents">
-            <div className="studio-pane group/team relative flex items-center justify-between gap-[0.6rem] ps-[10%] pe-[12%] text-[max(0.8rem,calc(20*var(--u)))] font-light studio-mobile:min-h-[5.1rem] studio-mobile:ps-[8%] studio-mobile:pe-[8%] studio-tablet:[grid-area:team]">
+            <div className="studio-hero-team studio-pane group/team relative flex items-center justify-between gap-[0.6rem] ps-[10%] pe-[12%] text-[max(0.8rem,calc(20*var(--u)))] font-light ltr:ps-[calc(48*var(--u))] ltr:pe-[calc(64*var(--u))] studio-mobile:min-h-[5.1rem] studio-mobile:ps-[8%] studio-mobile:pe-[8%] studio-tablet:[grid-area:team]">
               <TeamPortraits />
               <p>
                 {ui.teamPrefix}{" "}
@@ -109,7 +109,11 @@ export function Hero() {
             <div className="grid min-w-0 grid-cols-2 gap-[calc(8*var(--u))] studio-tablet:contents">
               <div className="studio-hero-years studio-pane @container flex flex-col gap-1 max-[600px]:aspect-299/203 studio-compact:min-h-26 studio-compact:w-full studio-tablet:[grid-area:years]">
                 <Art
-                  name="years-stars.webp"
+                  name={
+                    siteLocale === "en"
+                      ? "years-stars-en.svg"
+                      : "years-stars.webp"
+                  }
                   className="studio-years-stars"
                   sizes="300px"
                   eager

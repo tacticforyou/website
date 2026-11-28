@@ -19,8 +19,9 @@
 }
 
 @theme inline {
-  --font-studio-body: var(--font-peyda), sans-serif;
-  --font-studio-display: var(--font-yekan), var(--font-peyda), sans-serif;
+  --font-studio-body: var(--font-site-body, var(--font-peyda)), sans-serif;
+  --font-studio-display:
+    var(--font-site-display, var(--font-yekan)), var(--font-peyda), sans-serif;
 }
 
 @custom-variant studio-condensed (@media (max-width: 1050px));
@@ -31,6 +32,15 @@
 @custom-variant studio-tablet (@media (600px <= width <= 960px));
 
 @layer base {
+  html:lang(en) {
+    --font-site-body: var(--font-geist);
+    --font-site-display: var(--font-geist);
+  }
+
+  html:lang(en) body {
+    font-family: var(--font-geist), sans-serif;
+  }
+
   body {
     @apply bg-canvas font-sans text-ink antialiased;
   }

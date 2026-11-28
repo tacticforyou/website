@@ -1,7 +1,6 @@
 "use client";
 
 import { useCopy } from "../use-copy";
-import { useLocale } from "@/app/_components/locale-provider";
 
 import {
   useEffect,
@@ -79,7 +78,7 @@ export function HeroBrandCard({
   badge: ReactNode;
 }) {
   const { ui } = useCopy();
-  const mirrored = useLocale() === "en";
+  const mirrored = false;
   const pose = useRef<HTMLSpanElement>(null);
   const impact = useRef<HTMLSpanElement>(null);
   const surface = useRef<HTMLSpanElement>(null);

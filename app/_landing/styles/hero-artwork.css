@@ -1,4 +1,8 @@
 @layer components {
+  .studio-hero-heading {
+    display: flex;
+  }
+
   .studio-hero-mark {
     flex: 0 0 calc(306 * var(--u));
     aspect-ratio: 344 / 91;
