@@ -10,8 +10,10 @@ const wordmarks = {
     eager: true,
   },
   footer: {
-    name: "wordmark-footer.svg",
-    className: "studio-wordmark aspect-344/91",
+    name: siteLocale === "en" ? "wordmark-hero-en.svg" : "wordmark-footer.svg",
+    className:
+      "studio-wordmark " +
+      (siteLocale === "en" ? "aspect-404/64" : "aspect-344/91"),
     sizes: "308px",
   },
 };
