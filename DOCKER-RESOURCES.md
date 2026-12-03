@@ -51,3 +51,21 @@ No local Engine resources were created, rebuilt, removed or reinspected in this
 preparation; earlier image/container identities remain historical. Hub is the
 external persistent application dependency; canonical notes are in the sibling
 ../tactic-hub/DOCKER-RESOURCES.md. Do not start a local bot poller for website QA.
+
+## Compiler thread-limit failure and build fix, 2026-12-03
+
+The hosted build for f14a648 failed in the native Tokio runtime with
+`OS can't spawn worker thread: Resource temporarily unavailable (os error 11)`.
+The failure occurred during Next.js/Turbopack compilation, after dependency
+installation; a missing same-commit cache image was nonfatal and the main cache
+loaded. The failing build is 2270f2f5-2683-434f-9e19-99a642b6eae8 in the existing
+Persian website app. No application source compile error was established by that
+native process abort.
+
+Docker's build command now sets the supported TOKIO_WORKER_THREADS=2 and
+RAYON_NUM_THREADS=2 settings for native compiler pools. These values apply to the
+builder RUN command only; no owner environment inputs, runtime limits, volumes,
+network, base image or bundler changes are introduced. Builds may take longer.
+Validation uses the existing hosting build/deployment pipeline; final observed
+cloud image tags are recorded in the shared local Docker inventory. No local
+Docker Engine mutation, image/container creation or cleanup is part of this fix.

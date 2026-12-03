@@ -69,6 +69,15 @@ Production canonicals, article structured data, and feed URLs use `SITE_URL`. Lo
 
 ## Docker and Hamravesh Darkube
 
+Docker compilation limits the native Tokio and Rayon worker pools to two threads
+each through their supported `TOKIO_WORKER_THREADS` and `RAYON_NUM_THREADS`
+settings. This prevents each compiler subprocess from allocating a pool based
+on the build host's CPU count and exhausting the hosting worker's thread limit.
+The settings apply only to `RUN ... npm run build`; they introduce no hosting
+environment inputs and do not limit the deployed Node.js server. Compilation
+can take longer than an unrestricted build. See the [Tokio runtime guide](https://docs.rs/tokio/latest/tokio/)
+and [Rayon pool configuration](https://docs.rs/rayon/latest/rayon/struct.ThreadPoolBuilder.html).
+
 The root `Dockerfile` builds Next.js standalone output with Node.js 22 and runs `node server.js` as the non-root `node` user. The final image contains the traced server dependencies, both languages' Markdown files, `public/`, and `.next/static/`. No CMS or database service is required. Local environment files, Git history, and build output are excluded by `.dockerignore`.
 
 The default image is the Persian production deployment: `SITE_LOCALE=fa`, `SITE_URL=https://tacticstudio.ir`, and `CONTENT_SOURCE=markdown`. These public values are available during both the build and runtime. For the current Persian deployment, no build arguments or environment file uploads are needed. In Darkube, select the website repository and `main`, use the repository root as build context and `Dockerfile` as its path, and set the service port to `3000`. Leave the startup command unset so the image's command runs. Attach `tacticstudio.ir` through the app's domain settings. See [Hamravesh's deployment guide](https://docs.hamravesh.com/products/darkube/getting-started).

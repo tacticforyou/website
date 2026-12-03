@@ -23,7 +23,9 @@ ENV NODE_ENV=production \
 FROM configured AS builder
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+# Bound the native compiler pools on builders with a low process/thread limit.
+# Scope these settings to compilation rather than the deployed Node.js server.
+RUN TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2 npm run build
 
 FROM configured AS runner
 ENV HOSTNAME=0.0.0.0 \
