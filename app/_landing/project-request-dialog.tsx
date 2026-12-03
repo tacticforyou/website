@@ -99,12 +99,7 @@ export function ProjectRequestDialog() {
   }, []);
   const connection = useConsultation(siteLocale, open, applySaved);
   const { bindBack } = connection;
-  const locale =
-    connection.journey?.form_locale === "fa"
-      ? "fa"
-      : connection.journey?.form_locale === "en"
-        ? "en"
-        : siteLocale;
+  const locale = siteLocale;
   const emptyBranch: FlowCopy = {
     title: "",
     question: "",

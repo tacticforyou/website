@@ -30,6 +30,7 @@ export type Journey = {
   form_state: string;
   form_locale: string;
   form_version: string;
+  origin: string;
   revision: number;
   answers: Record<string, FormAnswer>;
   contact_name: string;
@@ -84,6 +85,11 @@ export function useConsultation(
         );
       if (result.request?.platform !== platform.current)
         throw new Error("identity_mismatch");
+      if (
+        result.request?.form_locale !== locale ||
+        result.request?.origin !== window.location.origin
+      )
+        throw new Error("session_locale_mismatch");
       if (result.token) {
         token.current = result.token;
         try {
@@ -97,7 +103,7 @@ export function useConsultation(
       }
       return result;
     },
-    [],
+    [locale],
   );
   const reload = useCallback(async () => {
     if (loading.current) return;
@@ -133,7 +139,11 @@ export function useConsultation(
         try {
           saved = await call("session");
         } catch (e) {
-          if (!(e instanceof Error) || e.message !== "session_expired") throw e;
+          if (
+            !(e instanceof Error) ||
+            !["session_expired", "session_locale_mismatch"].includes(e.message)
+          )
+            throw e;
           token.current = "";
         }
       }
