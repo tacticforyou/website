@@ -60,6 +60,10 @@
 }
 
 @layer components {
+  .telegram-profile-notice {
+    @apply fixed inset-x-4 bottom-4 z-50 mx-auto w-fit max-w-sm rounded-2xl bg-studio-ink px-4 py-3 text-center font-studio-body text-sm text-studio-white shadow-lg;
+  }
+
   .markdown {
     @apply space-y-4 text-base leading-7;
   }
