@@ -1,7 +1,7 @@
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 \
-    NPM_CONFIG_REGISTRY=https://mirror-npm.runflare.com/ \
+    NPM_CONFIG_REGISTRY=https://npm.chrepo.ir/ \
     NPM_CONFIG_REPLACE_REGISTRY_HOST=always
 
 FROM base AS dependencies

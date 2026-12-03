@@ -81,10 +81,11 @@ an unrestricted build passes. No runtime/development worker cap is introduced.
 ## Persian build network dependencies, 2026-12-03
 
 DarKoob's build of `82628e10` timed out at `npm ci` connecting to the public
-npm registry. The Dockerfile uses Runflare's Iranian npm mirror for registry
+npm registry. The Dockerfile uses [Chrepo's Iranian npm mirror](https://chrepo.ir/) for registry
 tarballs, including the public registry URLs recorded in the shared lockfile.
-Integrity verification stays enabled. Runflare documents a free quota of 2,000
-requests per IP. A cold build needs access to all locked Linux tarballs.
+Integrity verification stays enabled. A cold build needs access to all locked
+Linux tarballs. Build `21e08f65` reached the Runflare mirror but got HTTP 402
+from the builder's IP, so that mirror cannot be used with this hosting setup.
 
 The base image is still `docker.io/library/node:22-bookworm-slim`. Next.js
 also fetches Geist from Google Fonts during compilation. Both are dependencies
