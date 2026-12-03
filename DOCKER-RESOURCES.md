@@ -77,3 +77,16 @@ page-data/prerender workers independently of native Tokio/Rayon pools; it is
 typed in the installed Next.js API but undocumented and experimental. Recheck
 on upgrades and remove after a higher hosting thread limit is established and
 an unrestricted build passes. No runtime/development worker cap is introduced.
+
+## Persian build network dependencies, 2026-12-03
+
+DarKoob's build of `82628e10` timed out at `npm ci` connecting to the public
+npm registry. The Dockerfile uses Runflare's Iranian npm mirror for registry
+tarballs, including the public registry URLs recorded in the shared lockfile.
+Integrity verification stays enabled. Runflare documents a free quota of 2,000
+requests per IP. A cold build needs access to all locked Linux tarballs.
+
+The base image is still `docker.io/library/node:22-bookworm-slim`. Next.js
+also fetches Geist from Google Fonts during compilation. Both are dependencies
+of a fresh build. The deployed server serves its fonts and content locally.
+Local Docker resources are unchanged. The English Vercel install is independent.

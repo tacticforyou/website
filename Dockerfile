@@ -1,10 +1,12 @@
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NPM_CONFIG_REGISTRY=https://mirror-npm.runflare.com/ \
+    NPM_CONFIG_REPLACE_REGISTRY_HOST=always
 
 FROM base AS dependencies
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --no-audit --no-fund
 
 FROM base AS configured
 # Public build configuration only; never pass credentials through build arguments.
