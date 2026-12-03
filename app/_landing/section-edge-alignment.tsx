@@ -22,6 +22,14 @@ export function SectionEdgeAlignment() {
 
     if (!landing || !hero) return;
 
+    if (
+      new URLSearchParams(window.location.search).get("section") === "services"
+    ) {
+      document
+        .getElementById("services")
+        ?.scrollIntoView({ behavior: "instant" });
+    }
+
     const sections = Array.from(
       landing.querySelectorAll<HTMLElement>(
         ":scope > main > :is(#top, section), :scope > footer",
