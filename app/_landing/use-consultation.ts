@@ -135,7 +135,9 @@ export function useConsultation(
         app.current.expand();
       }
       let saved: ConsultationResult | null = null;
-      if (token.current) {
+      // Mini App drafts resume through the signed sessions endpoint below,
+      // which checks the current account before returning a stored draft.
+      if (token.current && platform.current === "website") {
         try {
           saved = await call("session");
         } catch (e) {

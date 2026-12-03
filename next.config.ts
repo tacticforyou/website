@@ -14,6 +14,26 @@ export default function configure(phase: string): NextConfig {
         ? `.next-${parseLocale(process.env.SITE_LOCALE)}`
         : ".next",
     output: "standalone",
+    async rewrites() {
+      return {
+        beforeFiles: [
+          {
+            source: "/",
+            has: [
+              { type: "query", key: "platform", value: "(?:telegram|bale)" },
+              { type: "query", key: "launch", value: "(?:profile|verify)" },
+            ],
+            missing: [
+              { type: "query", key: "consultation" },
+              { type: "query", key: "section" },
+            ],
+            destination: "/mini-app-entry",
+          },
+        ],
+        afterFiles: [],
+        fallback: [],
+      };
+    },
     // Bound page-data/prerender workers on thread-limited hosting builders.
     experimental: {
       cpus: phase === PHASE_PRODUCTION_BUILD ? 2 : undefined,

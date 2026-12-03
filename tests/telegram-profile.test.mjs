@@ -12,6 +12,7 @@ const entry = "https://tacticstudio.ir/?platform=telegram&launch=profile";
 
 async function open(url, locale, initData = "signed-test-data", options = {}) {
   const location = new URL(url);
+  const platform = location.searchParams.get("platform") || "telegram";
   location.hash = new URLSearchParams({
     tgWebAppData: options.fragment ?? initData,
     tgWebAppPlatform: "android",
@@ -36,7 +37,7 @@ async function open(url, locale, initData = "signed-test-data", options = {}) {
     setTimeout,
     clearTimeout,
     window: {
-      Telegram: options.offlineSDK
+      [platform === "bale" ? "Bale" : "Telegram"]: options.offlineSDK
         ? undefined
         : {
             WebApp: {
@@ -49,7 +50,10 @@ async function open(url, locale, initData = "signed-test-data", options = {}) {
     },
     document: {
       documentElement: { lang: "en" },
-      body: { appendChild: (node) => notices.push(node.textContent) },
+      body: {
+        hasAttribute: () => !!options.splash,
+        appendChild: (node) => notices.push(node.textContent),
+      },
       createElement: () => ({ setAttribute() {} }),
       head: {
         appendChild: (node) =>
@@ -63,13 +67,13 @@ async function open(url, locale, initData = "signed-test-data", options = {}) {
     fetch: async (path, req) => {
       assert.equal(
         path,
-        "/api/consultation/telegram-profile?platform=telegram",
+        "/api/consultation/" + platform + "-profile?platform=" + platform,
       );
       bodies.push(JSON.parse(req.body));
       return {
         ok: !options.rejectIdentity,
         status: options.rejectIdentity ? 401 : 200,
-        json: async () => ({ locale }),
+        json: async () => ({ locale, same_account: options.sameAccount }),
       };
     },
   });
@@ -135,3 +139,36 @@ test("a restored session can use SDK identity, while rejected identity displays 
   assert.equal(rejected.destination, undefined);
   assert.match(rejected.notices[0], /reopen it from the bot profile/);
 });
+
+for (const platform of ["telegram", "bale"]) {
+  test(
+    platform +
+      " exits the loading screen even for Persian and repairs the entry cookie after a cross-domain account switch",
+    async () => {
+      const url =
+        "https://tacticstudio.ir/?platform=" + platform + "&launch=profile";
+      const first = await open(url, "fa", "verified", { splash: true });
+      assert.equal(first.destination.origin, "https://tacticstudio.ir");
+      assert.equal(first.destination.searchParams.get("launch"), "localized");
+      const returning =
+        "https://tacticforyou.com/?platform=" +
+        platform +
+        "&launch=returning&entry=fa&check=test";
+      const same = await open(returning, "en", "verified", {
+        sameAccount: true,
+      });
+      assert.equal(same.destination, undefined);
+      const changed = await open(returning, "en", "other", {
+        sameAccount: false,
+      });
+      assert.equal(changed.destination.origin, "https://tacticstudio.ir");
+      assert.equal(changed.destination.searchParams.get("launch"), "verify");
+      assert.equal(
+        new URLSearchParams(changed.destination.hash.slice(1)).get(
+          "tgWebAppData",
+        ),
+        "other",
+      );
+    },
+  );
+}

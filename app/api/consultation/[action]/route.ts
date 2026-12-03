@@ -1,8 +1,15 @@
 import { cookies } from "next/headers";
 import { siteLocale } from "@/lib/i18n/server";
+import {
+  routingCookie,
+  routingLifetime,
+  signRoutingCookie,
+  sameAccount,
+} from "@/lib/mini-app-routing";
 
 const actions = new Set([
   "telegram-profile",
+  "bale-profile",
   "sessions",
   "session",
   "catalog",
@@ -104,6 +111,36 @@ async function relay(
       signal: AbortSignal.timeout(12000),
     });
     const result = await response.json();
+    if (
+      (action === "telegram-profile" || action === "bale-profile") &&
+      response.ok
+    ) {
+      const source = action === "telegram-profile" ? "telegram" : "bale";
+      const secure = new URL(origin).protocol === "https:";
+      store.set(
+        routingCookie(source),
+        signRoutingCookie(key, result.subject, Date.now()),
+        {
+          httpOnly: true,
+          secure,
+          sameSite: secure ? "none" : "lax",
+          partitioned: secure,
+          path: "/",
+          maxAge: routingLifetime,
+        },
+      );
+      return Response.json(
+        {
+          locale: result.locale,
+          same_account: sameAccount(
+            key,
+            request.headers.get("X-Tactic-Account-Check") ?? "",
+            result.subject,
+          ),
+        },
+        { headers: noStore },
+      );
+    }
     if (response.ok && result.token)
       store.set(cookieName, result.token, {
         httpOnly: true,
