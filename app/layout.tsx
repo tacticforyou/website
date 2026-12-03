@@ -2,7 +2,6 @@ import Script from "next/script";
 import type { Metadata } from "next";
 import { Clarity } from "./_components/clarity";
 import localFont from "next/font/local";
-import { Geist } from "next/font/google";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 import { LocaleProvider } from "./_components/locale-provider";
@@ -31,9 +30,12 @@ const yekan = localFont({
   adjustFontFallback: "Arial",
 });
 
-const geist = Geist({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+const geist = localFont({
+  src: [
+    { path: "./_landing/fonts/geist-normal.woff2", style: "normal" },
+    { path: "./_landing/fonts/geist-italic.woff2", style: "italic" },
+  ],
+  weight: "100 900",
   variable: "--font-geist",
   display: "swap",
   preload: true,

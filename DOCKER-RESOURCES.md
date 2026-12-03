@@ -87,7 +87,20 @@ Integrity verification stays enabled. A cold build needs access to all locked
 Linux tarballs. Build `21e08f65` reached the Runflare mirror but got HTTP 402
 from the builder's IP, so that mirror cannot be used with this hosting setup.
 
-The base image is still `docker.io/library/node:22-bookworm-slim`. Next.js
-also fetches Geist from Google Fonts during compilation. Both are dependencies
-of a fresh build. The deployed server serves its fonts and content locally.
-Local Docker resources are unchanged. The English Vercel install is independent.
+The Dockerfile pulls the Node image through Liara. Its pinned multi-platform
+digest matches the official image previously used by DarKoob. Compare the
+upstream digest when updating Node, then build and test before deploying.
+After npm installation, BuildKit runs Next.js compilation with networking disabled.
+Geist normal and italic are local variable WOFF2 files converted from the
+[Google Fonts originals](https://github.com/google/fonts/tree/0d11d80dc5c949c0c8e6157fd18d79d6f786c334/ofl/geist).
+The deployed site serves the license at `/licenses/geist-OFL.txt`. The English
+Vercel build uses the same local fonts and its own dependency installation.
+
+Persian website submissions need the configured Hub API. The Vercel English
+origin and Telegram need international connectivity. Bale uses its own SDK and
+bot API. Clarity and Sentry, when enabled, have separate telemetry endpoints.
+Keep a working release in the domestic registry for rollback. A pull-through
+mirror can need upstream access after it evicts a particular package or layer.
+
+Local verification image on the existing WSL default builder:
+`tactic-website:domestic-build-20261203`. This check requires no persistent volume.

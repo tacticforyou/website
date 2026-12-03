@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS base
+FROM docker-mirror.liara.ir/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NPM_CONFIG_REGISTRY=https://npm.chrepo.ir/ \
@@ -27,7 +27,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 # Bound the native compiler pools on builders with a low process/thread limit.
 # Scope these settings to compilation rather than the deployed Node.js server.
-RUN TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2 npm run build
+RUN --network=none TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2 npm run build
 
 FROM configured AS runner
 ENV HOSTNAME=0.0.0.0 \
