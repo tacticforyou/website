@@ -69,3 +69,11 @@ network, base image or bundler changes are introduced. Builds may take longer.
 Validation uses the existing hosting build/deployment pipeline; final observed
 cloud image tags are recorded in the shared local Docker inventory. No local
 Docker Engine mutation, image/container creation or cleanup is part of this fix.
+
+The c091f390 hosted build passed compilation and TypeScript, then failed while
+collecting page data using 13 workers. The owner approved the narrow
+`experimental.cpus: 2` exception for production builds. This controls Next.js
+page-data/prerender workers independently of native Tokio/Rayon pools; it is
+typed in the installed Next.js API but undocumented and experimental. Recheck
+on upgrades and remove after a higher hosting thread limit is established and
+an unrestricted build passes. No runtime/development worker cap is introduced.

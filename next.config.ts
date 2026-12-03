@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
-import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+import {
+  PHASE_DEVELOPMENT_SERVER,
+  PHASE_PRODUCTION_BUILD,
+} from "next/constants";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { imageQuality } from "./lib/image-quality";
 import { parseLocale } from "./lib/i18n/locales";
@@ -11,6 +14,10 @@ export default function configure(phase: string): NextConfig {
         ? `.next-${parseLocale(process.env.SITE_LOCALE)}`
         : ".next",
     output: "standalone",
+    // Bound page-data/prerender workers on thread-limited hosting builders.
+    experimental: {
+      cpus: phase === PHASE_PRODUCTION_BUILD ? 2 : undefined,
+    },
     redirects() {
       return [
         {

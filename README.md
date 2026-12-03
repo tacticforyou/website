@@ -73,8 +73,13 @@ Docker compilation limits the native Tokio and Rayon worker pools to two threads
 each through their supported `TOKIO_WORKER_THREADS` and `RAYON_NUM_THREADS`
 settings. This prevents each compiler subprocess from allocating a pool based
 on the build host's CPU count and exhausting the hosting worker's thread limit.
-The settings apply only to `RUN ... npm run build`; they introduce no hosting
-environment inputs and do not limit the deployed Node.js server. Compilation
+Production builds also cap Next.js page-data and prerender workers at two via
+`experimental.cpus`. This typed but undocumented experimental option is an
+owner-approved exception for the hosting builder's observed thread limit. Recheck
+it when upgrading Next.js; remove the override if the hosting limit is raised
+and an unrestricted build passes. Development workers are unchanged.
+These settings introduce no hosting environment inputs and do not limit the
+deployed Node.js server. Compilation
 can take longer than an unrestricted build. See the [Tokio runtime guide](https://docs.rs/tokio/latest/tokio/)
 and [Rayon pool configuration](https://docs.rs/rayon/latest/rayon/struct.ThreadPoolBuilder.html).
 
