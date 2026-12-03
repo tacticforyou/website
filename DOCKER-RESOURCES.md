@@ -37,3 +37,17 @@ Completed 2026-11-27T20:02:24+03:30 (Asia/Tehran). Engine/context/builder and th
 - Container stopped and retained after verification; exit 143 after SIGTERM. All previous website test resources, unrelated workloads, shared images, networks, volumes, and builders were retained. No cloud Docker resources were modified.
 - Host production builds passed with both integrations disabled (Persian) and enabled (English). Isolated headless-browser tests verified no telemetry when disabled; when enabled, the Clarity snippet loaded once and browser/server-rendering error envelopes reached a local Sentry collector. No artificial events were sent to production dashboards. Private source-map upload was not exercised because no upload token was available.
 - Verification evidence: `/tmp/tactic-observability-disabled-build.log`, `/tmp/tactic-observability-enabled-build.log`, `/tmp/tactic-observability-docker-build.log`, `/tmp/tactic-observability-memory-128.json`; temporary browser helper `/tmp/tactic-observability-browser-check.cjs`. Temporary host servers, browser, collector, and generated invalid-content fixture were stopped/removed after checks.
+
+## Shared consultation hosting observations, 2026-12-03
+
+Hamravesh UI verified Persian app 4c0e989d-fa30-4e77-947b-dc909be24b63 in org
+tactic, cluster hamravesh-c11 / namespace tactic-production, image registry
+hamdocker.ir/tactic/website (current commit 8f8c0d1), port 3000, readiness /,
+internal website.tactic-production.svc. Public hosts tacticstudio.ir and
+www.tacticstudio.ir use HTTPS redirects. English is a separate Vercel project
+hayyauns-projects/tactic. Both need private runtime HUB_API_BASE_URL/HUB_API_KEY
+for the shared consultation BFF. No database or website volume is introduced.
+No local Engine resources were created, rebuilt, removed or reinspected in this
+preparation; earlier image/container identities remain historical. Hub is the
+external persistent application dependency; canonical notes are in the sibling
+../tactic-hub/DOCKER-RESOURCES.md. Do not start a local bot poller for website QA.

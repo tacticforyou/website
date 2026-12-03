@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from "next";
 import { Clarity } from "./_components/clarity";
 import localFont from "next/font/local";
@@ -56,6 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${peyda.variable} ${yekan.variable} ${geist.variable}`}
       data-scroll-behavior="smooth"
     >
+      <head>
+        <Script src="/consultation-bootstrap.js" strategy="beforeInteractive" />
+      </head>
       <body>
         <LocaleProvider locale={siteLocale}>{children}</LocaleProvider>
         <Clarity />

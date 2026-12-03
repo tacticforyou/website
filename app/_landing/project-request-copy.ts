@@ -1,0 +1,38 @@
+export type RequestService = "web" | "brand" | "ai";
+export type RequestFlow = RequestService | "combined";
+export type Choice = { id: string; label: string; description?: string };
+export type FlowCopy = {
+  questionID: string;
+  situationID: string;
+  title: string;
+  question: string;
+  choices: Choice[];
+  situation: string;
+  situationQuestion: string;
+  situations: Choice[];
+};
+export type RequestCopy = {
+  title: string;
+  question: string;
+  multiple: string;
+  next: string;
+  back: string;
+  close: string;
+  progress: string;
+  contact: string;
+  contactQuestion: string;
+  name: string;
+  phone: string;
+  email: string;
+  optional: string;
+  submit: string;
+  description: string;
+  placeholder: string;
+  registered: string;
+  thanks: string;
+  tagline: string;
+  invalidName: string;
+  invalidPhone: string;
+  services: { id: RequestService; label: string; description: string }[];
+  flows: Record<RequestFlow, FlowCopy>;
+};

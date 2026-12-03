@@ -46,7 +46,7 @@ function StudioButton({
 
 export function ConsultationLink({ header = false }: { header?: boolean }) {
   return (
-    <StudioButton tone={header ? "outline" : "sage"} href="#contact">
+    <StudioButton tone={header ? "outline" : "sage"} href="#consultation">
       {ui.consultation}
     </StudioButton>
   );

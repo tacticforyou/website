@@ -11,6 +11,7 @@ import { Hero } from "./sections/hero";
 import { Portfolio } from "./sections/portfolio";
 import { Services } from "./sections/services";
 import { Testimonials } from "./sections/testimonials";
+import { ProjectRequestDialog } from "./project-request-dialog";
 import "./landing.css";
 
 export function LandingPage() {
@@ -32,6 +33,7 @@ export function LandingPage() {
         <QuickAccessMenu />
         <LandingClickSounds />
         <SectionEdgeAlignment />
+        <ProjectRequestDialog />
       </div>
     </PortfolioThemeProvider>
   );

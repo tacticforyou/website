@@ -115,3 +115,33 @@ The current shared caches use `cacheLife("max")` because Markdown ships with eac
 Markdown detail entries live in `content/projects/`; landing copy and the visual portfolio grid remain checked-in TypeScript. This change prepares the content boundary; it does not move that existing copy into a CMS or add the archived website's routes.
 
 Run `npm run test:content` for focused provider-contract tests, in addition to lint, typecheck, and format checks. The test command uses Node's TypeScript stripping, as supported by the current Node 22 development runtime.
+
+## Shared consultation
+
+The existing consultation dialog renders the immutable catalog served by Tactic Hub.
+One or several services select the web, branding, AI or combined branch. Next saves
+confirmed answers; final submit saves contact details and creates the Hub request.
+Network failures keep the form open without claiming success. Reload restores the
+confirmed draft; unsubmitted contact edits remain local.
+
+Set private runtime `HUB_API_BASE_URL` and `HUB_API_KEY` on both deployments.
+Use `https://hub.tacticstudio.ir` as the hosted API origin and the same private
+key configured in Hub. Never use `NEXT_PUBLIC_` for these settings. They are
+optional at startup: missing values make consultation return an explicit 503.
+Set `SITE_URL` and `SITE_LOCALE` for the deployment. Locally the private env uses
+the separate worker-free Hub preview on 127.0.0.1:8094. Preserve backups before
+editing existing env files. Runtime-only Hub settings require restart/redeploy;
+locale/canonical URL changes also require a new website build.
+
+`?consultation=1` opens the form directly. Telegram/Bale add `platform=telegram`
+or `platform=bale`; the official SDK supplies signed identity to Hub. A parameter
+alone cannot authenticate a customer. Persian uses tacticstudio.ir; English uses
+tacticforyou.com. There is no service preselection and no anonymous fallback for
+an invalid Mini App launch. Mini App pages skip Clarity and browser Sentry.
+
+The same-origin BFF lives at `/api/consultation/[action]`. It restricts actions,
+checks mutation origins, forwards a scoped session, and keeps the Hub key on the
+server. The server catalog owns IDs, wording, constraints and branching; the
+frontend owns presentation and motion. For a future form version, retain every
+published Hub catalog/profile to keep historical requests readable. See the
+sibling Hub repository's `CONSULTATION.md` and `STORAGE.md` for the full contract.
