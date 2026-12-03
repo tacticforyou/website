@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { siteLocale } from "@/lib/i18n/server";
 
 const actions = new Set([
+  "telegram-profile",
   "sessions",
   "session",
   "catalog",
