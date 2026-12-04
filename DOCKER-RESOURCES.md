@@ -104,3 +104,22 @@ mirror can need upstream access after it evicts a particular package or layer.
 
 Local verification image on the existing WSL default builder:
 `tactic-website:domestic-build-20261203`. This check requires no persistent volume.
+
+## Owner-authorized targeted test cleanup, 2026-12-05
+
+Ubuntu WSL Docker29.1.3, default context/socket. Owner approved removing three named Tactic test images and their stopped consumers, plus cached postgres:17.9 and postgres:latest, while preserving dev, postgres:18.6, all volumes and project data. Existing project Compose definitions/profiles and remote dependencies are unchanged.
+
+Both stopped task-labelled website smoke containers had no mounts/volumes. Their writable-layer differences were generated Next image/route cache. Cleanup removes these historical QA outputs, not the native npm dev workflow or any hosted deployment. Future packaging tests build fresh images.
+
+Removed resources:
+
+- container `tactic-website-docker-check-fa-20261127` — `b72a7735cac4f39d64f77c76f37e9a207eb75b78da2c0a7bb5a6a22110a97b37`.
+- container `tactic-website-observability-128-20261127` — `4cceffaad4c84d95b70411f577bbd7d542c98dd8afc60bb21757cfe45513ff12`.
+- image `tactic-website:docker-check-fa-20261127` — `sha256:136480e6a608d999f48dee296c13f0a4efe9e57e1e22e03e38d01ef8450ef3e4`.
+- image `tactic-website:observability-check-20261127` — `sha256:1d6624940c75080fb447835e2663091afc7abf92c67acb194fc9c48e51be2a3a`.
+
+Before/after checks passed: all 11 retained containers have the same IDs, images, states, start times, restart counts and normalized mounts; complete volume names/creation identities/drivers/scopes and network IDs match. Kept `tactic-hub:dev` (`sha256:903b6ede7c330b6ad724e12200c2e6ccaa4a81372657577d0e4a601a658bc42e`), `postgres:18.6` (`sha256:86c951e05bf56c93d95d397747fb8820ac76cc3bedb78f43abd83eedbe3666ae`), all persistent/anonymous volumes and bind-mounted project data. Container removal used exact verified stopped IDs, no force and no `-v`; image removal used exact verified tags without force. No service restart, volume/network/builder/cache prune, env/config/schema/data change, nested runner Engine mutation or remote operation.
+
+Global container count 14 -> 11; unique image count 40 -> 35. Net WSL filesystem available-space increase during the window: 1512529920 bytes (1.513 GB). This is observed net free-space change, not a sum of virtual image sizes or a claim of Windows VHD compaction. Secret-free selected-field evidence: `/home/garfield/.local/state/codex/docker-cleanups/20261205-012115-679392`. Shared index: `/mnt/c/Users/Hayyaun/.codex/docker-inventory.md`.
+
+Owner identifies Inshopa, Tactic, Ekipma, Feronex and Social Puppy as active primary projects. Their regular development services, source, application data and volumes remain protected. This list does not classify other projects' resources as disposable.
