@@ -1,4 +1,12 @@
 @layer components {
+  .studio-hero {
+    --hero-mobile-padding-top: calc(
+      1.3rem +
+        max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) +
+        var(--tg-content-safe-area-inset-top, 0px)
+    );
+  }
+
   .studio-hero-background {
     --hero-gradient-start: #fff;
     --hero-gradient-upper: #fafbf9;
