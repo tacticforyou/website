@@ -3,8 +3,14 @@
     --hero-mobile-padding-top: calc(
       1.3rem +
         max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) +
-        var(--tg-content-safe-area-inset-top, 0px)
+        var(--hero-telegram-controls-inset)
     );
+    --hero-telegram-controls-inset: var(--tg-content-safe-area-inset-top, 0px);
+  }
+
+  [data-telegram-fullscreen-inset-fallback] .studio-hero {
+    /* Telegram Android reserves 8 + 30 + 8 dp for its fullscreen controls. */
+    --hero-telegram-controls-inset: 46px;
   }
 
   .studio-hero-background {

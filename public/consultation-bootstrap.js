@@ -33,6 +33,20 @@
     script.async = false;
     script.onload = function () {
       clearTimeout(timeout);
+      if (platform === "telegram") {
+        var app = window.Telegram?.WebApp;
+        if (app?.platform === "android") {
+          function updateFullscreenInset() {
+            document.documentElement.toggleAttribute(
+              "data-telegram-fullscreen-inset-fallback",
+              app.isFullscreen && !(app.contentSafeAreaInset?.top > 0),
+            );
+          }
+          app.onEvent("fullscreenChanged", updateFullscreenInset);
+          app.onEvent("contentSafeAreaChanged", updateFullscreenInset);
+          updateFullscreenInset();
+        }
+      }
       resolve();
     };
     script.onerror = function () {
