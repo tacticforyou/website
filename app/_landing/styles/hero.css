@@ -3,9 +3,14 @@
     --hero-mobile-padding-top: calc(
       1.3rem +
         max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) +
-        var(--hero-telegram-controls-inset)
+        var(--hero-telegram-controls-inset) +
+        var(--hero-telegram-fullscreen-gap, 0px)
     );
     --hero-telegram-controls-inset: var(--tg-content-safe-area-inset-top, 0px);
+  }
+
+  [data-telegram-fullscreen] .studio-hero {
+    --hero-telegram-fullscreen-gap: 0.75rem;
   }
 
   [data-telegram-fullscreen-inset-fallback] .studio-hero {

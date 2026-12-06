@@ -35,11 +35,17 @@
       clearTimeout(timeout);
       if (platform === "telegram") {
         var app = window.Telegram?.WebApp;
-        if (app?.platform === "android") {
+        if (app) {
           function updateFullscreenInset() {
             document.documentElement.toggleAttribute(
+              "data-telegram-fullscreen",
+              app.isFullscreen,
+            );
+            document.documentElement.toggleAttribute(
               "data-telegram-fullscreen-inset-fallback",
-              app.isFullscreen && !(app.contentSafeAreaInset?.top > 0),
+              app.platform === "android" &&
+                app.isFullscreen &&
+                !(app.contentSafeAreaInset?.top > 0),
             );
           }
           app.onEvent("fullscreenChanged", updateFullscreenInset);
