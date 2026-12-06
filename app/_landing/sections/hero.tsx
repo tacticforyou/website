@@ -66,7 +66,7 @@ export function Hero() {
   return (
     <div
       id="top"
-      className="studio-band studio-hero px-0 pt-[calc(58*var(--u))] pb-[calc(78*var(--u))] studio-mobile:pt-[1.3rem] studio-tablet:pb-8"
+      className="studio-band studio-hero px-0 pt-[calc(58*var(--u))] pb-[calc(78*var(--u))] studio-mobile:pt-(--hero-mobile-padding-top) studio-tablet:pb-8"
     >
       <HeroWaterBackground>
         <Portrait className="studio-hero-face studio-hero-face-left" eager />
