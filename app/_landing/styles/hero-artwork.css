@@ -77,7 +77,7 @@
   }
 
   .studio-hero-web {
-    background: linear-gradient(to bottom, #9eaa88, #3f4436);
+    background: linear-gradient(#949f80, #cdd1bd);
   }
 
   .studio-hero-brand,
@@ -113,20 +113,6 @@
     --phone-art-offset: -64;
   }
 
-  .studio-hero-web-pattern {
-    position: relative;
-    overflow: clip;
-    width: min(100%, calc(100cqh * 326 / 361));
-    aspect-ratio: 326 / 361;
-  }
-
-  .studio-hero-web-pattern-art {
-    /* The FigCraft crops share their right edge and height. */
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: calc(100% * 374 / 326);
-  }
-
   .studio-phone {
     --phone-gap: 0.75rem;
     /* Match the FigCraft crop when it clears the copy. Grow the middle track for wrapped text. */
@@ -147,16 +133,6 @@
     );
   }
 
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .studio-hero-web .studio-phone-art {
-      transition: translate 750ms var(--ease-studio);
-    }
-
-    .studio-hero-web:hover .studio-phone-art {
-      translate: 0 calc(-8 * var(--u));
-    }
-  }
-
   .studio-card-art,
   .studio-hero-brand-art {
     position: absolute;
@@ -167,23 +143,6 @@
   .studio-card-art img,
   .studio-hero-brand-art img {
     object-fit: fill;
-  }
-
-  .studio-hero-brand-art {
-    /* Widen the viewport for the badge shadow while keeping the same artwork scale. */
-    left: calc(100% - var(--brand-art-width, 119.02%) * (460.008 / 388.008));
-  }
-
-  .studio-hero-brand-motion,
-  .studio-hero-brand-shadow {
-    /* Keep the badge face inside the viewport when the hero shell nearly fills it. */
-    --brand-badge-inset: clamp(
-      0px,
-      min(calc((100vw - 816px) / 12), calc((1024px - 100vw) / 11)),
-      8px
-    );
-    margin-left: var(--brand-badge-inset);
-    margin-right: calc(-1 * var(--brand-badge-inset));
   }
 
   .studio-hero-brand-motion {
@@ -216,7 +175,7 @@
         translate: 0 0;
       }
       48% {
-        translate: 0 calc(-10 * var(--u));
+        translate: 0 calc(-3 * var(--u));
       }
     }
 
@@ -267,32 +226,19 @@
       position: absolute;
       inset: 0;
       background: #6a7459;
-      mask: url("/images/landing/hero-brand-badge.svg")
-        var(--brand-badge-mask-position, center) / contain no-repeat;
+      mask: url("/images/landing/hero-brand-badge.svg") center / contain
+        no-repeat;
       transform: translateZ(calc(-4 * var(--u)));
       content: "";
     }
 
     .studio-hero-brand-pose img {
       filter: var(--brand-badge-lighting, none);
-      transition: filter 600ms var(--ease-studio);
+      transition: filter var(--studio-fade);
     }
   }
 
-  .studio-hero-web.studio-phone::after {
-    position: absolute;
-    z-index: 0;
-    inset: 41% 1px 1px;
-    border-radius: 0 0 var(--studio-card-radius) var(--studio-card-radius);
-    background: #65724b;
-    mix-blend-mode: color;
-    opacity: 0.66;
-    mask-image: linear-gradient(transparent, #000 4%);
-    content: "";
-    pointer-events: none;
-  }
-
-  .studio-service-web .studio-phone-art img {
+  .studio-phone-art img {
     filter: sepia(0.85) saturate(0.8) hue-rotate(35deg);
   }
 
@@ -343,13 +289,6 @@
     }
     .studio-hero-orbs {
       flex-basis: min(24%, 7rem);
-    }
-    .studio-hero-brand-art {
-      --brand-art-width: 109%;
-      --brand-badge-mask-position: right center;
-    }
-    .studio-hero-brand-art img {
-      object-position: right;
     }
     .studio-hero-web .studio-service-copy,
     .studio-hero-brand .studio-service-copy {

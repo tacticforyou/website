@@ -18,6 +18,18 @@ const wordmarks = {
   },
 };
 
+export function StudioLockup() {
+  return (
+    <span className="flex w-full items-center justify-center gap-[5%]">
+      {siteLocale === "fa" && (
+        <Art name="symbol.svg" className="aspect-120/162 w-[17%] shrink-0" />
+      )}
+      <span className="w-full">
+        <StudioWordmark variant="footer" />
+      </span>
+    </span>
+  );
+}
 export function StudioWordmark({
   variant,
 }: {

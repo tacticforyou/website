@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import type { ReactNode } from "react";
 import { useLocale } from "@/app/_components/locale-provider";
@@ -21,8 +22,9 @@ export function AnimatedActionLink({
     `translate(${glintOffset}, 43%) scale(1.025, 0.9)`,
   );
 
+  const Target = href.startsWith("/") ? Link : "a";
   return (
-    <a
+    <Target
       href={href}
       className={className}
       {...hover}
@@ -32,6 +34,6 @@ export function AnimatedActionLink({
       }}
     >
       {children}
-    </a>
+    </Target>
   );
 }

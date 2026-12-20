@@ -1,7 +1,7 @@
 @layer components {
   .studio-heading-stars {
     position: absolute;
-    inset-inline-start: calc(220 * var(--u));
+    inset-inline-start: calc(100% - 72 * var(--u));
     top: calc(-50 * var(--u));
     width: calc(178 * var(--u));
     aspect-ratio: 178 / 132;
@@ -34,14 +34,27 @@
     clip-path: inset(0 round var(--studio-radius));
   }
 
+  .studio-step-background,
+  .studio-step-lights {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+  /* Keep the flare inside the opaque fill, including fractional edge pixels. */
+  .studio-step-lights {
+    mix-blend-mode: screen;
+    clip-path: inset(1px round var(--studio-radius));
+  }
   .studio-step-scene .studio-art {
     position: absolute;
   }
 
   /* FigCraft layers 410, 412 and 572 are rotated 180°. Their 40% fill
      opacity multiplies the sage and rose stops' 40% alpha. */
-  .studio-step-scene::before {
+  .studio-step-background::before {
     position: absolute;
+    z-index: -2;
     /* Keep an opaque backdrop under the screen-blended art at fractional pixels. */
     inset: -1px;
     background:
@@ -54,8 +67,11 @@
     content: "";
   }
 
-  .studio-step-scene::after {
+  .studio-step-background::after {
     position: absolute;
+    background: #fff6;
+    z-index: -1;
+    mask: var(--line-art) center / cover;
     inset: 0;
     border-radius: inherit;
     box-shadow: var(--step-edge);
@@ -186,18 +202,14 @@
   }
 
   @media (width > 760px) {
+    .studio-step-label > span:first-of-type {
+      translate: 0 0.25em;
+    }
+    .studio-step-design .studio-step-scene {
+      clip-path: inset(-15% 0 0 round var(--studio-radius));
+    }
     .studio-step-development .studio-step-scene {
       clip-path: inset(-30% 0 0 round var(--studio-radius));
-    }
-
-    .studio-step-development .studio-step-scene::before {
-      inset: 0;
-      border-radius: inherit;
-      box-shadow: var(--step-edge);
-    }
-
-    .studio-step-development .studio-step-scene::after {
-      content: none;
     }
   }
 
@@ -252,7 +264,9 @@
 
   @media (max-width: 500px) {
     .studio-heading-stars {
-      inset-inline-start: 8rem;
+      inset-inline-start: calc(100% - 2.4rem);
+      width: 5.5rem;
+      top: -1.6rem;
     }
   }
 }

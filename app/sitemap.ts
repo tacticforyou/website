@@ -1,3 +1,4 @@
+import { serviceKeys, servicePath } from "@/lib/services";
 import type { MetadataRoute } from "next";
 import {
   getPublishedProjects,
@@ -32,6 +33,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: new URL("/projects", siteUrl).href,
       alternates: { languages: languageAlternates("/projects") },
     },
+    ...serviceKeys.map((key) => ({
+      url: new URL(servicePath(key), siteUrl).href,
+      alternates: { languages: languageAlternates(servicePath(key)) },
+    })),
     ...projectEntries,
     { url: new URL("/blog", siteUrl).href },
     ...articleSitemapEntries(articles, siteUrl),

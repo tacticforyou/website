@@ -1,5 +1,6 @@
 "use client";
 
+import { feedback } from "../motion-timing";
 import { useEffect, useId } from "react";
 import Image from "next/image";
 import {
@@ -49,8 +50,8 @@ export function QuickAccessButtonArt({ open }: { open: boolean }) {
 
   useEffect(() => {
     const playback = animate(progress, open ? 1 : 0, {
-      duration: reducedMotion ? 0 : 0.3,
-      ease: [0.22, 1, 0.36, 1],
+      ...feedback,
+      duration: reducedMotion ? 0 : feedback.duration,
     });
     return () => playback.stop();
   }, [open, progress, reducedMotion]);

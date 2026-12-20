@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { navigationPath, servicePath } from "@/lib/services";
 import { useCopy } from "./use-copy";
 import { HoverNavigationLink } from "./components/hover-navigation-link";
 
@@ -35,6 +36,9 @@ export function HeaderMenu({
 
     const dismissOutside = (target: EventTarget | null) => {
       const node = target instanceof Node ? target : null;
+      // Collapsing the inline list on pointerdown would move the link
+      // beneath the pointer before the browser can deliver its click.
+      if (open && menu.contains(node)) return;
       if (!servicesMenu.contains(node)) setServicesOpen(false);
       if (!menu.contains(node)) setOpen(false);
     };
@@ -90,6 +94,7 @@ export function HeaderMenu({
         aria-expanded={open}
         ref={toggleRef}
         onClick={() => {
+          servicesHovered.current = false;
           setOpen(!open);
           setServicesOpen(false);
         }}
@@ -107,13 +112,14 @@ export function HeaderMenu({
                   key={href}
                   ref={servicesRef}
                   onPointerEnter={(event) => {
-                    if (event.pointerType !== "mouse") return;
+                    if (event.pointerType !== "mouse" || open) return;
                     servicesHovered.current = true;
                     setServicesOpen(true);
                   }}
                   onPointerLeave={(event) => {
                     if (event.pointerType !== "mouse") return;
                     servicesHovered.current = false;
+                    if (open) return;
                     if (!event.currentTarget.querySelector(":focus-visible")) {
                       setServicesOpen(false);
                     }
@@ -149,7 +155,7 @@ export function HeaderMenu({
                           className={
                             navLinkClassName + " min-h-11 px-[0.65rem]"
                           }
-                          href={"#service-" + key}
+                          href={servicePath(key)}
                         >
                           {title}
                         </HoverNavigationLink>
@@ -159,7 +165,10 @@ export function HeaderMenu({
                 </li>
               ) : (
                 <li key={href}>
-                  <HoverNavigationLink className={navLinkClassName} href={href}>
+                  <HoverNavigationLink
+                    className={navLinkClassName}
+                    href={navigationPath(href)}
+                  >
                     {label}
                   </HoverNavigationLink>
                 </li>

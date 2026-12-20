@@ -42,6 +42,7 @@ export type ConsultationResult = {
   request: Journey;
   copy: RequestCopy;
   limits: {
+    services?: number;
     description: number;
     name: number;
     email: number;
@@ -61,6 +62,7 @@ export function useConsultation(
   const platform = useRef("website");
   const pending = useRef<{ key: string; id: string } | null>(null);
   const loading = useRef(false);
+  const dismissed = useRef(false);
   const app = useRef<MiniApp | null>(null);
   const call = useCallback(
     async (action: string, body?: unknown): Promise<ConsultationResult> => {
@@ -69,6 +71,9 @@ export function useConsultation(
         {
           method: body === undefined ? "GET" : "POST",
           cache: "no-store",
+          ...(action === "session" || action === "sessions"
+            ? { signal: AbortSignal.timeout(12000) }
+            : {}),
           headers: {
             "Content-Type": "application/json",
             "X-Consultation-Session": token.current,
@@ -155,18 +160,23 @@ export function useConsultation(
           locale,
           init_data: app.current?.initData ?? "",
         });
+      if (dismissed.current) return null;
       setView(saved);
       pending.current = null;
       onRestore(saved);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "consultation_unavailable");
+      if (!dismissed.current)
+        setError(e instanceof Error ? e.message : "consultation_unavailable");
     } finally {
       loading.current = false;
       setBusy(false);
     }
   }, [call, locale, onRestore]);
   useEffect(() => {
-    if (open) void reload();
+    if (open) {
+      dismissed.current = false;
+      void reload();
+    }
   }, [open, reload]);
   const mutate = async (
     action: "step" | "submit" | "cancel",
@@ -185,11 +195,13 @@ export function useConsultation(
         ...body,
         operation_id: pending.current.id,
       });
+      if (dismissed.current) return null;
       setView(saved);
       pending.current = null;
       return saved;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "consultation_unavailable");
+      if (!dismissed.current)
+        setError(e instanceof Error ? e.message : "consultation_unavailable");
       return null;
     } finally {
       loading.current = false;
@@ -217,6 +229,11 @@ export function useConsultation(
     reload,
     mutate,
     bindBack,
-    closeMiniApp: () => app.current?.close(),
+    dismiss: () => {
+      dismissed.current = true;
+      setView(null);
+      setError("");
+      app.current?.close();
+    },
   };
 }

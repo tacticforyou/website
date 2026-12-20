@@ -18,6 +18,14 @@ export type Project = {
   slug: string;
   description: string;
   coverImage: ProjectImage;
+  gallery?: ProjectImage[];
+  caseStudy?: {
+    challenge: string;
+    approach: string;
+    result: string;
+    testimonial?: { name: string; quote: string };
+  };
+  services?: import("../services").ServiceKey[];
   body: ProjectBody;
 };
 
@@ -35,6 +43,8 @@ export type Article = {
   title: string;
   description: string;
   category: string;
+  services?: import("../services").ServiceKey[];
+  coverImage?: ProjectImage;
   publishedAt: string;
   updatedAt?: string;
   body: ContentBody;

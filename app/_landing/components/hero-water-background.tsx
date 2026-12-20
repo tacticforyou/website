@@ -5,6 +5,7 @@ import { WaterBackground } from "./water-background";
 import {
   createWaterScene,
   createWaterSceneLayer,
+  paintWaterLines,
   drawWaterSceneImage,
 } from "./water-scene";
 
@@ -13,7 +14,7 @@ import {
 function paintHeroScene(background: HTMLDivElement) {
   const scene = createWaterScene(background);
   if (!scene) return null;
-  const { canvas, context, bounds, ratio, images, style } = scene;
+  const { context, bounds, ratio, images, style } = scene;
   const token = (name: string) => style.getPropertyValue(name).trim();
   const linear = context.createLinearGradient(0, 0, 0, bounds.height);
   linear.addColorStop(0, token("--hero-gradient-start"));
@@ -46,6 +47,7 @@ function paintHeroScene(background: HTMLDivElement) {
   context.drawImage(layer, 0, 0, bounds.width, bounds.height);
   const maskStart = parseFloat(token("--hero-mask-start")) / 100;
   const maskEnd = parseFloat(token("--hero-mask-end")) / 100;
+  paintWaterLines(scene);
   for (const image of images) {
     const frame = image.closest<HTMLElement>(".studio-hero-face");
     const art = image.parentElement;
@@ -77,10 +79,10 @@ function paintHeroScene(background: HTMLDivElement) {
     context.drawImage(layer, 0, 0, bounds.width, bounds.height);
   }
   context.globalAlpha = 1;
-  return canvas;
+  return scene.canvas;
 }
 
-export function HeroWaterBackground({ children }: { children: ReactNode }) {
+export function HeroWaterBackground({ children }: { children?: ReactNode }) {
   return (
     <WaterBackground
       className="studio-hero-background pointer-events-none absolute inset-0 -z-1 overflow-clip rounded-[inherit]"

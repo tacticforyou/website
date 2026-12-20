@@ -42,6 +42,7 @@ export type PortfolioProject = {
     src: string;
     width: number;
     height: number;
+    wide?: boolean;
     // The main frame excludes protrusions and determines the shared display height.
     cardBounds: readonly [number, number, number, number];
   };

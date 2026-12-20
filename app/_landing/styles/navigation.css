@@ -10,7 +10,7 @@
   .studio-nav-chevron {
     width: calc(18 * var(--u));
     aspect-ratio: 1;
-    transition: rotate 180ms ease;
+    transition: rotate var(--studio-feedback);
   }
 
   .studio-service-toggle[aria-expanded="true"] .studio-nav-chevron {
@@ -32,9 +32,9 @@
     translate: 0 -4px;
     transform: translateX(50%);
     transition:
-      opacity 160ms ease,
-      translate 180ms var(--ease-studio),
-      visibility 0s linear 180ms;
+      opacity var(--studio-feedback),
+      translate var(--studio-feedback),
+      visibility 0s linear var(--studio-feedback-duration);
   }
 
   .studio-service-menu-list[data-open="true"] {
@@ -68,7 +68,8 @@
   @media (max-width: 760px) {
     .studio-menu-toggle {
       display: inline-flex;
-      min-block-size: 2.75rem;
+      position: relative;
+      block-size: var(--studio-header-height);
       align-items: center;
       gap: 0.55rem;
       border: 1px solid rgb(148 159 128 / 36%);
@@ -77,6 +78,11 @@
       background: var(--color-studio-white);
       font-weight: 600;
       cursor: pointer;
+    }
+    .studio-menu-toggle::before {
+      content: "";
+      position: absolute;
+      inset: -7px 0;
     }
     .studio-menu-icon {
       position: relative;

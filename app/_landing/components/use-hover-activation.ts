@@ -1,5 +1,6 @@
 "use client";
 
+import { feedbackTiming } from "../motion-timing";
 import {
   useCallback,
   useEffect,
@@ -67,7 +68,7 @@ export function useHoverActivation(
           { [property]: from },
           { [property]: getComputedStyle(element)[property] },
         ],
-        { duration: 180, easing: "ease-out" },
+        feedbackTiming,
       );
     }
   }, [property]);

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import {
   createWaterWebGLRenderer,
@@ -39,7 +40,7 @@ export function WaterBackground({
   className,
   paintScene,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   className: string;
   paintScene?: WaterScenePainter;
 }) {
@@ -122,7 +123,7 @@ export function WaterBackground({
 
     function updateEligibility() {
       clear();
-      if (pointer.matches) ensureGpu();
+      if (visible && pointer.matches) ensureGpu();
     }
 
     function ensureGpu() {
@@ -482,10 +483,41 @@ export function WaterBackground({
       motionOrigin = null;
     }
 
-    const resizeObserver = new ResizeObserver(resize);
+    // The faces are translucent. Cut their silhouettes from the pattern so the
+    // stripes cannot show through them. Reuse the image already chosen by Next.
+    const portraits = [
+      ...background.querySelectorAll<HTMLImageElement>(
+        ".studio-hero-face img, .studio-footer-face img",
+      ),
+    ];
+    function fitCutouts() {
+      const bounds = background!.getBoundingClientRect();
+      for (const img of portraits) {
+        if (!img.currentSrc || !img.naturalWidth) continue;
+        const mirror = !!img.closest(".studio-hero-face-right");
+        const layer = background!.querySelector<HTMLElement>(
+          mirror ? ".water-cut-right" : ".water-cut-left",
+        );
+        if (!layer) continue;
+        const rect = img.getBoundingClientRect();
+        const left = mirror
+          ? bounds.right - rect.right
+          : rect.left - bounds.left;
+        layer.style.mask = `linear-gradient(black,black) subtract, url("${img.currentSrc}") ${left}px ${rect.top - bounds.top}px / ${rect.width}px ${rect.height}px no-repeat`;
+      }
+    }
+    const resizeObserver = new ResizeObserver(() => {
+      resize();
+      fitCutouts();
+    });
+    for (const portrait of portraits) {
+      portrait.addEventListener("load", fitCutouts);
+      resizeObserver.observe(portrait);
+    }
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (!visible) clear();
+      else if (pointer.matches) ensureGpu();
     });
     resizeObserver.observe(background);
     intersection.observe(section);
@@ -506,6 +538,8 @@ export function WaterBackground({
       clear();
       gpu?.dispose();
       resizeObserver.disconnect();
+      for (const portrait of portraits)
+        portrait.removeEventListener("load", fitCutouts);
       intersection.disconnect();
       section.removeEventListener("pointermove", move);
       section.removeEventListener("pointerdown", press);
@@ -583,6 +617,28 @@ export function WaterBackground({
       </svg>
       <div ref={backgroundRef} className={className} aria-hidden="true">
         {children}
+        {paintScene && (
+          <span className="water-cut-left">
+            <span className="water-cut-right">
+              <span className="water-lines">
+                {[-1, 0, 1].map((offset) => (
+                  <Image
+                    key={offset}
+                    src="/images/landing/lines.svg"
+                    alt=""
+                    width={1900}
+                    height={1264}
+                    loading="eager"
+                    style={{
+                      translate: offset * 100 - 50 + "% 0",
+                      scale: offset ? "-1 1" : undefined,
+                    }}
+                  />
+                ))}
+              </span>
+            </span>
+          </span>
+        )}
       </div>
     </>
   );

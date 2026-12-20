@@ -10,21 +10,34 @@ const projectSlug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
   message: "Use lowercase letters and numbers separated by single hyphens.",
 });
 const requiredText = z.string().trim().min(1);
+const projectImage = z.strictObject({
+  src: z
+    .string()
+    .regex(/^\/images\/projects\/[a-z0-9-]+\.(?:avif|jpe?g|png|webp)$/, {
+      message: "Use a local raster image under /images/projects/.",
+    }),
+  alt: requiredText,
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
 const projectFrontMatter = z.strictObject({
   title: requiredText,
   slug: projectSlug,
   description: requiredText,
   status: z.enum(["draft", "published"]),
-  coverImage: z.strictObject({
-    src: z
-      .string()
-      .regex(/^\/images\/projects\/[a-z0-9-]+\.(?:avif|jpe?g|png|webp)$/, {
-        message: "Use a local raster image under /images/projects/.",
-      }),
-    alt: requiredText,
-    width: z.number().int().positive(),
-    height: z.number().int().positive(),
-  }),
+  coverImage: projectImage,
+  gallery: z.array(projectImage).optional(),
+  caseStudy: z
+    .strictObject({
+      challenge: requiredText,
+      approach: requiredText,
+      result: requiredText,
+      testimonial: z
+        .strictObject({ name: requiredText, quote: requiredText })
+        .optional(),
+    })
+    .optional(),
+  services: z.array(z.enum(["web", "brand", "ai", "content"])).optional(),
 });
 
 function isMissingFile(error: unknown) {

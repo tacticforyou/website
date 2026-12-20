@@ -2,9 +2,15 @@
 title: "Design onboarding around the first useful outcome"
 slug: onboarding-first-useful-outcome
 description: "A completed setup checklist is not the same as a customer getting value. Start with the smallest useful result and work backward."
+services: [web]
 category: "Product design"
 status: published
 publishedAt: "2026-11-27"
+coverImage:
+  src: /images/blog/sign.webp
+  alt: "A green directional sign projecting from a wall under a blue sky"
+  width: 1024
+  height: 576
 ---
 
 A new workspace can be perfectly configured and still feel empty. The account exists, the profile is complete, and the checklist has turned green. Yet the person who signed up cannot explain what the product has helped them do.

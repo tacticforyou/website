@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1173">
+  <mask id="capsule">
+    <rect x="232" y="215" width="785" height="236" fill="white"/>
+    <rect x="286" y="290" width="57" height="64" rx="14" fill="black"/>
+    <ellipse cx="398" cy="324" rx="35" ry="41" fill="black"/>
+    <rect x="868" y="290" width="98" height="116" rx="16" transform="rotate(2 917 348)" fill="black"/>
+  </mask>
+  <rect width="1160" height="1173" fill="white" mask="url(#capsule)"/>
+</svg>

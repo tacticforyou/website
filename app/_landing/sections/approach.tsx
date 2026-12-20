@@ -2,47 +2,14 @@ import { Art, Portrait } from "../components/art";
 import { SectionHeading } from "../components/section-heading";
 import { approaches, sections } from "../server-copy";
 
-type ProcessLayer =
-  | {
-      name: string;
-      layer: "mark" | "figure" | "texture";
-      unoptimized?: boolean;
-    }
-  | { layer: "figure"; portrait: "right" };
-
-const processScenes: Record<
-  (typeof approaches)[number]["art"],
-  readonly ProcessLayer[]
-> = {
-  strategy: [
-    { name: "process-strategy-mark.svg", layer: "mark" },
-    { layer: "figure", portrait: "right" },
-  ],
+const processScenes = {
+  strategy: [{ name: "process-strategy-mark.svg", layer: "mark" }],
   design: [
     { name: "process-design-mark.svg", layer: "mark" },
     { name: "process-design-grid.svg", layer: "texture" },
-    {
-      name: "process-design-hand@2x.webp",
-      layer: "figure",
-      unoptimized: true,
-    },
   ],
-  development: [
-    { name: "process-development-cube.webp", layer: "mark" },
-    {
-      name: "process-development-hands@2x.webp",
-      layer: "figure",
-      unoptimized: true,
-    },
-  ],
+  development: [{ name: "process-development-cube.webp", layer: "mark" }],
 };
-
-const processStepStyles = {
-  strategy: "studio-step-strategy",
-  design: "studio-step-design",
-  development: "studio-step-development",
-};
-
 export function Approach() {
   return (
     <section
@@ -56,7 +23,8 @@ export function Approach() {
           <li
             key={number}
             className={
-              processStepStyles[art] +
+              "studio-step-" +
+              art +
               " studio-step grid min-h-[calc(203*var(--u))] gap-[calc(10*var(--u))] studio-mobile:min-h-34"
             }
           >
@@ -76,28 +44,34 @@ export function Approach() {
             </div>
             <div className="studio-step-art">
               <div className="studio-step-scene">
-                {processScenes[art].map((scene) =>
-                  "portrait" in scene ? (
-                    <Portrait
-                      key={scene.layer}
-                      side={scene.portrait}
-                      className="studio-step-figure"
-                    />
-                  ) : (
+                <div className="studio-step-background">
+                  {processScenes[art].map((scene) => (
                     <Art
                       key={scene.layer}
                       name={scene.name}
                       className={"studio-step-" + scene.layer}
                       sizes="(max-width: 640px) 80vw, 40vw"
-                      unoptimized={scene.unoptimized}
                     />
-                  ),
+                  ))}
+                </div>
+                {art === "strategy" ? (
+                  <Portrait side="right" className="studio-step-figure" />
+                ) : (
+                  <Art
+                    name={
+                      art === "design"
+                        ? "process-design-hand@2x.webp"
+                        : "process-development-hands@2x.webp"
+                    }
+                    className="studio-step-figure"
+                    unoptimized
+                  />
                 )}
                 {art !== "development" && (
-                  <>
-                    <span className="studio-step-light-start" aria-hidden />
-                    <span className="studio-step-light-end" aria-hidden />
-                  </>
+                  <div className="studio-step-lights" aria-hidden>
+                    <span className="studio-step-light-start" />
+                    <span className="studio-step-light-end" />
+                  </div>
                 )}
               </div>
             </div>

@@ -2,9 +2,15 @@
 title: "Make the human handoff part of your AI support design"
 slug: ai-support-human-handoff
 description: "An AI support workflow needs a deliberate way to recognize uncertainty, preserve context, and transfer responsibility to a person."
+services: [ai]
 category: "AI workflows"
 status: published
 publishedAt: "2026-11-27"
+coverImage:
+  src: /images/blog/coffee.webp
+  alt: "A yellow Two Tribes Brewing emblem with two interlocking shapes on black"
+  width: 1024
+  height: 535
 ---
 
 The most important screen in an AI support prototype may be the one that appears when the assistant cannot resolve the request. A polished conversation is easy to demonstrate when every question has a prepared answer. The difficult design work begins when an account is unusual, the available information is incomplete, or the customer needs a decision the assistant is not authorized to make.

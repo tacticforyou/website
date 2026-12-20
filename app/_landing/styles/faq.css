@@ -6,7 +6,7 @@
     );
     --faq-closed-min: max(9.75rem, calc(203 * var(--u)));
     --faq-gap: calc(26 * var(--u));
-    --faq-transition: 440ms var(--ease-studio);
+    --faq-transition: var(--studio-feedback);
     grid-auto-rows: minmax(
       var(--faq-closed-height),
       var(--faq-reserved-height, auto)
@@ -66,9 +66,9 @@
     opacity: 0;
     translate: 0 -0.35rem;
     transition:
-      opacity 180ms ease-out,
+      opacity var(--studio-feedback),
       translate var(--faq-transition),
-      visibility 0s linear 180ms;
+      visibility 0s linear var(--studio-feedback-duration);
   }
 
   .studio-faq-card[data-expanded="true"] .studio-faq-answer {
@@ -76,7 +76,7 @@
     opacity: 1;
     translate: none;
     transition:
-      opacity 280ms ease-out 55ms,
+      opacity var(--studio-feedback) 55ms,
       translate var(--faq-transition),
       visibility 0s;
   }

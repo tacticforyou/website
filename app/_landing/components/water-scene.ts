@@ -19,7 +19,8 @@ export function createWaterScene(background: HTMLDivElement) {
     context,
     bounds,
     ratio,
-    images,
+    images: images.filter((image) => !image.closest(".water-lines")),
+    lines: images.filter((image) => image.closest(".water-lines")),
     style: getComputedStyle(background),
   };
 }
@@ -61,5 +62,37 @@ export function drawWaterSceneImage(
   context.translate(mirror ? x + width : x, y);
   if (mirror) context.scale(-1, 1);
   context.drawImage(image, 0, 0, width, height);
+  context.restore();
+}
+
+// Match the DOM mask while the active WebGL canvas covers the resting artwork.
+export function paintWaterLines(scene: WaterScene) {
+  const { context, bounds, lines } = scene;
+  if (!lines.length) return;
+  const layer = createWaterSceneLayer(scene);
+  if (!layer) return;
+  const ctx = layer.context;
+  for (const image of lines) {
+    drawWaterSceneImage(ctx, image, bounds, { mirror: !!image.style.scale });
+  }
+  ctx.globalCompositeOperation = "destination-out";
+  for (const image of scene.images) {
+    drawWaterSceneImage(ctx, image, bounds, {
+      mirror: !!image.closest(".studio-hero-face-right"),
+    });
+  }
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.translate(bounds.width / 2, bounds.height / 2);
+  ctx.scale(bounds.width / 2, bounds.height / 2);
+  const mask = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.SQRT2);
+  mask.addColorStop(0, "transparent");
+  mask.addColorStop(1, "white");
+  ctx.fillStyle = mask;
+  ctx.fillRect(-1, -1, 2, 2);
+  context.save();
+  context.globalAlpha = Number(
+    getComputedStyle(lines[0].parentElement!).opacity,
+  );
+  context.drawImage(layer.canvas, 0, 0, bounds.width, bounds.height);
   context.restore();
 }

@@ -1,8 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import { PortfolioArrow } from "./portfolio-arrow";
+import { RoundAction } from "./components/back-to-top-link";
+import { ServiceArt } from "./components/service-art";
 import localFont from "next/font/local";
-import { useProjectRequestMotion } from "./project-request-motion";
+import {
+  useProjectRequestMotion,
+  type RequestOrigin,
+} from "./project-request-motion";
 import {
   useEffect,
   useRef,
@@ -17,11 +23,17 @@ import {
 } from "./use-consultation";
 import { useLocale } from "@/app/_components/locale-provider";
 import {
-  type RequestCopy,
-  type FlowCopy,
+  requestIntro,
   type RequestService,
   type RequestFlow,
 } from "./project-request-copy";
+
+const webArtwork: Record<string, string> = {
+  corporate: "bench",
+  shop: "shop",
+  landing: "display",
+  platform: "watch",
+};
 
 const requestNumeral = localFont({
   src: "./fonts/peyda-medium.woff2",
@@ -30,18 +42,6 @@ const requestNumeral = localFont({
   preload: false,
 });
 
-function Arrow({ back = false }: { back?: boolean }) {
-  return (
-    <Image
-      src={`/images/consultation/arrow-${back ? "back" : "next"}.svg`}
-      width={85}
-      height={24}
-      alt=""
-      unoptimized
-      className="request-arrow"
-    />
-  );
-}
 function Indicator() {
   return (
     <span className="request-indicator" aria-hidden="true">
@@ -67,7 +67,7 @@ export function ProjectRequestDialog() {
 
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
+  const opener = useRef<RequestOrigin | null>(null);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [services, setServices] = useState<RequestService[]>([]);
@@ -76,6 +76,7 @@ export function ProjectRequestDialog() {
   const [description, setDescription] = useState("");
   const [contact, setContact] = useState({ name: "", phone: "", email: "" });
   const [complete, setComplete] = useState(false);
+  const pickedWhileConnecting = useRef(false);
   const applySaved = useCallback((restored: ConsultationResult) => {
     const saved = restored.request;
     const chosen = (saved.answers.q_services?.option_ids ??
@@ -83,7 +84,23 @@ export function ProjectRequestDialog() {
     const flow: RequestFlow =
       chosen.length > 1 ? "combined" : (chosen[0] ?? "web");
     const branch = restored.copy.flows[flow];
-    setServices(chosen);
+    // A resumed draft always wins. A new, empty session keeps compatible
+    // selections the visitor made before the response arrived.
+    if (
+      pickedWhileConnecting.current &&
+      saved.form_step === 0 &&
+      !chosen.length &&
+      saved.form_state === "active"
+    ) {
+      setServices((current) =>
+        current
+          .filter((id) =>
+            restored.copy.services.some((service) => service.id === id),
+          )
+          .slice(0, restored.limits.services ?? restored.copy.services.length),
+      );
+    } else setServices(chosen);
+    pickedWhileConnecting.current = false;
     setChoice(saved.answers[branch.questionID]?.option_ids?.[0] ?? null);
     setSituation(saved.answers[branch.situationID]?.option_ids?.[0] ?? null);
     setDescription(saved.answers.q_description?.text_value ?? "");
@@ -100,34 +117,20 @@ export function ProjectRequestDialog() {
   const connection = useConsultation(siteLocale, open, applySaved);
   const { bindBack } = connection;
   const locale = siteLocale;
-  const emptyBranch: FlowCopy = {
-    title: "",
-    question: "",
-    questionID: "",
-    situation: "",
-    situationQuestion: "",
-    situationID: "",
-    choices: [],
-    situations: [],
-  };
-  const copy =
-    connection.copy ??
-    ({
-      title: locale === "fa" ? "در حال اتصال" : "Connecting",
-      close: locale === "fa" ? "بستن" : "Close",
-      question: "",
-      flows: {
-        web: emptyBranch,
-        brand: emptyBranch,
-        ai: emptyBranch,
-        combined: emptyBranch,
-      },
-      services: [],
-    } as unknown as RequestCopy);
-
+  const copy = connection.copy;
+  const intro = copy ?? requestIntro[locale];
   const flow: RequestFlow =
     services.length > 1 ? "combined" : (services[0] ?? "web");
-  const branch = copy.flows[flow];
+  const branch = copy?.flows[flow];
+  const serviceLimit =
+    connection.limits?.services ?? (copy ? copy.services.length : 3);
+  const choices = (branch?.choices ?? []).filter(
+    (option) =>
+      flow !== "combined" ||
+      !intro.services.some((item) => item.id === "content") ||
+      option.id === "equal" ||
+      services.includes(option.id as RequestService),
+  );
   const canAdvance =
     step === 0
       ? services.length > 0
@@ -136,24 +139,29 @@ export function ProjectRequestDialog() {
         : flow === "combined" || situation !== null;
   const title =
     step === 0
-      ? copy.title
+      ? intro.title
       : step === 1
-        ? branch.title
+        ? branch?.title
         : step === 2
-          ? branch.situation
-          : copy.contact;
+          ? branch?.situation
+          : copy?.contact;
   const question =
     step === 0
-      ? copy.question
+      ? intro.question
       : step === 1
-        ? branch.question
+        ? branch?.question
         : step === 2
-          ? branch.situationQuestion
-          : copy.contactQuestion;
-
-  const { shell, panel, stage, wave, navigation, close } =
-    useProjectRequestMotion(dialog, open, step, complete);
+          ? branch?.situationQuestion
+          : copy?.contactQuestion;
+  const { shell, panel, stage, navigation, close } = useProjectRequestMotion(
+    dialog,
+    opener,
+    open,
+    step,
+    complete,
+  );
   function reset() {
+    pickedWhileConnecting.current = false;
     setStep(0);
     setServices([]);
     setChoice(null);
@@ -180,11 +188,12 @@ export function ProjectRequestDialog() {
           : null;
       if (!link || !element || element.open) return;
       event.preventDefault();
-      opener.current = link;
+      opener.current = { link, bounds: link.getBoundingClientRect() };
       element.showModal();
       setOpen(true);
     }
-    document.addEventListener("click", launch);
+    // Measure before the mobile menu handles the click and hides the link.
+    document.addEventListener("click", launch, true);
     if (
       element &&
       !element.open &&
@@ -195,18 +204,10 @@ export function ProjectRequestDialog() {
       setOpen(true);
     }
     return () => {
-      document.removeEventListener("click", launch);
+      document.removeEventListener("click", launch, true);
       element?.close();
     };
   }, []);
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.documentElement.style.overflow = previous;
-    };
-  }, [open]);
   useEffect(() => {
     if (open) {
       heading.current?.focus({ preventScroll: true });
@@ -215,6 +216,7 @@ export function ProjectRequestDialog() {
   }, [open, step, complete]);
 
   function toggleService(id: RequestService) {
+    if (!copy) pickedWhileConnecting.current = true;
     setServices((current) =>
       current.includes(id)
         ? current.filter((item) => item !== id)
@@ -233,6 +235,7 @@ export function ProjectRequestDialog() {
     [bindBack, open, step, complete],
   );
   async function next() {
+    if (!branch) return;
     if (
       (choice === null && step === 1) ||
       (situation === null && step === 2 && flow !== "combined")
@@ -268,6 +271,7 @@ export function ProjectRequestDialog() {
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!copy) return;
     const form = event.currentTarget;
     const name = form.elements.namedItem("request-name") as HTMLInputElement;
     const phone = form.elements.namedItem("request-phone") as HTMLInputElement;
@@ -305,26 +309,36 @@ export function ProjectRequestDialog() {
         if (dialog.current?.open) return;
         setOpen(false);
         reset();
-        connection.closeMiniApp();
-        opener.current?.focus({ preventScroll: true });
+        connection.dismiss();
+        const link = opener.current?.link;
+        const target = link?.getClientRects().length
+          ? link
+          : link
+              ?.closest(".studio-header-links")
+              ?.parentElement?.querySelector<HTMLElement>(
+                ".studio-menu-toggle",
+              );
+        target?.focus({ preventScroll: true });
+        opener.current = null;
       }}
     >
       {open && (
         <div
           ref={shell}
           data-step={step}
+          data-advance={canAdvance}
           className={
             complete ? "request-shell request-is-complete" : "request-shell"
           }
         >
           {!complete && (
-            <button
-              className="request-close"
-              type="button"
-              aria-label={copy.close}
-              onClick={close}
-            >
-              <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <RoundAction label={intro.close} onClose={close}>
+              <svg
+                className="request-cross"
+                aria-hidden="true"
+                viewBox="0 0 28 28"
+                fill="none"
+              >
                 <path
                   d="m3 3 22 22M25 3 3 25"
                   stroke="currentColor"
@@ -332,19 +346,13 @@ export function ProjectRequestDialog() {
                   strokeLinecap="round"
                 />
               </svg>
-            </button>
+            </RoundAction>
           )}
           <div className="request-surface" aria-hidden="true" />
           <div className="request-viewport">
             <div ref={panel} className={`request-panel request-step-${step}`}>
               <div ref={stage} className="request-stage">
-                {!connection.copy ? (
-                  <div className="request-connection">
-                    <h2 id="request-title" ref={heading} tabIndex={-1}>
-                      {copy.title}
-                    </h2>
-                  </div>
-                ) : complete ? (
+                {complete && copy ? (
                   <div className="request-confirmation">
                     <Image
                       className="request-confirmation-art"
@@ -375,7 +383,7 @@ export function ProjectRequestDialog() {
                         type="button"
                         onClick={close}
                       >
-                        {copy.close}
+                        {intro.close}
                       </button>
                     </div>
                     <Image
@@ -403,16 +411,23 @@ export function ProjectRequestDialog() {
                           )}
                         </span>
                         <div>
-                          <h2 id="request-title" ref={heading} tabIndex={-1}>
-                            {title}
-                          </h2>
+                          <div className="request-title-row">
+                            <h2 id="request-title" ref={heading} tabIndex={-1}>
+                              {title}
+                            </h2>
+                            {step === 0 && (
+                              <span className="request-multiple">
+                                {intro.multiple}
+                              </span>
+                            )}
+                          </div>
                           <p id="request-question">{question}</p>
                         </div>
                       </div>
                       <ol
                         dir="ltr"
                         className="request-progress"
-                        aria-label={copy.progress}
+                        aria-label={intro.progress}
                       >
                         {[0, 1, 2, 3].map((index) => (
                           <li
@@ -427,48 +442,43 @@ export function ProjectRequestDialog() {
                     </header>
                     {step === 0 && (
                       <fieldset
-                        disabled={connection.busy}
+                        disabled={!!copy && connection.busy}
                         className="request-services"
                       >
-                        <legend className="sr-only">{copy.question}</legend>
-                        <p className="request-multiple">{copy.multiple}</p>
-                        {copy.services.map((service) => (
+                        <legend className="sr-only">{intro.question}</legend>
+                        {intro.services.map((service) => (
                           <label
                             key={service.id}
-                            className={`request-service request-service-${service.id}`}
+                            className="request-service paper-card"
+                            data-service={service.id}
+                            data-active={services.includes(service.id)}
                           >
                             <input
-                              disabled={connection.busy}
+                              disabled={
+                                (!!copy && connection.busy) ||
+                                (!services.includes(service.id) &&
+                                  services.length >= serviceLimit)
+                              }
                               type="checkbox"
                               name="request-services"
                               value={service.id}
                               checked={services.includes(service.id)}
                               onChange={() => toggleService(service.id)}
                             />
-                            <Image
-                              src={`/images/consultation/${service.id}.svg`}
-                              width={333}
-                              height={service.id === "brand" ? 337 : 321}
-                              alt=""
-                              className="request-service-art"
-                              loading="eager"
-                              sizes="(max-width: 760px) 80vw, 24vw"
-                              unoptimized
-                            />
-                            <span className="request-service-copy">
-                              <strong>{service.label}</strong>
-                              <span>{service.description}</span>
-                            </span>
-                            <Indicator />
                             <span
-                              className="request-option-wave"
+                              className="paper-texture"
                               aria-hidden="true"
                             />
+                            <ServiceArt service={service.id} />
+                            <span className="request-service-copy">
+                              <strong>{service.label}</strong>
+                            </span>
+                            <Indicator />
                           </label>
                         ))}
                       </fieldset>
                     )}
-                    {step === 1 && (
+                    {step === 1 && branch && (
                       <fieldset
                         disabled={connection.busy}
                         className={
@@ -478,8 +488,14 @@ export function ProjectRequestDialog() {
                         }
                       >
                         <legend className="sr-only">{branch.question}</legend>
-                        {branch.choices.map((option) => (
-                          <label key={option.id} className="request-choice">
+                        {choices.map((option) => (
+                          <label
+                            key={option.id}
+                            className="request-choice"
+                            data-illustrated={
+                              flow === "web" && !!webArtwork[option.id]
+                            }
+                          >
                             <input
                               disabled={connection.busy}
                               type="radio"
@@ -492,6 +508,34 @@ export function ProjectRequestDialog() {
                               className="request-option-wave"
                               aria-hidden="true"
                             />
+                            {flow === "web" && webArtwork[option.id] && (
+                              <Image
+                                className="request-choice-art"
+                                data-art={option.id}
+                                src={
+                                  "/images/landing/" +
+                                  webArtwork[option.id] +
+                                  ".webp"
+                                }
+                                alt=""
+                                width={226}
+                                height={180}
+                                sizes={
+                                  option.id === "landing" ? "480px" : "240px"
+                                }
+                              />
+                            )}
+                            {flow === "web" && option.id === "shop" && (
+                              <Image
+                                className="request-choice-art"
+                                data-art="delivery"
+                                src="/images/landing/delivery.webp"
+                                width={220}
+                                height={170}
+                                alt=""
+                                sizes="110px"
+                              />
+                            )}
                             <strong>{option.label}</strong>
                             {option.description && (
                               <span>{option.description}</span>
@@ -500,7 +544,7 @@ export function ProjectRequestDialog() {
                         ))}
                       </fieldset>
                     )}
-                    {step === 2 && (
+                    {step === 2 && branch && copy && (
                       <div
                         className={
                           flow === "combined"
@@ -531,6 +575,17 @@ export function ProjectRequestDialog() {
                                   className="request-option-wave"
                                   aria-hidden="true"
                                 />
+                                {flow === "web" && option.id === "shop" && (
+                                  <Image
+                                    className="request-choice-art"
+                                    data-art="delivery"
+                                    src="/images/landing/delivery.webp"
+                                    width={220}
+                                    height={170}
+                                    alt=""
+                                    sizes="110px"
+                                  />
+                                )}
                                 <strong>{option.label}</strong>
                               </label>
                             ))}
@@ -538,7 +593,17 @@ export function ProjectRequestDialog() {
                         )}
                         <div className="request-description">
                           <label htmlFor="request-description">
-                            {copy.description} <small>({copy.optional})</small>
+                            <span
+                              className={
+                                flow === "combined" &&
+                                question === copy.description
+                                  ? "sr-only"
+                                  : undefined
+                              }
+                            >
+                              {copy.description}
+                            </span>{" "}
+                            <small>({copy.optional})</small>
                           </label>
                           <textarea
                             disabled={connection.busy}
@@ -554,9 +619,13 @@ export function ProjectRequestDialog() {
                         </div>
                       </div>
                     )}
-                    {step === 3 && (
+                    {step === 3 && copy && (
                       <div className="request-contact">
-                        <form className="request-form" onSubmit={submit}>
+                        <form
+                          id="request-contact-form"
+                          className="request-form"
+                          onSubmit={submit}
+                        >
                           <div className="request-contact-fields">
                             <label htmlFor="request-name">
                               {copy.name}
@@ -651,7 +720,7 @@ export function ProjectRequestDialog() {
                   </>
                 )}
                 <output className="request-connection" aria-live="polite">
-                  {connection.busy && (
+                  {connection.busy && copy && (
                     <span>{locale === "fa" ? "در حال ذخیره…" : "Saving…"}</span>
                   )}
                   {connection.copy && !complete && step > 0 && (
@@ -668,15 +737,19 @@ export function ProjectRequestDialog() {
                     </button>
                   )}
                   {connection.error && (
-                    <>
+                    <span className="request-error" role="alert">
                       <span>
                         {connection.error === "revision_conflict"
                           ? locale === "fa"
                             ? "فرم در پنجره دیگری تغییر کرده است. نسخه ذخیره‌شده را بارگذاری کنید."
                             : "This form changed in another window. Reload the saved progress."
-                          : locale === "fa"
-                            ? "ارتباط برقرار نشد. اطلاعات شما در این فرم باقی مانده است؛ دوباره تلاش کنید."
-                            : "The form could not be saved. Your inputs are still here; please try again."}
+                          : !copy
+                            ? locale === "fa"
+                              ? "اتصال به سرویس مشاوره برقرار نشد. انتخاب‌هایتان در این فرم باقی می‌ماند."
+                              : "We couldn’t connect. Your selections will stay here while you retry."
+                            : locale === "fa"
+                              ? "ارتباط برقرار نشد. اطلاعات شما در این فرم باقی مانده است؛ دوباره تلاش کنید."
+                              : "The form could not be saved. Your inputs are still here; please try again."}
                       </span>
                       {(!connection.copy ||
                         connection.error === "revision_conflict" ||
@@ -686,49 +759,55 @@ export function ProjectRequestDialog() {
                           onClick={() => void connection.reload()}
                           disabled={connection.busy}
                         >
-                          {locale === "fa"
-                            ? "بارگذاری دوباره"
-                            : "Reload saved progress"}
+                          {!copy
+                            ? locale === "fa"
+                              ? "تلاش دوباره"
+                              : "Try again"
+                            : locale === "fa"
+                              ? "بارگذاری دوباره"
+                              : "Reload saved progress"}
                         </button>
                       )}
-                    </>
+                    </span>
                   )}
                 </output>
               </div>
-              <span
-                ref={wave}
-                className="request-hover-wave"
-                data-visible="false"
-                aria-hidden="true"
-              />
             </div>
           </div>
           {!complete && (
             <nav
               ref={navigation}
               className="request-navigation"
-              aria-label={copy.progress}
+              aria-label={intro.progress}
             >
-              {step > 0 && (
-                <button
-                  className="request-nav request-back"
-                  disabled={connection.busy}
-                  type="button"
-                  onClick={() => setStep((current) => current - 1)}
-                  aria-label={copy.back}
-                >
-                  <Arrow back />
-                </button>
+              {copy && (
+                <PortfolioArrow
+                  step="back"
+                  direction={locale === "fa" ? "left" : "right"}
+                  label={locale === "fa" ? "قبلی" : copy.back}
+                  disabled={step === 0 || connection.busy}
+                  onSelect={() =>
+                    setStep((current) => Math.max(0, current - 1))
+                  }
+                />
               )}
               {step < 3 && (
+                <PortfolioArrow
+                  step="next"
+                  direction={locale === "fa" ? "right" : "left"}
+                  label={locale === "fa" ? "بعدی" : intro.next}
+                  disabled={!canAdvance || connection.busy || !copy}
+                  onSelect={() => void next()}
+                />
+              )}
+              {step === 3 && copy && (
                 <button
-                  className="request-nav request-next"
-                  type="button"
-                  disabled={!canAdvance || connection.busy || !connection.copy}
-                  onClick={() => void next()}
-                  aria-label={copy.next}
+                  className="request-submit mobile-submit"
+                  disabled={connection.busy}
+                  type="submit"
+                  form="request-contact-form"
                 >
-                  <Arrow />
+                  {copy.submit}
                 </button>
               )}
             </nav>

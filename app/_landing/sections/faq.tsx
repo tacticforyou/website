@@ -1,9 +1,9 @@
-import { sections } from "../server-copy";
+import { sections, faq } from "../server-copy";
 import { siteLocale } from "@/lib/i18n/server";
 import { SectionHeading } from "../components/section-heading";
-import { FaqGrid } from "../faq-grid";
+import { FaqGrid, type Questions } from "../faq-grid";
 
-export function Faq() {
+export function Faq({ questions }: { questions?: Questions }) {
   return (
     <section
       aria-labelledby="faq-title"
@@ -12,9 +12,18 @@ export function Faq() {
       <SectionHeading
         id="faq-title"
         {...sections.faq}
+        {...(questions
+          ? {
+              title: siteLocale === "fa" ? "سؤالات رایج" : "Common questions",
+              subtitle:
+                siteLocale === "fa"
+                  ? "+ پاسخ‌های تاکتیک"
+                  : "Answers from Tactic",
+            }
+          : {})}
         stackOnTablet={siteLocale === "en"}
       />
-      <FaqGrid />
+      <FaqGrid faq={questions ?? faq} />
     </section>
   );
 }

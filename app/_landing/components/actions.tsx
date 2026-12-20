@@ -6,12 +6,12 @@ import { ButtonShadow } from "./button-shadow";
 import { siteLocale } from "@/lib/i18n/server";
 
 const buttonTones = {
-  outline: "studio-button-outline min-w-[calc(168*var(--u))] text-studio-ink",
+  outline: "studio-button-outline min-w-[calc(150*var(--u))] text-studio-focus",
   sage: "studio-button-sage min-w-[calc(193*var(--u))] text-white",
   rose: "studio-button-rose min-w-[calc(193*var(--u))] text-white",
 };
 
-function StudioButton({
+export function StudioButton({
   tone,
   href,
   children,
@@ -47,7 +47,7 @@ function StudioButton({
 export function ConsultationLink({ header = false }: { header?: boolean }) {
   return (
     <StudioButton tone={header ? "outline" : "sage"} href="#consultation">
-      {ui.consultation}
+      {header ? ui.getStarted : ui.consultation}
     </StudioButton>
   );
 }
@@ -56,7 +56,7 @@ export function Actions() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-[calc(16*var(--u))]">
       <ConsultationLink />
-      <StudioButton tone="rose" href="#work">
+      <StudioButton tone="rose" href="/projects">
         {ui.work}
       </StudioButton>
     </div>

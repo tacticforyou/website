@@ -2,14 +2,18 @@
 
 import type { ReactNode } from "react";
 import { WaterBackground } from "./water-background";
-import { createWaterScene, drawWaterSceneImage } from "./water-scene";
+import {
+  createWaterScene,
+  drawWaterSceneImage,
+  paintWaterLines,
+} from "./water-scene";
 
 const glowStops = [0, 0.19, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 
 function paintFooterScene(background: HTMLDivElement) {
   const scene = createWaterScene(background);
   if (!scene) return null;
-  const { canvas, context, bounds, images } = scene;
+  const { context, bounds, images } = scene;
   // Resolve calc(), inherited units, and color-mix() through the CSS engine,
   // keeping the DOM background and the texture on the same design tokens.
   const probe = document.createElement("span");
@@ -45,6 +49,7 @@ function paintFooterScene(background: HTMLDivElement) {
   } finally {
     probe.remove();
   }
+  paintWaterLines(scene);
   for (const image of images) {
     const frame = image.closest<HTMLElement>(".studio-footer-face");
     if (!frame) return null;
@@ -54,7 +59,7 @@ function paintFooterScene(background: HTMLDivElement) {
       filter: style.filter,
     });
   }
-  return canvas;
+  return scene.canvas;
 }
 
 export function FooterWaterBackground({ children }: { children: ReactNode }) {

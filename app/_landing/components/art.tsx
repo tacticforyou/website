@@ -98,11 +98,11 @@ export function Portrait({
   return (
     <Art
       name={right ? "shared-portrait-right.webp" : "shared-portrait.webp"}
-      className={`${right ? "aspect-328/838" : "aspect-1178/1886"} ${className ?? ""}`}
+      className={`${right ? "aspect-328/838" : "aspect-4/3"} ${className ?? ""}`}
       sizes={
         right
           ? "(max-width: 1305px) 270px, (max-width: 1920px) 21vw, 397px"
-          : "(max-width: 526px) 152vw, (max-width: 1305px) 801px, (max-width: 1920px) 62vw, 1178px"
+          : "(max-width: 760px) 1320px, (max-width: 1305px) 1315px, (max-width: 1920px) 101vw, 1934px"
       }
       eager={eager}
     />

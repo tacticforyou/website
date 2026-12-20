@@ -1,0 +1,109 @@
+@layer components {
+  /* Each piece owns its exposure in free-standing scenes. Shared cards switch
+     all their layers together, independently of neighboring cards. */
+  :is(.service-tile, .hero-content, .offer-card):is(:hover, :focus-within),
+  .request-service:is(
+    [data-active="true"],
+    :has(input:enabled:is(:hover, :focus-visible))
+  ),
+  .service-hero-art .piece:hover {
+    --night: 1;
+    --glass: #121510;
+    --ink-filter: invert(0.95) hue-rotate(180deg);
+    --face-filter: brightness(0.7) contrast(1.6) saturate(1.4)
+      drop-shadow(0 0 12px #ceddb636);
+    --hardware-filter: brightness(0.65) contrast(1.25) saturate(1.18);
+  }
+  .story-phone {
+    display: block;
+    aspect-ratio: 1160/1173;
+    isolation: isolate;
+  }
+  .story-phone::before {
+    content: "";
+    position: absolute;
+    inset: 5% 9% 0 16%;
+    border-radius: 19% 18% 0 0 / 15% 16% 0 0;
+    transform: skewY(2deg);
+    background: var(--glass, #fff);
+  }
+  .story-phone .studio-art {
+    position: absolute;
+    inset: 0;
+  }
+  .story-notification {
+    mask: url(/images/landing/notification-mask.svg) center/contain no-repeat;
+    filter: invert(1);
+    opacity: var(--night, 0);
+  }
+  :is(.part-post, .social-post) {
+    border-radius: 8% / 6%;
+    overflow: clip;
+    background: var(--glass, #fff);
+  }
+  .post-frame {
+    filter: var(--ink-filter, none);
+  }
+  .post-content {
+    border-radius: 1%;
+  }
+  :is(
+      .part-monitor,
+      .part-handset,
+      .part-watch,
+      .scene .monitor,
+      .scene .handset,
+      .scene .smartwatch
+    )
+    > img {
+    filter: var(--hardware-filter, none);
+  }
+  :is(.part-monitor, .scene .monitor)::after {
+    content: "";
+    position: absolute;
+    inset: 10.6% 8.25% 41.6%;
+    background: linear-gradient(120deg, #13191466, #0a0c09dc 75%, #313a28a8);
+    opacity: var(--night, 0);
+  }
+  .billboard-art > .studio-art {
+    position: absolute;
+    inset: 0;
+  }
+  /* Follow the poster's perspective. The frame, lamps, figure and stone are
+     cut out of this layer so their original lighting remains untouched. */
+  .billboard-paper {
+    mask: url(/images/landing/billboard-paper.svg) center/contain no-repeat;
+    filter: grayscale(1) invert(1) brightness(1.38) sepia(0.13)
+      hue-rotate(35deg) brightness(0.95);
+    opacity: var(--night, 0);
+  }
+  :is(.card-face, .service-hero-art .face) > img {
+    filter: var(--face-filter, none);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .story-phone::before,
+    .part-post,
+    .social-post {
+      transition: background-color var(--studio-fade);
+    }
+    .story-notification,
+    .billboard-paper,
+    :is(.part-monitor, .scene .monitor)::after {
+      transition: opacity var(--studio-fade);
+    }
+    .post-frame,
+    :is(
+        .part-monitor,
+        .part-handset,
+        .part-watch,
+        .scene .monitor,
+        .scene .handset,
+        .scene .smartwatch,
+        .card-face,
+        .service-hero-art .face
+      )
+      > img {
+      transition: filter var(--studio-fade);
+    }
+  }
+}

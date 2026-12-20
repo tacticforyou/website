@@ -1,10 +1,34 @@
+import Image from "next/image";
 import Markdown from "react-markdown";
 import type { ContentBody as Body } from "@/lib/content/types";
 
 export function ContentBody({ body }: { body: Body }) {
   switch (body.format) {
     case "markdown":
-      return <Markdown skipHtml>{body.value}</Markdown>;
+      return (
+        <Markdown
+          skipHtml
+          components={{
+            h2: ({ node, children }) => (
+              <h2 id={"section-" + node?.position?.start.line}>{children}</h2>
+            ),
+            img: ({ src, alt }) =>
+              typeof src === "string" &&
+              /^\/images\/blog\/[a-z0-9-]+\.webp$/.test(src) ? (
+                <Image
+                  className="my-10 h-auto w-full rounded-(--studio-radius)"
+                  src={src}
+                  width={1024}
+                  height={768}
+                  sizes="(max-width:760px) 90vw, 45vw"
+                  alt={alt ?? ""}
+                />
+              ) : null,
+          }}
+        >
+          {body.value}
+        </Markdown>
+      );
   }
   const format: never = body.format;
   throw new Error(`Unsupported content body format: ${format}`);

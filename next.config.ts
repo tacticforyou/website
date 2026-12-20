@@ -62,6 +62,7 @@ export default function configure(phase: string): NextConfig {
     },
     outputFileTracingIncludes: {
       "/": ["./content/projects/**/*.md"],
+      "/projects": ["./content/projects/**/*.md"],
       "/projects/*": ["./content/projects/**/*.md"],
       "/blog": ["./content/blog/**/*.md"],
       "/blog/*": ["./content/blog/**/*.md"],

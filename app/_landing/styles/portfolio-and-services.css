@@ -99,7 +99,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .studio-project-arrow {
-      transition: background-color 360ms ease-out;
+      transition: background-color var(--studio-feedback);
     }
   }
 
@@ -120,11 +120,11 @@
   }
 
   .studio-services {
-    background: linear-gradient(
-      to bottom,
-      #dfe1d6,
-      #eeefe8 33%,
-      var(--color-studio-white) 82%
+    background: radial-gradient(
+      ellipse 75% 68% at 50% 0%,
+      #daddd0,
+      #e7e9e1 47%,
+      white 100%
     );
   }
 

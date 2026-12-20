@@ -1,4 +1,10 @@
 @layer components {
+  html:has(> body > .studio-landing) {
+    scrollbar-gutter: stable;
+  }
+  html:has(.studio-landing .project-request[open]) {
+    overflow: hidden;
+  }
   @media (prefers-reduced-motion: no-preference) {
     html:has(> body > .studio-landing) {
       scroll-behavior: smooth;
@@ -6,6 +12,10 @@
   }
 
   .studio-landing {
+    --studio-header-height: calc(48 * var(--u));
+    --studio-feedback: var(--studio-feedback-duration) var(--studio-gentle);
+    --studio-fade: 1250ms var(--studio-gentle);
+    --studio-lift: 1550ms var(--studio-gentle);
     --studio-hover-duration-ms: 2220;
     /* Power-six ease-out approximation: 1 - (1 - t)^6. */
     --studio-hover-easing: cubic-bezier(0.184, 1, 0.27, 1);
@@ -150,7 +160,7 @@
     --studio-button-color: transparent;
     border-color: transparent;
     background-color: var(--studio-button-color);
-    transition: background-color 260ms ease-out;
+    transition: background-color var(--studio-feedback);
   }
 
   .studio-button[data-hover-activating="true"] {
@@ -215,7 +225,7 @@
 
     .studio-wordmark img {
       transform-origin: center bottom;
-      transition: transform 420ms var(--ease-studio);
+      transition: transform var(--studio-lift);
     }
 
     .studio-wordmark:hover img,
@@ -391,7 +401,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .studio-nav-label::after,
     .studio-footer-column a::after {
-      transition: scale 240ms var(--ease-studio);
+      transition: scale var(--studio-feedback);
     }
   }
 

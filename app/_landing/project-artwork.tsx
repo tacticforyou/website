@@ -140,7 +140,7 @@ function ArtworkPiece({
     >
       <Image
         {...layerImage(layer, width)}
-        loading="eager"
+        loading="lazy"
         draggable={false}
         className="block size-full"
       />
@@ -256,11 +256,16 @@ export function ProjectArtwork({
               width={project.image.width}
               height={project.image.height}
               alt=""
-              loading="eager"
+              loading="lazy"
               quality={imageQuality}
-              sizes="(max-width: 599px) 100vw, (max-width: 760px) 74vw, 39vw"
+              sizes={
+                project.image.wide
+                  ? "(max-width: 960px) 95vw, 60vw"
+                  : "(max-width: 599px) 100vw, (max-width: 760px) 74vw, 39vw"
+              }
               draggable={false}
               className="absolute h-auto max-w-none"
+              data-wide={project.image.wide}
               style={{
                 width: `${(100 * project.image.width) / width}%`,
                 left: `${(-100 * left) / width}%`,

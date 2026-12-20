@@ -14,6 +14,15 @@ const frontMatterSchema = z
     title: text,
     description: text,
     category: text,
+    services: z.array(z.enum(["web", "brand", "ai", "content"])).optional(),
+    coverImage: z
+      .strictObject({
+        src: z.string().regex(/^\/images\/blog\/[a-z0-9-]+\.webp$/),
+        alt: text,
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+      })
+      .optional(),
     status: z.enum(["draft", "published"]),
     publishedAt: z.iso.date(),
     updatedAt: z.iso.date().optional(),

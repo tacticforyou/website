@@ -3,7 +3,7 @@ import { blog, ui } from "@/app/_landing/server-copy";
 
 export default function ArticleNotFound() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-20 md:py-28">
+    <div className="mx-auto max-w-3xl px-6 py-20 md:py-28">
       <p className="text-sm text-muted">404</p>
       <h1 className="mt-5 text-4xl leading-snug font-bold">
         {ui.notFoundTitle}
@@ -17,6 +17,6 @@ export default function ArticleNotFound() {
       >
         {blog.allArticles}
       </Link>
-    </main>
+    </div>
   );
 }

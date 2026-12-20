@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import type { ReactNode } from "react";
 import { useHoverActivation } from "./use-hover-activation";
@@ -15,11 +16,11 @@ export function HoverNavigationLink({
   const hover = useHoverActivation(".studio-nav-progress", "scale", "1 1");
 
   return (
-    <a href={href} className={className} {...hover}>
+    <Link href={href} className={className} {...hover}>
       <span className="studio-nav-label studio-dwell-nav-label">
         {children}
         <span className="studio-nav-progress" aria-hidden="true" />
       </span>
-    </a>
+    </Link>
   );
 }

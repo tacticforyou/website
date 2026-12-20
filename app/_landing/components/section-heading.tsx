@@ -26,18 +26,21 @@ export function SectionHeading({
       }
     >
       <div className="relative">
-        {stars && (
-          <Art
-            className="studio-heading-stars"
-            name="process-stars.webp"
-            sizes="178px"
-          />
-        )}
         <h2
           id={id}
           className="relative text-[clamp(2.35rem,calc(69*var(--u)),4.3125rem)] leading-[1.34] font-black studio-mobile:text-[clamp(1.75rem,7.4vw,2.5rem)]"
         >
-          <span className="block">{title}</span>
+          <span className="relative block w-fit">
+            {" "}
+            {stars && (
+              <Art
+                className="studio-heading-stars"
+                name="process-stars.webp"
+                sizes="178px"
+              />
+            )}
+            <span className="relative">{title}</span>
+          </span>
           <span className="mt-[0.08em] block text-[clamp(1.6rem,calc(62*var(--u)),3.875rem)] leading-[1.38] font-light studio-mobile:text-[clamp(1.25rem,5.6vw,2rem)] studio-mobile:text-balance">
             {subtitle}
           </span>

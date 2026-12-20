@@ -2,9 +2,15 @@
 title: "Write brand guidelines that help people make decisions"
 slug: brand-guidelines-for-real-decisions
 description: "A useful identity system explains how to choose between reasonable options, especially when the original designer is not in the room."
+services: [brand]
 category: "Brand systems"
 status: published
 publishedAt: "2026-11-27"
+coverImage:
+  src: /images/blog/phs.webp
+  alt: "Dark green flowers growing from the letters PHS on a mint background"
+  width: 1024
+  height: 576
 ---
 
 A brand document can contain beautiful layouts and still leave a marketing team unsure what to do next. The approved examples show a campaign poster, a website, and a presentation cover. Tomorrow's task is an event page with a long partner name and no suitable photography. None of the examples quite fits.

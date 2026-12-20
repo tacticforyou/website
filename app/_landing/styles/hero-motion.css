@@ -99,7 +99,7 @@
 
       .studio-hero-ai .studio-card-art {
         transform-origin: 50% 35%;
-        transition: scale 540ms var(--ease-studio);
+        transition: scale var(--studio-lift);
       }
 
       .studio-hero-ai:hover .studio-card-art {

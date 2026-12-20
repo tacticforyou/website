@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { navigationPath } from "@/lib/services";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { QuickAccessButtonArt } from "./components/quick-access-button-art";
@@ -159,13 +161,13 @@ export function QuickAccessMenu() {
         <ul className="grid">
           {quickLinks.map(({ href, label }) => (
             <li key={href}>
-              <a
+              <Link
                 className="studio-quick-access-link"
-                href={href}
+                href={navigationPath(href)}
                 onClick={() => setOpen(false)}
               >
                 <span>{label}</span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

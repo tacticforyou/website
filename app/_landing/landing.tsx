@@ -1,3 +1,4 @@
+import { studioMotion } from "./motion-timing";
 import { siteLocale } from "@/lib/i18n/server";
 import { localeSettings } from "@/lib/i18n/locales";
 import { LandingClickSounds } from "./landing-click-sounds";
@@ -5,6 +6,7 @@ import { QuickAccessMenu } from "./quick-access-menu";
 import { PortfolioThemeProvider } from "./portfolio-theme";
 import { SectionEdgeAlignment } from "./section-edge-alignment";
 import { Approach } from "./sections/approach";
+import type { Questions } from "./faq-grid";
 import { Faq } from "./sections/faq";
 import { Footer } from "./sections/footer";
 import { Hero } from "./sections/hero";
@@ -14,20 +16,29 @@ import { Testimonials } from "./sections/testimonials";
 import { ProjectRequestDialog } from "./project-request-dialog";
 import "./landing.css";
 
-export function LandingPage() {
+import type { ReactNode } from "react";
+import { NextStep, Team, Difference } from "./sections/studio";
+export function StudioPage({
+  children,
+  showServices = false,
+  questions,
+}: {
+  children: ReactNode;
+  showServices?: boolean;
+  questions?: Questions;
+}) {
   return (
     <PortfolioThemeProvider>
       <div
         className="studio-landing overflow-clip bg-studio-white pt-[calc(12*var(--u))] pb-[calc(14*var(--u))] font-studio-body leading-normal text-studio-ink"
         dir={localeSettings[siteLocale].direction}
+        style={studioMotion}
       >
         <main>
-          <Hero />
-          <Approach />
-          <Portfolio />
-          <Services />
-          <Testimonials />
-          <Faq />
+          {children}
+          {showServices && <Services />}
+          <Faq questions={questions} />
+          <NextStep />
         </main>
         <Footer />
         <QuickAccessMenu />
@@ -36,5 +47,19 @@ export function LandingPage() {
         <ProjectRequestDialog />
       </div>
     </PortfolioThemeProvider>
+  );
+}
+
+export function LandingPage() {
+  return (
+    <StudioPage>
+      <Hero />
+      <Approach />
+      <Services />
+      <Portfolio />
+      <Team />
+      <Difference />
+      <Testimonials />
+    </StudioPage>
   );
 }

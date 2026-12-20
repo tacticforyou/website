@@ -1,6 +1,5 @@
 import { animate } from "motion/mini";
-
-const transition = { duration: 0.44, ease: [0.22, 1, 0.36, 1] as const };
+import { feedback as transition } from "./motion-timing";
 
 export function prepareFaqMotion(grid: HTMLElement) {
   const gridTop = grid.getBoundingClientRect().top;

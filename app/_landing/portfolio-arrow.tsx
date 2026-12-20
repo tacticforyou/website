@@ -12,10 +12,16 @@ export function PortfolioArrow({
   position,
   onSelect,
   onPrepare,
+  label,
+  step,
+  disabled,
 }: {
   direction: "right" | "left";
-  position: number;
+  position?: number;
+  step?: "back" | "next";
+  disabled?: boolean;
   onSelect: () => void;
+  label?: string;
   onPrepare?: () => void;
 }) {
   const { ui } = useCopy();
@@ -33,7 +39,7 @@ export function PortfolioArrow({
   useEffect(() => {
     const anchor = anchorRef.current;
     const button = buttonRef.current;
-    if (!anchor || !button) return;
+    if (!anchor || !button || disabled) return;
 
     const pointerMotion = window.matchMedia(
       "(any-hover: hover) and (prefers-reduced-motion: no-preference)",
@@ -75,6 +81,7 @@ export function PortfolioArrow({
 
     function followPointer(event: PointerEvent) {
       if (
+        (step && window.matchMedia("(max-width:760px)").matches) ||
         !anchor ||
         !button ||
         !pointerMotion.matches ||
@@ -123,7 +130,7 @@ export function PortfolioArrow({
       events.abort();
       stopMotion();
     };
-  }, []);
+  }, [disabled, step]);
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     hover.onClick();
@@ -135,19 +142,25 @@ export function PortfolioArrow({
     <div
       ref={anchorRef}
       className={
-        "studio-project-arrow-slot aspect-square w-[calc(138*var(--u))] -translate-y-[calc(19*var(--u))] studio-mobile:w-full studio-mobile:translate-none " +
-        (direction === "right"
-          ? "justify-self-start max-[600px]:col-start-1 max-[600px]:row-start-2"
-          : "justify-self-end max-[600px]:col-start-3 max-[600px]:row-start-2")
+        step
+          ? "request-arrow-slot request-slot-" + step
+          : "studio-project-arrow-slot aspect-square w-[calc(138*var(--u))] -translate-y-[calc(19*var(--u))] studio-mobile:w-full studio-mobile:translate-none " +
+            (direction === "right"
+              ? "justify-self-start max-[600px]:col-start-1 max-[600px]:row-start-2"
+              : "justify-self-end max-[600px]:col-start-3 max-[600px]:row-start-2")
       }
     >
       <button
         ref={buttonRef}
         type="button"
-        aria-label={labels[direction]}
-        className="studio-project-arrow relative block size-full cursor-pointer rounded-full"
+        aria-label={label ?? labels[direction]}
+        disabled={disabled}
+        className={
+          "studio-project-arrow relative cursor-pointer rounded-full " +
+          (step ? "request-nav request-" + step : "block size-full")
+        }
         data-direction={direction}
-        data-click-sound="project"
+        data-click-sound={step ? undefined : "project"}
         {...hover}
         onClick={handleClick}
         onPointerEnter={(event) => {
@@ -160,6 +173,7 @@ export function PortfolioArrow({
         }}
         onFocus={onPrepare}
       >
+        {step && <span className="request-nav-label">{label}</span>}
         <Art
           name="icon-arrow-right.svg"
           imageClassName={

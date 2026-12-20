@@ -50,10 +50,6 @@
     order: 1;
   }
 
-  .studio-landing:dir(ltr) .studio-hero-ai {
-    order: -1;
-  }
-
   .studio-landing:dir(ltr) .studio-hero-ai .studio-service-copy {
     inset-inline: 11%;
     text-align: start;

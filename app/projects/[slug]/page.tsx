@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import {
   getProjectBySlug,
+  getPublishedProjects,
   getPublishedProjectLocales,
 } from "@/lib/content/projects";
 import { ProjectBody } from "@/app/_components/project-body";
@@ -13,11 +13,18 @@ import { projectPath } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { siteLocale } from "@/lib/i18n/server";
 import { otherLocale } from "@/lib/i18n/locales";
-import { ui } from "@/app/_landing/server-copy";
-import { LanguageSwitch } from "@/app/_components/language-switch";
+import { Art } from "@/app/_landing/components/art";
+import { ui, services } from "@/app/_landing/server-copy";
+import { DetailHero } from "@/app/_landing/components/collection";
+import { Gallery } from "@/app/_landing/components/gallery";
+
+import { projectCards, ProjectRails } from "../project-cards";
 
 type ProjectPageProps = Pick<PageProps<"/projects/[slug]">, "params">;
 
+export async function generateStaticParams() {
+  return (await getPublishedProjects()).map(({ slug }) => ({ slug }));
+}
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
@@ -40,57 +47,129 @@ export async function generateMetadata({
   });
 }
 
-async function ProjectDetails({ params }: ProjectPageProps) {
+export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
   const publishedLocales = await getPublishedProjectLocales(slug);
 
+  const fa = siteLocale === "fa";
+  const related = projectCards(
+    (await getPublishedProjects()).filter((item) => item.slug !== slug),
+  );
+  const study = project.caseStudy;
+  const title = fa ? "گالری تصاویر پروژه" : "Project gallery";
   return (
-    <article>
-      <div className="mb-8 flex items-center justify-between gap-4">
-        <Link
-          className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
-          href="/projects"
-        >
-          {ui.allProjects}
-        </Link>
-        <LanguageSwitch
+    <>
+      <article>
+        <DetailHero
+          back="/projects"
           path={
             publishedLocales.includes(otherLocale(siteLocale))
               ? projectPath(slug)
               : "/projects"
           }
-        />
-      </div>
-      <header className="mb-8">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          {project.title}
-        </h1>
-        <p className="mt-3 text-lg text-muted">{project.description}</p>
-      </header>
-      <Image
-        {...project.coverImage}
-        className="h-auto w-full rounded-lg"
-        loading="eager"
-        sizes="(max-width: 768px) calc(100vw - 3rem), 720px"
-        quality={imageQuality}
-      />
-      <div className="markdown mt-8 max-w-prose">
-        <ProjectBody body={project.body} />
-      </div>
-    </article>
-  );
-}
-
-export default function ProjectPage({ params }: ProjectPageProps) {
-  return (
-    <main className="mx-auto max-w-3xl px-6 py-12 font-studio-body sm:py-16">
-      <Suspense
-        fallback={<output className="block">{ui.loadingProject}</output>}
-      >
-        <ProjectDetails params={params} />
-      </Suspense>
-    </main>
+          title={project.title}
+          label={
+            project.services
+              ?.map((key) => services[key].title)
+              .join(fa ? "، " : ", ") ?? ui.allProjects
+          }
+          meta={null}
+          cover={
+            <Image
+              {...project.coverImage}
+              loading="eager"
+              sizes="(max-width:760px) 90vw, 42vw"
+              quality={imageQuality}
+            />
+          }
+        >
+          <h2 className="studio-subtitle mt-8">
+            {fa ? "خلاصه پروژه" : "Project summary"}
+          </h2>
+          <p className="studio-text mt-3">{project.description}</p>
+        </DetailHero>
+        <div className="studio-shell">
+          {project.gallery?.length ? (
+            <Gallery wide label={title}>
+              {project.gallery.map((img) => (
+                <Image
+                  key={img.src}
+                  {...img}
+                  sizes="(max-width:760px) 88vw, 52vw"
+                />
+              ))}
+            </Gallery>
+          ) : null}
+          {study && (
+            <section className="project-study">
+              <h2 className="studio-title">
+                {fa ? "چالش و راه‌حل" : "Challenge and solution"}
+                <span>{fa ? "چه تصمیمی گرفتیم؟" : "What did we decide?"}</span>
+              </h2>
+              <div className="project-decisions">
+                {[
+                  [fa ? "چالش" : "Challenge", study.challenge],
+                  [fa ? "رویکرد ما" : "Our approach", study.approach],
+                  [fa ? "نتیجه" : "Result", study.result],
+                ].map(([heading, text], i) => (
+                  <div
+                    key={heading}
+                    className="paper-card"
+                    data-active={i === 2}
+                  >
+                    <span className="paper-texture" aria-hidden="true" />
+                    <h3 className="studio-subtitle">
+                      {heading}
+                      {i === 2 && (
+                        <Art name="spark.webp" className="title-badge" />
+                      )}
+                    </h3>
+                    <p>{text}</p>
+                    <span
+                      className="studio-card-wave"
+                      data-tone={i === 0 ? "rose" : undefined}
+                    />
+                  </div>
+                ))}
+              </div>
+              {study.testimonial && (
+                <figure className="sidebar-panel mt-12 max-w-2xl">
+                  <figcaption className="font-bold">
+                    {study.testimonial.name}
+                  </figcaption>
+                  <blockquote>{study.testimonial.quote}</blockquote>
+                </figure>
+              )}
+            </section>
+          )}
+          <div className="blog-prose case-body">
+            <ProjectBody body={project.body} />
+          </div>
+          {project.gallery?.length ? (
+            <section>
+              <h2 className="studio-title mb-14">
+                {title}
+                <span>
+                  {fa ? "ایده‌ای که اجرا شد" : "An idea brought to life"}
+                </span>
+              </h2>
+              <div className="grid gap-6 sm:grid-cols-2">
+                {[project.coverImage, ...project.gallery].map((img) => (
+                  <Image
+                    className="case-image"
+                    key={img.src}
+                    {...img}
+                    sizes="(max-width:640px) 90vw, 42vw"
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </article>
+      <ProjectRails items={related} related />
+    </>
   );
 }

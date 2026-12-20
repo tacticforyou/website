@@ -40,7 +40,7 @@
       box-shadow: 0 calc(75 * var(--u)) calc(100 * var(--u))
         color-mix(in srgb, var(--studio-quick-glow) 50%, transparent);
       cursor: pointer;
-      transition: box-shadow 320ms var(--ease-studio);
+      transition: box-shadow var(--studio-feedback);
     }
 
     .studio-quick-access-toggle::before {
@@ -66,7 +66,7 @@
     }
 
     .studio-quick-access-surface {
-      transition: fill 300ms ease;
+      transition: fill var(--studio-feedback);
     }
 
     .studio-quick-access-icon {
@@ -93,7 +93,7 @@
       line-height: 1.1511;
       visibility: hidden;
       pointer-events: none;
-      transition: visibility 0s linear 320ms;
+      transition: visibility 0s linear var(--studio-feedback-duration);
     }
 
     .studio-quick-access[data-open="true"] .studio-quick-access-panel {
@@ -106,8 +106,8 @@
       opacity: 0;
       translate: 0 8px;
       transition:
-        opacity 200ms ease,
-        translate 320ms var(--ease-studio);
+        opacity var(--studio-feedback),
+        translate var(--studio-feedback);
     }
 
     .studio-quick-access[data-open="true"] .studio-quick-access-panel > ul {
@@ -127,7 +127,7 @@
     .studio-quick-access-link {
       padding-inline-start: calc(17 * var(--u));
       margin-inline-start: calc(-17 * var(--u));
-      transition: color 180ms ease;
+      transition: color var(--studio-feedback);
     }
 
     .studio-quick-access-link::before {
@@ -138,7 +138,7 @@
       background: var(--studio-quick-label);
       box-shadow: 0 3px 15px var(--studio-quick-glow);
       scale: 0 1;
-      transition: scale 180ms var(--ease-studio);
+      transition: scale var(--studio-feedback);
       content: "";
     }
 
@@ -159,9 +159,9 @@
       opacity: 0;
       translate: 0 -8px;
       transition:
-        color 180ms ease,
-        opacity 200ms ease,
-        translate 320ms var(--ease-studio);
+        color var(--studio-feedback),
+        opacity var(--studio-feedback),
+        translate var(--studio-feedback);
     }
 
     .studio-quick-access[data-open="true"] .studio-quick-access-consultation {

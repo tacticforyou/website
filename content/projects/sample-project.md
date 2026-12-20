@@ -2,7 +2,7 @@
 title: پروژه نمونه
 slug: sample-project
 description: یک پروژه کوچک برای نمایش ساختار محتوای مارک‌داون.
-status: published
+status: draft
 coverImage:
   src: /images/projects/sample-project.png
   alt: سه بلوک سبز روی یک شبکه روشن

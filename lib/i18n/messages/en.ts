@@ -28,7 +28,6 @@ export const blog = {
   published: "Published",
   updated: "Updated",
   empty: "No articles have been published yet.",
-  loading: "Loading article…",
   feed: "Subscribe via RSS",
   contact: "Discuss your project",
   next: "Other articles",
@@ -69,15 +68,19 @@ export const approaches = [
 export const services = {
   web: {
     title: "Web & app design",
-    description: "A professional website that turns visitors into customers.",
+    description: "Fast, easy-to-use company websites, online stores and apps.",
   },
   brand: {
     title: "Brand identity",
-    description: "Build a brand your audience remembers.",
+    description: "A logo and visual identity that keep your brand consistent.",
   },
   ai: {
     title: "AI services",
-    description: "A professional website that turns visitors into customers.",
+    description: "Custom images, video and automation tools for your brand.",
+  },
+  content: {
+    title: "Creative content",
+    description: "From editorial planning to social posts, stories and copy.",
   },
 } as const satisfies Translation<typeof fa.services>;
 
@@ -138,6 +141,7 @@ export const ui = {
   brand: "Tactic",
   menu: "Menu",
   mainNavigation: "Main navigation",
+  getStarted: "Get started",
   consultation: "Discuss a project",
   shortConsultation: "Let’s talk",
   work: "Our work",
@@ -165,7 +169,6 @@ export const ui = {
   moveBadge: "Move the Tactic badge",
   backHome: "Back to home",
   allProjects: "All projects",
-  loadingProject: "Loading project…",
   notFoundTitle: "Page not found",
   notFoundDescription:
     "This page is not available in the English version of the site.",

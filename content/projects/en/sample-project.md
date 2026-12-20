@@ -2,7 +2,7 @@
 title: Sample project
 slug: sample-project
 description: A small project entry demonstrating the Markdown content format.
-status: published
+status: draft
 coverImage:
   src: /images/projects/sample-project.png
   alt: Three green blocks arranged on a pale grid

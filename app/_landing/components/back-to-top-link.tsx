@@ -21,12 +21,14 @@ const animation = {
   easing: "cubic-bezier(0.22, 1, 0.36, 1)",
 };
 
-function playFeedback(event: MouseEvent<HTMLAnchorElement>) {
+function playFeedback(
+  event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const link = event.currentTarget;
-  const arrow = link.querySelector<HTMLElement>(".studio-art");
-  for (const element of [link, arrow]) {
+  const icon = link.querySelector(".studio-art, .request-cross");
+  for (const element of [link, icon]) {
     element
       ?.getAnimations()
       .find(({ id }) => id === animation.id)
@@ -37,11 +39,23 @@ function playFeedback(event: MouseEvent<HTMLAnchorElement>) {
     [{ backgroundColor: "var(--studio-back-to-top-pressed)", offset: 0.3 }],
     animation,
   );
-  arrow?.animate([{ translate: "0 -8px", offset: 0.3 }], animation);
+  icon?.animate([{ translate: "0 -8px", offset: 0.3 }], animation);
 }
 
 export function BackToTopLink({ children }: { children: ReactNode }) {
   const { ui } = useCopy();
+  return <RoundAction label={ui.backToTop}>{children}</RoundAction>;
+}
+
+export function RoundAction({
+  children,
+  label,
+  onClose,
+}: {
+  children: ReactNode;
+  label: string;
+  onClose?: () => void;
+}) {
   const [dwelling, setDwelling] = useState(false);
   const progress = useRef<SVGCircleElement>(null);
   const dwell = useRef<Animation | null>(null);
@@ -82,7 +96,9 @@ export function BackToTopLink({ children }: { children: ReactNode }) {
     };
   }, [cancelDwell]);
 
-  function startDwell(event: PointerEvent<HTMLAnchorElement>) {
+  function startDwell(
+    event: PointerEvent<HTMLAnchorElement | HTMLButtonElement>,
+  ) {
     if (event.pointerType !== "mouse" || document.hidden) return;
     const circle = progress.current;
     if (!circle) return;
@@ -116,12 +132,14 @@ export function BackToTopLink({ children }: { children: ReactNode }) {
     );
   }
 
+  const Target = onClose ? "button" : "a";
   return (
-    <a
-      href="#top"
-      className="studio-back-to-top"
-      aria-label={ui.backToTop}
-      data-click-sound="back-to-top"
+    <Target
+      {...(onClose
+        ? { type: "button" as const }
+        : { href: "#top", "data-click-sound": "back-to-top" })}
+      className={onClose ? "request-close" : "studio-back-to-top"}
+      aria-label={label}
       data-dwelling={dwelling}
       onPointerEnter={startDwell}
       onPointerLeave={cancelDwell}
@@ -131,6 +149,7 @@ export function BackToTopLink({ children }: { children: ReactNode }) {
       onClick={(event) => {
         cancelDwell();
         playFeedback(event);
+        onClose?.();
       }}
     >
       {children}
@@ -153,6 +172,6 @@ export function BackToTopLink({ children }: { children: ReactNode }) {
           strokeDashoffset="1"
         />
       </svg>
-    </a>
+    </Target>
   );
 }

@@ -1,18 +1,12 @@
+import Link from "next/link";
 import { services } from "../server-copy";
-
-export function ServiceCopy({
-  service,
-  title = services[service].title,
-  description = services[service].description,
-}: {
-  service: keyof typeof services;
-  title?: string;
-  description?: string;
-}) {
+import { servicePath, type ServiceKey } from "@/lib/services";
+export function ServiceCopy({ service }: { service: ServiceKey }) {
   return (
     <div className="studio-service-copy">
-      <h3>{title}</h3>
-      <p>{description}</p>
+      <h3>
+        <Link href={servicePath(service)}>{services[service].title}</Link>
+      </h3>
     </div>
   );
 }

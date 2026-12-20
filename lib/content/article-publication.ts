@@ -17,6 +17,9 @@ export function articleMetadata(
   origin: URL | undefined,
   feedUrl: string | undefined,
 ): Metadata {
+  const image = article.coverImage
+    ? { ...article.coverImage, url: article.coverImage.src }
+    : shareImage;
   const url = origin
     ? new URL(articlePath(article.slug), origin).href
     : undefined;
@@ -35,7 +38,7 @@ export function articleMetadata(
           url,
           publishedTime: article.publishedAt,
           ...(article.updatedAt ? { modifiedTime: article.updatedAt } : {}),
-          images: [shareImage],
+          images: [image],
         }
       : undefined,
     twitter: url
@@ -43,7 +46,7 @@ export function articleMetadata(
           card: "summary_large_image",
           title: article.title,
           description: article.description,
-          images: [shareImage],
+          images: [image],
         }
       : undefined,
   };
@@ -63,7 +66,7 @@ export function articleStructuredData(
     ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
     inLanguage: article.locale,
     mainEntityOfPage: new URL(articlePath(article.slug), origin).href,
-    image: new URL(shareImage.url, origin).href,
+    image: new URL(article.coverImage?.src ?? shareImage.url, origin).href,
     author: { "@type": "Organization", name: publisher },
     publisher: { "@type": "Organization", name: publisher },
   };

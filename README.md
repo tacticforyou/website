@@ -130,9 +130,13 @@ Markdown detail entries live in `content/projects/`; landing copy and the visual
 
 Run `npm run test:content` for focused provider-contract tests, in addition to lint, typecheck, and format checks. The test command uses Node's TypeScript stripping, as supported by the current Node 22 development runtime.
 
+## long-hover-to-action
+
+Resting the mouse pointer on an enabled control triggers the same action as a click. The consultation’s previous and next controls use the same `PortfolioArrow` as the carousel, including its pointer tracking, arrow travel and press animation. Only a carousel repeats on a held hover. The close button and footer back-to-top link share `RoundAction` with its circular progress indicator. Leaving the control, pressing Escape or leaving the page cancels the gesture. Touch and keyboard users can activate the controls directly. Keep final submission and resetting a draft explicit.
+
 ## Shared consultation
 
-The existing consultation dialog renders the immutable catalog served by Tactic Hub.
+The consultation dialog shows a local bilingual preview of the first service step while the Hub session opens. Keep `requestIntro` aligned with the v2 catalog. Only a connected session can advance. A saved draft takes precedence over provisional choices. The first step remains visible with a retry notice if the service is unreachable.
 One or several services select the web, branding, AI or combined branch. Next saves
 confirmed answers; final submit saves contact details and creates the Hub request.
 Network failures keep the form open without claiming success. Reload restores the

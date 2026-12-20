@@ -1,33 +1,39 @@
+import type { ServiceKey } from "@/lib/services";
 import { sections, ui } from "../server-copy";
 import Link from "next/link";
-import { Art, Wave } from "../components/art";
+import { Wave } from "../components/art";
 import { SectionHeading } from "../components/section-heading";
 import { PortfolioCarousel } from "../portfolio-carousel";
 import { portfolioProjects } from "../portfolio-projects";
 
-export function Portfolio() {
+export function Portfolio({ service }: { service?: ServiceKey }) {
+  const laptop = service === "web" || service === "content";
+  const [first, ...rest] = portfolioProjects;
+  const featured = laptop
+    ? {
+        ...first,
+        scene: undefined,
+        image: {
+          src: "/images/landing/laptop.webp",
+          width: 1160,
+          height: 653,
+          // Align the display area to the shared frame. The bezel extends beyond it.
+          cardBounds: [224, 52, 936, 601] as const,
+          wide: true,
+        },
+        alt: first.name,
+      }
+    : first;
   return (
     <PortfolioCarousel
-      projects={portfolioProjects}
+      projects={[featured, ...rest]}
       heading={
         <SectionHeading
           id="work-title"
           {...sections.portfolio}
           action={
-            <Link
-              href="/projects"
-              className="group mt-[calc(20*var(--u))] inline-flex min-h-11 items-center gap-3 rounded-sm text-[max(0.9rem,calc(18*var(--u)))] font-semibold hover:text-studio-focus active:opacity-70 motion-safe:transition-colors"
-            >
-              <span>{ui.viewAll}</span>
-              <span
-                aria-hidden="true"
-                className="relative block h-6 w-9 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ltr:group-hover:translate-x-1 motion-safe:ltr:group-focus-visible:translate-x-1 motion-safe:rtl:group-hover:-translate-x-1 motion-safe:rtl:group-focus-visible:-translate-x-1"
-              >
-                <Art
-                  name="icon-arrow-right.svg"
-                  className="absolute top-1/2 left-1/2 aspect-179/96 w-[calc(36px*179/83)] -translate-1/2 opacity-60 rtl:rotate-180"
-                />
-              </span>
+            <Link href="/projects" className="studio-pill mt-5">
+              {ui.viewAll}{" "}
             </Link>
           }
         />

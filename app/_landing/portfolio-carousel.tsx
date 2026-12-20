@@ -208,7 +208,7 @@ export function PortfolioCarousel({
         {projects.slice(1).map(({ name, color }, index) => (
           <div
             key={name}
-            className="studio-project-gradient absolute inset-0 opacity-0 data-[active=true]:opacity-100 motion-safe:transition-opacity motion-safe:duration-300"
+            className="studio-project-gradient absolute inset-0 opacity-0 data-[active=true]:opacity-100 motion-safe:[transition:opacity_var(--studio-fade)]"
             data-active={active === index + 1}
             style={{ "--project-color": color } as CSSProperties}
           />

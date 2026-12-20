@@ -4,9 +4,11 @@ import { Actions } from "../components/actions";
 import { Art, Portrait, Wave } from "../components/art";
 import { BackToTopLink } from "../components/back-to-top-link";
 import { Tagline } from "../components/tagline";
-import { StudioWordmark } from "../components/studio-wordmark";
+import { StudioLockup } from "../components/studio-wordmark";
 import { FooterWaterBackground } from "../components/footer-water-background";
-import { blog, contact, ui } from "../server-copy";
+import { servicePath, serviceKeys } from "@/lib/services";
+import { blogFeedUrl } from "@/lib/content/blog-site";
+import { services, blog, contact, ui } from "../server-copy";
 
 function FooterColumn({
   title,
@@ -42,34 +44,38 @@ export function Footer() {
           <FooterColumn title={ui.quickAccess}>
             <li>
               <Link href="/blog">{blog.title}</Link>
+              {blogFeedUrl && (
+                <>
+                  {" "}
+                  ·{" "}
+                  <a href={blogFeedUrl} aria-label={blog.feed}>
+                    RSS
+                  </a>
+                </>
+              )}
             </li>
             <li>
-              <a href="#top">{ui.home}</a>
+              <Link href="/">{ui.home}</Link>
             </li>
             <li>
-              <a href="#approach">{ui.about}</a>
+              <Link href="/#team">{ui.about}</Link>
             </li>
             <li>
-              <a href="#approach-title">{ui.approach}</a>
+              <Link href="/#approach-title">{ui.approach}</Link>
             </li>
             <li>
-              <a href="#work">{ui.work}</a>
+              <Link href="/projects">{ui.work}</Link>
             </li>
             <li>
               <a href="#contact">{ui.contact}</a>
             </li>
           </FooterColumn>
           <FooterColumn title={ui.ourServices}>
-            <li>
-              <a href="#service-brand">{ui.brandStrategy}</a>
-            </li>
-            <li>
-              <a href="#service-web">{ui.webDesign}</a>
-            </li>
-            <li>
-              <a href="#service-ai">{ui.aiServices}</a>
-            </li>
-            <li>{ui.creativeContent}</li>
+            {serviceKeys.map((key) => (
+              <li key={key}>
+                <Link href={servicePath(key)}>{services[key].title}</Link>
+              </li>
+            ))}
             <li>{ui.productDesign}</li>
           </FooterColumn>
           <FooterColumn title={ui.followUs}>
@@ -165,12 +171,12 @@ export function Footer() {
           </FooterColumn>
         </div>
         <div className="studio-tablet:col-span-4 studio-tablet:row-start-3 studio-tablet:mt-4 studio-tablet:w-[calc(50%+0.75rem+193*var(--u))] studio-tablet:justify-self-start studio-tablet:[&_.studio-button]:min-h-11 studio-tablet:[&_.studio-button]:min-w-0 studio-tablet:[&_.studio-button]:flex-1 studio-tablet:[&_.studio-button]:px-2 studio-tablet:[&>div]:mx-auto studio-tablet:[&>div]:w-full studio-tablet:[&>div]:max-w-80">
-          <a
-            href="#top"
-            className="mx-auto mt-[calc(46*var(--u))] mb-[calc(47*var(--u))] block w-[calc(308*var(--u))] studio-tablet:mt-0 studio-tablet:mb-6"
+          <Link
+            href="/"
+            className="mx-auto mt-[calc(46*var(--u))] mb-[calc(47*var(--u))] block w-[calc(394*var(--u))] max-w-full studio-tablet:mt-0 studio-tablet:mb-6"
           >
-            <StudioWordmark variant="footer" />
-          </a>
+            <StudioLockup />
+          </Link>
           <Actions />
         </div>
       </div>

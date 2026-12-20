@@ -15,7 +15,7 @@ export function LogoRow({ featuredProject }: { featuredProject?: string }) {
         "mx-auto grid items-center justify-items-center gap-[0.6rem] studio-mobile:mt-8 studio-compact:gap-[0.35rem] " +
         (featuredProject
           ? "mt-[calc(94*var(--u))] w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]"
-          : "studio-hero-logos mt-[calc(76*var(--u))] w-[94%] grid-cols-5")
+          : "studio-hero-logos grid-cols-5")
       }
       dir="ltr"
     >
@@ -39,10 +39,9 @@ export function LogoRow({ featuredProject }: { featuredProject?: string }) {
           <li
             key={word}
             className={
-              "w-[min(90%,calc(139*var(--u)))] opacity-66" +
-              (featuredProject
-                ? ""
-                : " motion-safe:transition-opacity motion-safe:duration-300 motion-safe:hover:opacity-92")
+              featuredProject
+                ? "w-[min(90%,calc(139*var(--u)))] opacity-66"
+                : "w-[min(90%,calc(120*var(--u)))] opacity-90 motion-safe:[transition:opacity_var(--studio-fade)] motion-safe:hover:opacity-100"
             }
           >
             <Art

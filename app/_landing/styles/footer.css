@@ -23,9 +23,9 @@
     position: absolute;
     z-index: 1;
     top: calc(113 * var(--u));
-    /* The horizontal crop retains 16 source pixels past the mask's left edge. */
-    left: calc(-16 * var(--footer-face-unit));
-    width: calc(1178 * var(--footer-face-unit));
+    left: calc(-1353 * var(--footer-face-unit));
+    width: calc(2515 * var(--footer-face-unit));
+    opacity: 0.28;
   }
 
   .studio-footer-column {
@@ -33,6 +33,12 @@
     font-size: max(0.8rem, calc(16 * var(--u)));
     font-weight: 300;
     line-height: max(1rem, calc(22 * var(--u)));
+  }
+
+  @media (min-width: 961px) {
+    .studio-footer-column a[href^="mailto:"] {
+      min-width: max-content;
+    }
   }
 
   .studio-footer-column a[target="_blank"][href^="http"]::before {
@@ -77,8 +83,10 @@
     --divider-offset: calc(50 * var(--u));
   }
 
-  .studio-back-to-top {
+  :is(.studio-back-to-top, .request-close) {
     --studio-back-to-top-pressed: rgb(112 126 94 / 84%);
+  }
+  .studio-back-to-top {
     position: absolute;
     right: calc(188 * var(--u));
     bottom: calc(50 * var(--u));
@@ -93,7 +101,7 @@
     background-color: rgb(148 159 128 / 62%);
   }
 
-  .studio-back-to-top:active {
+  :is(.studio-back-to-top, .request-close):active {
     background-color: var(--studio-back-to-top-pressed);
   }
 
@@ -123,7 +131,8 @@
     stroke-width: 1.5;
   }
 
-  .studio-back-to-top[data-dwelling="true"] .studio-back-to-top-gauge {
+  :is(.studio-back-to-top, .request-close)[data-dwelling="true"]
+    .studio-back-to-top-gauge {
     opacity: 1;
   }
 
@@ -144,30 +153,32 @@
     .studio-footer-column a[target="_blank"][href^="http"]::before {
       translate: 0.15em calc(-50% + 0.15em);
       transition:
-        opacity 160ms ease-out,
-        translate 160ms var(--ease-studio);
+        opacity var(--studio-feedback),
+        translate var(--studio-feedback);
     }
 
     .studio-footer-column
       a[target="_blank"][href^="http"]:is(:hover, :focus-visible)::before {
       translate: 0 -50%;
-      /* Reveal after the 240ms underline animation in shared.css. */
+      /* Stagger the arrow behind the underline. */
       transition-delay: 240ms;
     }
 
-    .studio-back-to-top {
-      transition: background-color 280ms ease-out;
+    :is(.studio-back-to-top, .request-close) {
+      transition: background-color var(--studio-feedback);
     }
 
     .studio-back-to-top-gauge {
-      transition: opacity 160ms ease-out;
+      transition: opacity var(--studio-feedback);
     }
 
-    .studio-back-to-top .studio-art {
-      transition: translate 280ms var(--ease-studio);
+    .studio-back-to-top .studio-art,
+    .request-cross {
+      transition: translate var(--studio-feedback);
     }
 
-    .studio-back-to-top:is(:hover, :focus-visible) .studio-art {
+    .studio-back-to-top:is(:hover, :focus-visible) .studio-art,
+    .request-close:is(:hover, :focus-visible) .request-cross {
       translate: 0 3px;
     }
   }
@@ -199,7 +210,7 @@
     }
     .studio-footer-face {
       --footer-face-unit: min(var(--u), calc(150vw / 1162));
-      opacity: 0.6;
+      opacity: 0.18;
     }
     .studio-footer-wave-left,
     .studio-footer-wave-right {
@@ -223,8 +234,8 @@
 
     .studio-footer-face {
       --footer-face-unit: min(var(--u), calc(100vw / 1178));
-      left: calc(-280 * var(--footer-face-unit));
-      opacity: 0.4;
+      left: calc(-1617 * var(--footer-face-unit));
+      opacity: 0.14;
     }
 
     .studio-back-to-top {

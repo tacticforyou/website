@@ -8,10 +8,12 @@ export function animatePress(element: HTMLElement) {
     .find((animation) => animation.id === id)
     ?.cancel();
 
+  const scale = getComputedStyle(element).scale;
+  const start = scale === "none" ? "1" : scale;
   return element.animate(
     [
-      { scale: "1" },
-      { scale: "0.91", offset: 0.25 },
+      { scale: start },
+      { scale: Number.parseFloat(start) < 0.95 ? ".87" : ".91", offset: 0.2 },
       { scale: "1.045", offset: 0.65 },
       { scale: "1" },
     ],
