@@ -230,6 +230,87 @@ test("reopening during Start over restores only the replacement session", async 
   );
 });
 
+for (const locale of ["en", "fa"]) {
+  test(`${locale}: Start over retries a failed replacement without cancelling twice`, async (t) => {
+    const { dialog, requests } = await openForm(t, locale, (action, index) => {
+      if (index === 1)
+        return {
+          form_step: 1,
+          answers: { q_services: { option_ids: ["web"] } },
+        };
+      if (action === "cancel" || action === "session")
+        return { form_state: "cancelled" };
+      if (index === 4) return { error: "consultation_unavailable" };
+      if (action === "step")
+        return {
+          id: "replacement",
+          revision: 6,
+          form_step: 1,
+          answers: { q_services: { option_ids: ["web"] } },
+        };
+      return { id: "replacement", revision: 5 };
+    });
+    await dialog.locator(".request-start-over").click();
+    const error = dialog.getByRole("alert");
+    await error.waitFor();
+    assert.equal(await dialog.getByRole("radio").count(), 0);
+    assert.equal(await dialog.locator(".request-start-over").count(), 0);
+    const service = dialog.locator('input[value="web"]');
+    assert.equal(await service.isChecked(), false);
+    await service.check();
+    const next = dialog.locator(".request-next");
+    assert.equal(await next.isDisabled(), true);
+    await error
+      .getByRole("button", {
+        name: locale === "fa" ? "تلاش دوباره" : "Try again",
+      })
+      .click();
+    const restored = dialog.getByRole("checkbox", { name: "Web", exact: true });
+    await restored.waitFor();
+    assert.equal(await restored.isChecked(), true);
+    assert.equal(await error.count(), 0);
+    await next.click();
+    await dialog.getByRole("radio").waitFor();
+    assert.deepEqual(
+      requests.map((r) => r.action),
+      [
+        "sessions",
+        "cancel",
+        "session",
+        "sessions",
+        "session",
+        "sessions",
+        "step",
+      ],
+    );
+    assert.equal(requests.at(-1).body.revision, 5);
+  });
+}
+
+test("Start over keeps local edits when cancellation fails and resets after success", async (t) => {
+  const { dialog, requests } = await openForm(t, "en", (action, index) => {
+    if (index === 1) return { form_step: 3, contact_name: "Saved" };
+    if (index === 2) return { error: "consultation_unavailable" };
+    if (action === "sessions") return { id: "replacement" };
+    return { form_state: "cancelled" };
+  });
+  const name = dialog.locator("#request-name");
+  await name.fill("Unsaved edit");
+  const restart = dialog.locator(".request-start-over");
+  await restart.click();
+  await dialog.getByRole("alert").waitFor();
+  assert.equal(await name.inputValue(), "Unsaved edit");
+  assert.equal(await name.isEditable(), true);
+  await restart.click();
+  await dialog.getByRole("checkbox", { name: "Web", exact: true }).waitFor();
+  assert.equal(await name.count(), 0);
+  assert.deepEqual(
+    requests.map((r) => r.action),
+    ["sessions", "cancel", "cancel", "session", "sessions"],
+  );
+  assert.deepEqual(requests[1].body, requests[2].body);
+});
+
 for (const action of ["cancel", "submit"]) {
   test(`reopening during failed ${action} restores the active draft without repeating the write`, async (t) => {
     const write = Promise.withResolvers();

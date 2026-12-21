@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ui, serviceTitles } from "./server-copy";
 import { ConsultationLink } from "./components/actions";
-import { Art, Portrait } from "./components/art";
+import { Art, Portrait } from "./components/server-art";
 import { HeroWaterBackground } from "./components/hero-water-background";
 import { LanguageSwitch } from "@/app/_components/language-switch";
 import { HeaderMenu } from "./header-menu";

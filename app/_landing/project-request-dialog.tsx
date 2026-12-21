@@ -798,8 +798,9 @@ export function ProjectRequestDialog() {
                       className="request-start-over"
                       disabled={connection.busy}
                       onClick={async () => {
-                        if (await connection.mutate("cancel", {}))
-                          await connection.reload();
+                        if (!(await connection.mutate("cancel", {}))) return;
+                        reset();
+                        await connection.reload();
                       }}
                     >
                       {locale === "fa" ? "شروع دوباره" : "Start over"}

@@ -216,7 +216,7 @@ export function useConsultation(
       });
       pending.current = null;
       if (current !== generation.current) return null;
-      setView(saved);
+      setView(action === "cancel" ? null : saved);
       return saved;
     } catch (e) {
       if (current === generation.current)

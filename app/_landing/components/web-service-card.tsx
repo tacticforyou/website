@@ -1,4 +1,4 @@
-import { Art } from "./art";
+import { Art } from "./server-art";
 import { ServiceCopy } from "./service-copy";
 
 export function WebServiceCard() {

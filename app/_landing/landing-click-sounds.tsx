@@ -71,9 +71,13 @@ export function LandingClickSounds() {
       getClip("back-to-top");
     }
 
-    // Section links in the header can use the same clip before the footer is visible.
-    if (document.readyState === "complete") prepareScrollSound();
-    else window.addEventListener("load", prepareScrollSound, { once: true });
+    // Start before the second tap selects the long-scroll link inside the menu.
+    const trigger = document.querySelector("[data-preload-scroll-sound]");
+    if (trigger?.matches(":hover, :focus")) prepareScrollSound();
+    trigger?.addEventListener("pointerenter", prepareScrollSound, {
+      once: true,
+    });
+    trigger?.addEventListener("focus", prepareScrollSound, { once: true });
 
     function playClickSound(event: MouseEvent) {
       if (
@@ -110,7 +114,8 @@ export function LandingClickSounds() {
     document.addEventListener("click", playClickSound);
     return () => {
       preload.disconnect();
-      window.removeEventListener("load", prepareScrollSound);
+      trigger?.removeEventListener("pointerenter", prepareScrollSound);
+      trigger?.removeEventListener("focus", prepareScrollSound);
       document.removeEventListener("click", playClickSound);
       playing?.pause();
     };

@@ -1,7 +1,7 @@
 import { TacticMark } from "./tactic-mark";
 import { FloatingBadge } from "./hero-brand-card";
 import { siteLocale } from "@/lib/i18n/server";
-import { Art, Portrait } from "./art";
+import { Art, Portrait } from "./server-art";
 import { Billboard, SocialPost, StoryPhone } from "./service-art";
 const fa = siteLocale === "fa";
 // These layers fill an image mask. Free-standing artwork keeps its full silhouette.

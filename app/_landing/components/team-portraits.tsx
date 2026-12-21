@@ -1,4 +1,4 @@
-import { Art } from "./art";
+import { Art } from "./server-art";
 
 const portraits = [
   {

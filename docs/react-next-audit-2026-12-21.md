@@ -64,25 +64,57 @@ Previously, reopening cleared a shared dismissal flag while the previous write s
 
 - [ ] **Frontend engineer.** Separately verify [Mini App Back](../app/_landing/project-request-dialog.tsx#L229) during a delayed save on Telegram and Bale. It remains bound while the visible Back arrow is disabled. Compare behavior before aligning the guards with approval.
 
-### 3. Medium · Start over can leave a cancelled form editable
+### 3. Fixed on the website · Start over could leave a cancelled form editable
 
-- [ ] **Frontend engineer.** Once cancellation succeeds, exit the editable state before opening the replacement session. On a connection failure, offer a retry that creates or restores the valid session without repeating cancellation. Verify a successful cancel followed by a failed session request, a retry, and a fresh selection.
+- [x] **Frontend engineer.** [The hook](../app/_landing/use-consultation.ts#L219) clears the current view after successful cancellation. [Start over](../app/_landing/project-request-dialog.tsx#L801) resets local inputs before reloading. Failed cancellations leave the current step and local edits intact.
 
-[Start over](../app/_landing/project-request-dialog.tsx#L781) calls cancel, then reload. The hook stores the cancel response as the current view. Reload errors keep that view. With copy still present, the [generic connection error](../app/_landing/project-request-dialog.tsx#L809) offers no reload button. Reproduced in local Chromium with simulated API responses. After a successful cancellation, the session read returned a cancelled draft and creating its replacement returned HTTP 503. The old radio option was editable, choosing it enabled Next, and the error contained zero retry buttons. This verifies the UI response to that sequence. A live Hub cancellation was not performed.
+Before the fix, a simulated HTTP 503 while creating the replacement left an editable radio option and no retry button. In Chromium, the English desktop and Persian mobile tests now verify that the cancelled step disappears, Next stays disabled while disconnected, and [Retry](../app/_landing/project-request-dialog.tsx#L824) preserves a fresh selection without a second cancellation. The next save uses the replacement revision. A separate English test verifies that failed cancellation preserves an unsaved contact edit and retry reuses the operation ID. No live Hub cancellation was performed.
 
-### 4. Medium · Shared client JavaScript includes artwork previews on unrelated routes
+### 4. Fixed · Client JavaScript included the entire artwork preview registry
 
-- [ ] **Frontend engineer.** Separate the preview lookup from the lightweight artwork renderer used in client controls. Pass only needed previews from server-rendered artwork. Check the three active preview assets under slow loading, then remove unused generator entries after checking dynamic names. Verify the journal and projects no longer receive the full preview registry and the transparent portraits still swap cleanly.
+- [x] **Frontend engineer.** [The server component](../app/_landing/components/server-art.tsx) selects a preview by name for eager artwork. [The shared renderer](../app/_landing/components/art.tsx) accepts the selected preview without importing the registry. Client controls still use that renderer directly. All nine previews, source images and generator entries are preserved.
 
-[Art](../app/_landing/components/art.tsx#L12) imports a generated table and performs a runtime name lookup. Client imports include [PortfolioArrow](../app/_landing/portfolio-arrow.tsx#L5) and [ServiceArt](../app/_landing/components/service-art.tsx#L4). All nine data URLs, totaling **87,755 bytes**, were present in initial development scripts for the Persian homepage and the English journal and project indexes. Neither index used any in its initial HTML. Three were used on the sampled homepage, each twice in the raw response including serialized data.
+Compared isolated Next.js builds from `67e18f3` with and without the six artwork files changed for this fix. The comparison excludes concurrent water effect changes. Count each distinct local script and script preload in the generated HTML once per page. Compress each file separately at gzip level 6. These sizes describe cold starts and exclude response headers. Shared chunks may already be cached on subsequent navigation.
 
-An existing English optimized artifact from before the reviewed revision also referenced all nine on all five sampled templates. Removing those strings in memory for a gzip comparison reduced that specific chunk by **66,874 bytes**. This is a size estimate for an older artifact. Actual savings require a fresh before-and-after measurement. Six previews totaling 34,506 raw bytes appeared in none of its prerendered HTML files. Keep the approved source assets.
+| Page                            | JS before (B) | JS after (B) | Gzip before (B) | Gzip after (B) |
+| ------------------------------- | ------------: | -----------: | --------------: | -------------: |
+| Persian home                    |     1,259,092 |    1,171,075 |         447,916 |        381,211 |
+| English home                    |     1,259,108 |    1,171,063 |         447,936 |        381,236 |
+| Persian blog and projects, each |     1,267,747 |    1,179,732 |         451,853 |        385,146 |
+| English blog and projects, each |     1,267,764 |    1,179,719 |         451,870 |        385,175 |
+| Persian service pages, each     |     1,259,490 |    1,171,473 |         448,007 |        381,304 |
+| English service pages, each     |     1,259,506 |    1,171,459 |         448,032 |        381,323 |
+
+Across 17 concrete pages per language, all nine preview data URLs disappeared from client scripts. The same previews remained in HTML, including three on the homepage and none on the blog and project indexes. The HTML length changed by at most three bytes. All 3,738 image and artwork wrapper tags matched, including attributes.
+
+Isolated Chromium with reduced motion held the full images back to check both states at 1440 × 900 and 390 × 844. After scrollbar layout settled, the preview screenshots and all three image geometries matched in both languages. Finished screenshots matched exactly except for Persian mobile. Its first comparison differed by 53 pixels on the bottom edge. A repeat differed by one color level on 46 of 329,160 pixels. The shared Persian development page also passed the delayed image check.
 
 ### 5. Medium · Fonts and sound are loaded before demonstrated need
 
-- [ ] **Frontend engineer.** Limit preload hints to the faces needed at first paint for that locale. Preserve typography for the language switch, English words on Persian pages, and consultation numerals. Measure unused downloads, text shifts and heading paint in both directions. Prepare the long-scroll clip on relevant intent or proximity and verify first-use sound on pointer, keyboard and touch.
+- [ ] **Frontend engineer.** Limit preload hints to the faces needed at first paint for that locale. Preserve typography for the language switch, English words on Persian pages, and consultation numerals. Measure unused downloads, text shifts and heading paint in both directions.
+- [x] **Frontend engineer.** [LandingClickSounds](../app/_landing/landing-click-sounds.tsx#L70) now prepares the existing long-scroll clip on pointer entry or focus at the quick-access toggle, or within 480 px of the footer control. The header's Next link did not play this sound in the baseline. Its hover does not warm the clip. The existing click checks, playback and project sound are unchanged.
 
-[RootLayout](../app/layout.tsx#L11) enables preload for every face in three families. Eight font hints were present in the sampled response headers. Profiling found all eight fonts on 12 loads, totaling **354,264 bytes** of font bodies per cold load. [LandingClickSounds](../app/_landing/landing-click-sounds.tsx#L70) creates the long-scroll clip on window load even without scrolling. A measured **230,444 bytes** transferred before interaction. This counts one download across two range responses. These totals describe payloads. Some fonts are required, and delaying audio can increase first-use latency.
+[RootLayout](../app/layout.tsx#L11) enables preload for every face in three families. Eight font hints were present in the sampled response headers. Profiling found all eight fonts on 12 loads, totaling **354,264 bytes** of font bodies per cold load.
+
+#### Correction 4 · Scroll sound
+
+The original window load handler requested the full **230,444-byte** WAV without interaction. In 12 normal cold visits per version the median completed response body before interaction fell from **230,444 to 0 bytes**. The first use still brought the total to 230,444 bytes on every visit. These are body bytes for this clip alone. Request interception disabled normal caching and duplicated range traffic in the delayed baseline, so those runs are excluded from byte counts.
+
+Median milliseconds from the trusted link click in capture phase to the audio element's first `playing` event, measured in an isolated English development copy with temporary timing marks. Chromium with reduced motion, three fresh contexts per cell, desktop 1440 × 900 or mobile 390 × 844. Added latency delayed each WAV request by 150 ms. All 54 interactions played and reached the intended fragment without page errors.
+
+| Action                             | Local before | Local after | Delayed before | Delayed after |
+| ---------------------------------- | -----------: | ----------: | -------------: | ------------: |
+| Quick access, mouse                |         41.6 |        24.6 |           24.4 |          24.3 |
+| Quick access, keyboard             |         99.5 |        25.7 |           96.7 |          33.2 |
+| Quick access, touch                |         23.8 |        22.7 |           51.4 |          23.6 |
+| Mobile footer, touch               |         14.5 |        15.6 |           22.8 |          16.0 |
+| Quick access, immediate second tap |            — |           — |           32.6 |         185.6 |
+
+Standard runs waited 350 ms after the menu opened or 500 ms after scrolling to the footer. Mouse and keyboard runs also waited 300 ms on the link. The immediate second tap allowed only 86–92 ms of preparation after the change. Playback then waited for the response. Timing on the shared machine varied, particularly for keyboard activation. These small samples cannot establish a speedup or measure speaker latency.
+
+The timed keyboard path opened the menu with a pointer and activated the link with Enter. Subsequent keyboard-only and hover tests on the shared servers exposed interactions before the effect attached. The final effect also checks existing focus and hover at mount. All four request and navigation tests then passed in both languages on localhost. The timing runs above preceded this mount check and started after hydration.
+
+- [ ] **Performance reviewer.** Check rapid menu selection with touch on a physical tablet over a slow connection. Compare audible onset against the original and confirm whether earlier preparation is worth the extra download. Run `node tests/browser/landing-sounds.test.mjs <port>` for the request and navigation regressions in each locale.
 
 ### 6. Medium · Animation work starts outside the viewport
 
@@ -179,6 +211,6 @@ The portrait was the LCP candidate in all six mobile loads. In four samples it p
 
 ### Verification tasks
 
-- [x] **Frontend engineer.** Added twelve local Chromium cases covering Escape and reopening, delayed replies, cancellation, retry and draft preservation. Run `node --test tests/browser/consultation-reopen.test.mjs` with both development locales running, `playwright-core` on the Node resolution path and matching Chromium installed. The existing 21 tests passed separately.
+- [x] **Frontend engineer.** Added fifteen local Chromium cases covering Escape and reopening, delayed replies, cancellation, retry and draft preservation. Run `node --test tests/browser/consultation-reopen.test.mjs` with both development locales running, `playwright-core` on the Node resolution path and matching Chromium installed. The existing 21 tests passed separately.
 - [ ] **Performance reviewer.** Capture React commit timings for carousel navigation, form typing and filtering, and compare optimized route assets and layout shifts with the same viewport and cache conditions. Keep measurements separate from development tooling overhead.
 - [ ] **Frontend engineer.** Exercise a failed portfolio image request and a route render failure in an isolated test. Confirm users keep navigation and have an accessible recovery path. Add local recovery where the default behavior loses the flow.

@@ -9,7 +9,6 @@ import teamCenter from "@/public/images/landing/team-portrait-center.webp";
 import teamLeft from "@/public/images/landing/team-portrait-left.webp";
 import teamRight from "@/public/images/landing/team-portrait-right.webp";
 import yearsStars from "@/public/images/landing/years-stars.webp";
-import { initialArtwork } from "./initial-artwork";
 import { InitialArtworkImage } from "./initial-artwork-image";
 
 const rasterArtwork: Readonly<Partial<Record<string, StaticImageData>>> = {
@@ -24,7 +23,7 @@ const rasterArtwork: Readonly<Partial<Record<string, StaticImageData>>> = {
   "years-stars.webp": yearsStars,
 };
 
-type ArtProps = {
+export type ArtProps = {
   name: string;
   className?: string;
   imageClassName?: string;
@@ -42,9 +41,9 @@ export function Art({
   sizes = "30vw",
   eager = false,
   unoptimized = false,
-}: ArtProps) {
+  preview,
+}: ArtProps & { preview?: `data:image/${string}` }) {
   const image = rasterArtwork[name];
-  const preview = eager ? initialArtwork[name] : undefined;
 
   if (image && preview) {
     return (
@@ -88,23 +87,26 @@ export function Wave({
   );
 }
 
-export function Portrait({
+export type PortraitProps = Pick<ArtProps, "className" | "eager"> & {
+  side?: "left" | "right";
+};
+
+export function portraitProps({
   className,
   eager,
   side = "left",
-}: Pick<ArtProps, "className" | "eager"> & { side?: "left" | "right" }) {
+}: PortraitProps): ArtProps {
   const right = side === "right";
+  return {
+    name: right ? "shared-portrait-right.webp" : "shared-portrait.webp",
+    className: `${right ? "aspect-328/838" : "aspect-4/3"} ${className ?? ""}`,
+    sizes: right
+      ? "(max-width: 1305px) 270px, (max-width: 1920px) 21vw, 397px"
+      : "(max-width: 760px) 1320px, (max-width: 1305px) 1315px, (max-width: 1920px) 101vw, 1934px",
+    eager,
+  };
+}
 
-  return (
-    <Art
-      name={right ? "shared-portrait-right.webp" : "shared-portrait.webp"}
-      className={`${right ? "aspect-328/838" : "aspect-4/3"} ${className ?? ""}`}
-      sizes={
-        right
-          ? "(max-width: 1305px) 270px, (max-width: 1920px) 21vw, 397px"
-          : "(max-width: 760px) 1320px, (max-width: 1305px) 1315px, (max-width: 1920px) 101vw, 1934px"
-      }
-      eager={eager}
-    />
-  );
+export function Portrait(props: PortraitProps) {
+  return <Art {...portraitProps(props)} />;
 }

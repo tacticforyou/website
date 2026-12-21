@@ -141,6 +141,7 @@ export function QuickAccessMenu() {
     >
       <button
         className="studio-quick-access-toggle"
+        data-preload-scroll-sound=""
         type="button"
         ref={toggleRef}
         aria-label={open ? ui.closeQuickAccess : ui.openQuickAccess}
