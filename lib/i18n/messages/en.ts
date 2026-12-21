@@ -92,6 +92,7 @@ export const ui = {
   nextProject: "Next project",
   previousProject: "Previous project",
   showProject: "Show project",
+  openProjectWebsite: "Open website in a new tab",
   projectLogos: "Project logos",
   backToTop: "Back to top",
   moveBadge: "Move the Tactic badge",

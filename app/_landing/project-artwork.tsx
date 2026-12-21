@@ -10,6 +10,7 @@ import {
 import * as m from "motion/react-m";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { imageQuality } from "@/lib/image-quality";
+import { useCopy } from "./use-copy";
 import {
   artworkDelays,
   artworkMovement,
@@ -214,9 +215,10 @@ function WebsitePage({
   nearby: boolean;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const { ui } = useCopy();
   return (
     <div
-      className="studio-website-page absolute inset-0 overflow-hidden overscroll-y-contain bg-black"
+      className={`studio-website-page absolute inset-0 overflow-hidden bg-black ${preview.mode === "iframe" ? "overscroll-y-contain" : ""}`}
       inert={!active}
       aria-hidden={!active}
       data-slide={slide}
@@ -232,22 +234,45 @@ function WebsitePage({
           className="block h-auto w-full"
         />
       )}
-      {nearby && (
-        <iframe
-          ref={fitDesktopPreview}
-          title={title}
-          src={preview.url}
-          width={desktopWidth}
-          height={900}
-          onLoad={() => setLoaded(true)}
-          referrerPolicy="no-referrer"
-          sandbox="allow-scripts allow-same-origin allow-forms"
-          style={{
-            visibility: loaded ? undefined : "hidden",
-            backgroundColor: preview.background,
-          }}
-          className="pointer-events-auto absolute top-0 left-0 origin-top-left [transform:scale(0)] border-0"
-        />
+      {preview.mode === "link" ? (
+        <a
+          href={preview.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${title} — ${ui.openProjectWebsite}`}
+          title={ui.openProjectWebsite}
+          className="studio-website-link pointer-events-auto absolute inset-0"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 18 18 6M6 6h12v12" />
+          </svg>
+        </a>
+      ) : (
+        nearby && (
+          <iframe
+            ref={fitDesktopPreview}
+            title={title}
+            src={preview.url}
+            width={desktopWidth}
+            height={900}
+            onLoad={() => setLoaded(true)}
+            referrerPolicy="no-referrer"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            style={{
+              visibility: loaded ? undefined : "hidden",
+              backgroundColor: preview.background,
+            }}
+            className="pointer-events-auto absolute top-0 left-0 origin-top-left [transform:scale(0)] border-0"
+          />
+        )
       )}
     </div>
   );

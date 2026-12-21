@@ -2,7 +2,7 @@
 
 ## Web portfolio
 
-- [ ] Frontend QA with a physical mouse or trackpad — open `/services/web#work` and scroll over each live preview. Confirm the embedded site scrolls, Tactic stays fixed even when scrolling past the top and bottom, and scrolling outside the screen moves Tactic again. In the isolated browser, keyboard navigation reached both ends of Social Puppy and scroll commands kept Tactic fixed over the preview, but those commands did not move the embedded page itself.
+- [x] The site owner tested the live laptop previews at `/services/web#work` with a physical mouse and confirmed that scrolling works as intended.
 
 ## Persian site availability
 

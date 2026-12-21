@@ -127,13 +127,14 @@ function website(
   {
     background = "black",
     leftColor,
-  }: { background?: string; leftColor?: string } = {},
+    mode = "iframe",
+  }: { background?: string; leftColor?: string; mode?: "iframe" | "link" } = {},
 ): PortfolioProject {
   return {
     name,
     alt: name,
     image: laptopImage,
-    preview: { url, poster: `/images/projects/${poster}`, background },
+    preview: { url, poster: `/images/projects/${poster}`, background, mode },
     logo,
     color,
     leftColor,
@@ -167,7 +168,7 @@ export const webPortfolioProjects = [
       symbolLeft: 874,
       symbolWidth: 162,
     },
-    "#8CA5B6",
+    "#C99191",
   ),
   website(
     "Inshopa",
@@ -175,5 +176,19 @@ export const webPortfolioProjects = [
     "inshopa-preview.jpg",
     { asset: "logo-inshopa.svg", width: 3114, height: 889, symbolWidth: 890 },
     "#91C9A0",
+  ),
+  website(
+    "Joseph Law",
+    "https://forthetimes.law/",
+    "forthetimes-preview.jpg",
+    {
+      asset: "logo-forthetimes.svg",
+      width: 185,
+      height: 53,
+      symbolWidth: 47.24,
+    },
+    "#7D8989",
+    // The site only permits framing from its own origin.
+    { mode: "link" },
   ),
 ] as const;

@@ -3,7 +3,33 @@
     visibility: hidden;
   }
 
+  .studio-website-link:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -4px;
+  }
+
+  .studio-website-link > svg {
+    position: absolute;
+    right: 4%;
+    bottom: 13%;
+    width: clamp(20px, 5%, 36px);
+    aspect-ratio: 1;
+    padding: 4px;
+    border-radius: 50%;
+    color: black;
+    background: white;
+    opacity: 0;
+  }
+
+  .studio-website-link:is(:hover, :focus-visible, :active) > svg {
+    opacity: 1;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    .studio-website-link > svg {
+      transition: opacity 180ms var(--ease-studio);
+    }
+
     .studio-website-page[data-slide] {
       --slide-offset: 100%;
       animation: studio-screen-enter 400ms var(--ease-studio);

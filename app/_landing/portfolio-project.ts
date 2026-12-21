@@ -37,7 +37,12 @@ export type ArtworkScene = {
 
 export type PortfolioProject = {
   name: string;
-  preview?: { url: string; poster: string; background: string };
+  preview?: {
+    url: string;
+    poster: string;
+    background: string;
+    mode: "iframe" | "link";
+  };
   logo: PortfolioLogo;
   image: {
     src: string;

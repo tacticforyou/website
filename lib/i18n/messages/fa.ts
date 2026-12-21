@@ -81,6 +81,7 @@ export const ui = {
   nextProject: "پروژه بعدی",
   previousProject: "پروژه قبلی",
   showProject: "نمایش پروژه",
+  openProjectWebsite: "باز کردن وب‌سایت در تب جدید",
   projectLogos: "لوگوهای پروژه ها",
   backToTop: "بازگشت به بالای صفحه",
   moveBadge: "تکان دادن نشان تاکتیک",
