@@ -1,5 +1,10 @@
 # Tactic Studio TODO
 
+## Content portfolio
+
+- [ ] Frontend QA — check the standalone Inshopa concept at desktop and mobile widths. The in-app browser rejected local file URLs. Verify all six pages, keyboard and swipe controls, and returning to the same page after selecting another cover.
+- [ ] Design review — agree on the post gallery for `/services/content#work` and identify additional posts per brand. The six Inshopa images belong to one carousel. Before replacing the laptop, verify with at least two distinct posts that visitors can switch posts and read each sequence in order on desktop and mobile.
+
 ## Web portfolio
 
 - [x] The site owner tested the live laptop previews at `/services/web#work` with a physical mouse and confirmed that scrolling works as intended.
