@@ -4,6 +4,7 @@ import { useInView, useReducedMotion } from "motion/react";
 import {
   type CSSProperties,
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
@@ -49,27 +50,12 @@ export function PortfolioCarousel({
   const nearby = useInView(section, { margin: "250px 0px", once: true });
   const active = projectIndex(position, projects.length);
   const project = projects[active];
-  const { setColor, setSection } = usePortfolioTheme();
-  const registerSection = useCallback(
-    (element: HTMLElement | null) => {
-      section.current = element;
-      setSection(element);
-    },
-    [setSection],
-  );
   const widestFrameAspect = Math.max(
     ...projects.map((item) => {
       const [width, height] = projectFrame(item);
       return width / height;
     }),
   );
-  useLandingFavicon(section, project.color);
-
-  useEffect(() => {
-    setColor(project.color);
-    return () => setColor(undefined);
-  }, [project.color, setColor]);
-
   useEffect(() => {
     if (!nearby) return;
     for (const offset of [-1, 0, 1]) {
@@ -184,14 +170,121 @@ export function PortfolioCarousel({
   }
 
   return (
+    <PortfolioBand
+      projects={projects}
+      active={active}
+      sectionRef={section}
+      onInteract={stopAutoplay}
+      heading={heading}
+      wave={wave}
+    >
+      <div
+        dir="rtl"
+        data-laptop={projects[0].image.wide}
+        className="mt-[calc(38*var(--u))] grid grid-cols-[minmax(0,1fr)_minmax(0,calc(694*var(--u)))_minmax(0,1fr)] place-items-center gap-x-4 data-[laptop=true]:mt-[calc(80*var(--u))] max-[600px]:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] max-[600px]:gap-x-2 max-[600px]:gap-y-6 studio-tablet:studio-mobile:grid-cols-[minmax(0,1fr)_minmax(0,7fr)_minmax(0,1fr)] studio-tablet:studio-mobile:gap-x-[0.45rem]"
+      >
+        <PortfolioArrow
+          direction="right"
+          position={position}
+          onSelect={() => select(1)}
+          onPrepare={() => prepare((active + 1) % projects.length)}
+        />
+        <div
+          ref={artwork}
+          className="relative w-full max-[600px]:col-span-full max-[600px]:col-start-1 max-[600px]:row-start-1"
+          style={{ aspectRatio: widestFrameAspect }}
+        >
+          {project.preview ? (
+            <ProjectArtwork
+              project={project}
+              active
+              initial
+              widestAspect={widestFrameAspect}
+            >
+              <LaptopScreen
+                projects={projects}
+                visited={visited}
+                active={active}
+                previous={projectIndex(previous, projects.length)}
+                direction={position > previous ? "next" : "previous"}
+              />
+            </ProjectArtwork>
+          ) : (
+            projects.map((item, index) =>
+              visited.includes(index) ? (
+                <ProjectArtwork
+                  key={item.name}
+                  project={item}
+                  active={active === index}
+                  initial={index === 0}
+                  widestAspect={widestFrameAspect}
+                />
+              ) : null,
+            )
+          )}
+        </div>
+        <PortfolioArrow
+          direction="left"
+          position={position}
+          onSelect={() => select(-1)}
+          onPrepare={() =>
+            prepare((active - 1 + projects.length) % projects.length)
+          }
+        />
+        <PortfolioLogos
+          projects={projects}
+          position={position}
+          onSelect={selectProject}
+          onPrepare={prepare}
+        />
+      </div>
+      <output className="sr-only">{project.name}</output>
+    </PortfolioBand>
+  );
+}
+
+export function PortfolioBand({
+  projects,
+  active = 0,
+  sectionRef,
+  onInteract,
+  heading,
+  children,
+  wave,
+}: {
+  projects: readonly Pick<PortfolioProject, "name" | "color" | "leftColor">[];
+  active?: number;
+  sectionRef?: RefObject<HTMLElement | null>;
+  onInteract?: () => void;
+  heading: ReactNode;
+  children: ReactNode;
+  wave: ReactNode;
+}) {
+  const localSection = useRef<HTMLElement>(null);
+  const section = sectionRef ?? localSection;
+  const project = projects[active];
+  const { setColor, setSection } = usePortfolioTheme();
+  useLandingFavicon(section, project.color);
+
+  useEffect(() => {
+    setSection(section.current);
+    return () => setSection(null);
+  }, [section, setSection]);
+
+  useEffect(() => {
+    setColor(project.color);
+    return () => setColor(undefined);
+  }, [project.color, setColor]);
+
+  return (
     <section
-      ref={registerSection}
+      ref={section}
       id="work"
       aria-labelledby="work-title"
-      onPointerEnter={stopAutoplay}
-      onPointerDownCapture={stopAutoplay}
-      onFocusCapture={stopAutoplay}
-      onClickCapture={stopAutoplay}
+      onPointerEnter={onInteract}
+      onPointerDownCapture={onInteract}
+      onFocusCapture={onInteract}
+      onClickCapture={onInteract}
       className="studio-band studio-portfolio overflow-visible pt-[calc(25*var(--u))] pb-[calc(114*var(--u))] studio-mobile:pt-10 studio-mobile:pb-12"
     >
       <div
@@ -215,67 +308,7 @@ export function PortfolioCarousel({
       </div>
       <div className="studio-shell relative">
         {heading}
-        <div
-          dir="rtl"
-          data-laptop={projects[0].image.wide}
-          className="mt-[calc(38*var(--u))] grid grid-cols-[minmax(0,1fr)_minmax(0,calc(694*var(--u)))_minmax(0,1fr)] place-items-center gap-x-4 data-[laptop=true]:mt-[calc(80*var(--u))] max-[600px]:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] max-[600px]:gap-x-2 max-[600px]:gap-y-6 studio-tablet:studio-mobile:grid-cols-[minmax(0,1fr)_minmax(0,7fr)_minmax(0,1fr)] studio-tablet:studio-mobile:gap-x-[0.45rem]"
-        >
-          <PortfolioArrow
-            direction="right"
-            position={position}
-            onSelect={() => select(1)}
-            onPrepare={() => prepare((active + 1) % projects.length)}
-          />
-          <div
-            ref={artwork}
-            className="relative w-full max-[600px]:col-span-full max-[600px]:col-start-1 max-[600px]:row-start-1"
-            style={{ aspectRatio: widestFrameAspect }}
-          >
-            {project.preview ? (
-              <ProjectArtwork
-                project={project}
-                active
-                initial
-                widestAspect={widestFrameAspect}
-              >
-                <LaptopScreen
-                  projects={projects}
-                  visited={visited}
-                  active={active}
-                  previous={projectIndex(previous, projects.length)}
-                  direction={position > previous ? "next" : "previous"}
-                />
-              </ProjectArtwork>
-            ) : (
-              projects.map((item, index) =>
-                visited.includes(index) ? (
-                  <ProjectArtwork
-                    key={item.name}
-                    project={item}
-                    active={active === index}
-                    initial={index === 0}
-                    widestAspect={widestFrameAspect}
-                  />
-                ) : null,
-              )
-            )}
-          </div>
-          <PortfolioArrow
-            direction="left"
-            position={position}
-            onSelect={() => select(-1)}
-            onPrepare={() =>
-              prepare((active - 1 + projects.length) % projects.length)
-            }
-          />
-          <PortfolioLogos
-            projects={projects}
-            position={position}
-            onSelect={selectProject}
-            onPrepare={prepare}
-          />
-        </div>
-        <output className="sr-only">{project.name}</output>
+        {children}
       </div>
       {wave}
     </section>

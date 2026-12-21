@@ -2,8 +2,7 @@
 
 ## Content portfolio
 
-- [ ] Frontend QA — check the standalone Inshopa concept at desktop and mobile widths. The in-app browser rejected local file URLs. Verify all six pages, keyboard and swipe controls, and returning to the same page after selecting another cover.
-- [ ] Design review — agree on the post gallery for `/services/content#work` and identify additional posts per brand. The six Inshopa images belong to one carousel. Before replacing the laptop, verify with at least two distinct posts that visitors can switch posts and read each sequence in order on desktop and mobile.
+- [x] Show only the first three pages of Inshopa’s post at `/services/content#work`, with the web portfolio logo. The owner chose a frameless layout without a post reader. Verified desktop and mobile image order, no click action and no single-brand navigation.
 
 ## Web portfolio
 

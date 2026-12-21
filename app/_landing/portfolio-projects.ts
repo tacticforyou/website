@@ -109,7 +109,7 @@ export const portfolioProjects = featured.map(({ art, ...project }) => ({
   ...artwork[art],
 }));
 
-export const laptopImage = {
+const laptopImage = {
   src: "/images/landing/laptop.webp",
   width: 1160,
   height: 653,
@@ -141,6 +141,16 @@ function website(
   };
 }
 
+export const inshopa = {
+  name: "Inshopa",
+  logo: {
+    asset: "logo-inshopa.svg",
+    width: 3114,
+    height: 889,
+    symbolWidth: 890,
+  },
+};
+
 export const webPortfolioProjects = [
   website(
     "Social Puppy",
@@ -171,10 +181,10 @@ export const webPortfolioProjects = [
     "#C99191",
   ),
   website(
-    "Inshopa",
+    inshopa.name,
     "https://inshopa.ir/",
     "inshopa-preview.jpg",
-    { asset: "logo-inshopa.svg", width: 3114, height: 889, symbolWidth: 890 },
+    inshopa.logo,
     "#91C9A0",
   ),
   website(
