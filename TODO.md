@@ -3,6 +3,7 @@
 ## Web portfolio
 
 - [x] The site owner tested the live laptop previews at `/services/web#work` with a physical mouse and confirmed that scrolling works as intended.
+- [ ] Frontend QA — recheck Social Puppy and Milan at `/services/web#work` on a touch device with reliable access to both sites. Social Puppy timed out and Milan returned HTTP 200 without finishing the iframe load within 48 seconds. Verify that touching the poster stops autoplay, tapping opens the loaded preview, and swiping scrolls only the embedded site. Wait at least 9 seconds to confirm the selection stays put.
 
 ## Persian site availability
 

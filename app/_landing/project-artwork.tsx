@@ -8,7 +8,13 @@ import {
   useReducedMotion,
 } from "motion/react";
 import * as m from "motion/react-m";
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { imageQuality } from "@/lib/image-quality";
 import { useCopy } from "./use-copy";
 import {
@@ -189,6 +195,13 @@ function ArtworkPiece({
 }
 
 const desktopWidth = 1440;
+const touchQuery = "(any-pointer: coarse)";
+
+function subscribeToTouch(change: () => void) {
+  const media = window.matchMedia(touchQuery);
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
 
 function fitDesktopPreview(frame: HTMLIFrameElement | null) {
   const screen = frame?.parentElement;
@@ -207,23 +220,27 @@ function WebsitePage({
   active,
   slide,
   nearby,
+  onActivate,
 }: {
   preview: NonNullable<PortfolioProject["preview"]>;
   title: string;
   active: boolean;
   slide?: "next" | "previous";
   nearby: boolean;
+  onActivate?: () => void;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const interactive = preview.mode === "iframe";
+  const showPoster = !loaded || (interactive && !!onActivate);
   const { ui } = useCopy();
   return (
     <div
-      className={`studio-website-page absolute inset-0 overflow-hidden bg-black ${preview.mode === "iframe" ? "overscroll-y-contain" : ""}`}
+      className={`studio-website-page pointer-events-auto absolute inset-0 overflow-hidden bg-black ${interactive ? "overscroll-y-contain" : ""}`}
       inert={!active}
       aria-hidden={!active}
       data-slide={slide}
     >
-      {!loaded && (
+      {showPoster && (
         <Image
           src={preview.poster}
           alt=""
@@ -231,7 +248,16 @@ function WebsitePage({
           height={900}
           unoptimized
           draggable={false}
-          className="block h-auto w-full"
+          data-loading={interactive && !loaded}
+          className="block h-auto w-full touch-pinch-zoom"
+        />
+      )}
+      {interactive && onActivate && (
+        <button
+          type="button"
+          aria-label={`${title} — ${ui.activateProjectWebsite}`}
+          onClick={onActivate}
+          className="absolute inset-0 cursor-pointer touch-pinch-zoom focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
         />
       )}
       {preview.mode === "link" ? (
@@ -241,7 +267,7 @@ function WebsitePage({
           rel="noopener noreferrer"
           aria-label={`${title} — ${ui.openProjectWebsite}`}
           title={ui.openProjectWebsite}
-          className="studio-website-link pointer-events-auto absolute inset-0"
+          className="studio-website-link absolute inset-0"
         >
           <svg
             aria-hidden="true"
@@ -267,10 +293,10 @@ function WebsitePage({
             referrerPolicy="no-referrer"
             sandbox="allow-scripts allow-same-origin allow-forms"
             style={{
-              visibility: loaded ? undefined : "hidden",
+              visibility: showPoster ? "hidden" : undefined,
               backgroundColor: preview.background,
             }}
-            className="pointer-events-auto absolute top-0 left-0 origin-top-left [transform:scale(0)] border-0"
+            className="absolute top-0 left-0 origin-top-left [transform:scale(0)] border-0"
           />
         )
       )}
@@ -293,6 +319,14 @@ export function LaptopScreen({
 }) {
   const screen = useRef<HTMLDivElement>(null);
   const nearby = useInView(screen, { once: true, margin: "500px 0px" });
+  // A swipe inside a cross-origin frame can't stop the parent carousel.
+  // Keep the first tap on the poster, then allow direct input on all previews.
+  const touch = useSyncExternalStore(
+    subscribeToTouch,
+    () => window.matchMedia(touchQuery).matches,
+    () => false,
+  );
+  const [activated, setActivated] = useState(false);
   return (
     <div
       ref={screen}
@@ -310,6 +344,9 @@ export function LaptopScreen({
               title={name}
               preview={preview}
               nearby={nearby}
+              onActivate={
+                touch && !activated ? () => setActivated(true) : undefined
+              }
               active={index === active}
               slide={
                 previous !== active && (index === previous || index === active)

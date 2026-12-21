@@ -26,6 +26,10 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .studio-website-page[aria-hidden="false"] > img[data-loading="true"] {
+      animation: studio-preview-pulse 2.4s ease-in-out infinite;
+    }
+
     .studio-website-link > svg {
       transition: opacity 180ms var(--ease-studio);
     }
@@ -41,6 +45,12 @@
 
     .studio-website-page[data-slide][aria-hidden="true"] {
       animation-name: studio-screen-exit;
+    }
+  }
+
+  @keyframes studio-preview-pulse {
+    50% {
+      opacity: 0.86;
     }
   }
 

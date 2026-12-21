@@ -38,7 +38,6 @@ export function PortfolioCarousel({
   const inView = useInView(artwork, { amount: 0.5 });
   const reducedMotion = useReducedMotion();
   const [autoplayStopped, setAutoplayStopped] = useState(false);
-  const [controlsFocused, setControlsFocused] = useState(false);
   const [{ position, previous, visited }, setNavigation] = useState({
     position: 0,
     previous: 0,
@@ -125,39 +124,45 @@ export function PortfolioCarousel({
     [navigate],
   );
 
+  const stopAutoplay = useCallback(() => {
+    setAutoplayStopped(true);
+    // Cancel any automatic slide still decoding, preserving manual selections.
+    if (pendingAutoplay.current) {
+      requestVersion.current += 1;
+      requestedPosition.current = position;
+      pendingAutoplay.current = false;
+    }
+  }, [position]);
+
   useEffect(() => {
-    if (
-      !inView ||
-      reducedMotion ||
-      autoplayStopped ||
-      controlsFocused ||
-      projects.length < 2
-    )
+    if (!inView || reducedMotion || autoplayStopped || projects.length < 2)
       return;
 
     let timer: number | undefined;
+    // Focus inside a cross-origin preview doesn't bubble to the section.
+    function checkPreviewFocus() {
+      if (section.current?.querySelector("iframe:focus")) stopAutoplay();
+    }
     function restart() {
       window.clearInterval(timer);
       if (document.hidden) return;
       timer = window.setInterval(() => {
-        if (
-          document.hidden ||
-          requestedPosition.current !== position ||
-          section.current?.querySelector(":focus-visible, iframe:focus")
-        )
-          return;
+        if (document.hidden || requestedPosition.current !== position) return;
+        if (section.current?.matches(":focus-within")) return stopAutoplay();
         navigate(position + 1, true);
       }, 8000);
     }
 
     restart();
+    window.addEventListener("blur", checkPreviewFocus);
     document.addEventListener("visibilitychange", restart);
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener("blur", checkPreviewFocus);
       document.removeEventListener("visibilitychange", restart);
     };
   }, [
-    controlsFocused,
+    stopAutoplay,
     autoplayStopped,
     inView,
     position,
@@ -183,20 +188,10 @@ export function PortfolioCarousel({
       ref={registerSection}
       id="work"
       aria-labelledby="work-title"
-      onPointerEnter={(event) => {
-        if (event.pointerType !== "mouse" || autoplayStopped) return;
-        setAutoplayStopped(true);
-        // An automatic slide may still be decoding when the pointer enters.
-        if (pendingAutoplay.current) {
-          requestVersion.current += 1;
-          requestedPosition.current = position;
-          pendingAutoplay.current = false;
-        }
-      }}
-      onFocusCapture={(event) => {
-        setControlsFocused(event.target.matches(":focus-visible"));
-      }}
-      onBlurCapture={() => setControlsFocused(false)}
+      onPointerEnter={stopAutoplay}
+      onPointerDownCapture={stopAutoplay}
+      onFocusCapture={stopAutoplay}
+      onClickCapture={stopAutoplay}
       className="studio-band studio-portfolio overflow-visible pt-[calc(25*var(--u))] pb-[calc(114*var(--u))] studio-mobile:pt-10 studio-mobile:pb-12"
     >
       <div
