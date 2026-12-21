@@ -1,6 +1,19 @@
 import { createWaterScene, type WaterScene } from "./water-scene";
 
-export type WaterScenePainter = (scene: WaterScene) => HTMLCanvasElement | null;
+type SceneResult = HTMLCanvasElement | null;
+export type WaterScenePainter = (
+  scene: WaterScene,
+) => SceneResult | Generator<void, SceneResult>;
+
+// Yield between expensive canvas layers, even where idle callbacks aren't available.
+export function scheduleWaterPreparation(work: () => void) {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(work, { timeout: 250 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(work, 16);
+  return () => window.clearTimeout(id);
+}
 
 type WaterLighting = {
   refractionScale: number;
@@ -93,6 +106,7 @@ export function createWaterWebGLRenderer(
   let active = false;
   let disposed = false;
   let sceneFrame = 0;
+  let prepareWhenIdle = false;
   let resources: ReturnType<typeof initialize> | null = null;
 
   function initialize() {
@@ -219,14 +233,43 @@ export function createWaterWebGLRenderer(
     canvas.dataset.waterState = "idle";
   }
 
+  let cancelStep: (() => void) | null = null;
+  let preparation: Generator<void> | null = null;
+
+  function cancelPreparation() {
+    cancelStep?.();
+    cancelStep = null;
+    preparation = null;
+  }
+
+  function advance(inBackground: boolean) {
+    if (!preparation) return;
+    cancelStep?.();
+    // If a tap arrives between layers, finish the same scene on its first
+    // animation frame. Keep the impulse intact until the texture is ready.
+    while (!preparation.next().done) {
+      if (inBackground) {
+        cancelStep = scheduleWaterPreparation(() => advance(true));
+        return;
+      }
+    }
+    cancelPreparation();
+  }
+
   function rebuildScene() {
-    sceneFrame = 0;
+    cancelPreparation();
+    preparation = buildScene();
+    advance(prepareWhenIdle && !active);
+  }
+
+  function* buildScene() {
     ready = false;
     hide();
     if (!resources || disposed || gl!.isContextLost()) return;
     try {
       const surface = createWaterScene(background);
-      const scene = surface && paintScene(surface);
+      const result = surface && paintScene(surface);
+      const scene = result && "next" in result ? yield* result : result;
       if (
         !scene ||
         scene.width > maxTextureSize ||
@@ -255,7 +298,14 @@ export function createWaterWebGLRenderer(
     }
   }
 
-  function resize(width: number, height: number) {
+  function resize(
+    width: number,
+    height: number,
+    inBackground = prepareWhenIdle,
+  ) {
+    prepareWhenIdle = inBackground;
+    cancelAnimationFrame(sceneFrame);
+    cancelPreparation();
     gridWidth = width;
     gridHeight = height;
     if (!resources || gl!.isContextLost()) return;
@@ -308,6 +358,7 @@ export function createWaterWebGLRenderer(
     sceneFrame = requestAnimationFrame(rebuildScene);
   }
   function lost(event: Event) {
+    cancelPreparation();
     event.preventDefault();
     ready = false;
     hide();
@@ -327,6 +378,12 @@ export function createWaterWebGLRenderer(
   return {
     get ready() {
       return ready && !gl.isContextLost();
+    },
+    get preparing() {
+      return !!preparation;
+    },
+    finishPreparation() {
+      advance(false);
     },
     resize,
     hide,
@@ -372,6 +429,7 @@ export function createWaterWebGLRenderer(
       }
     },
     dispose() {
+      cancelPreparation();
       disposed = true;
       cancelAnimationFrame(sceneFrame);
       images.forEach((image) => image.removeEventListener("load", imageLoaded));

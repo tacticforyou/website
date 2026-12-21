@@ -11,7 +11,7 @@ import {
 
 // Compose only the decorative assets. Layout continues to come from their DOM
 // boxes; the shader never needs to capture or reconstruct interactive HTML.
-function paintHeroScene(scene: WaterScene) {
+function* paintHeroScene(scene: WaterScene) {
   const { context, bounds, ratio, images, style } = scene;
   const token = (name: string) => style.getPropertyValue(name).trim();
   const linear = context.createLinearGradient(0, 0, 0, bounds.height);
@@ -22,6 +22,7 @@ function paintHeroScene(scene: WaterScene) {
   linear.addColorStop(1, token("--hero-gradient-end"));
   context.fillStyle = linear;
   context.fillRect(0, 0, bounds.width, bounds.height);
+  yield;
   const surface = createWaterSceneLayer(scene);
   if (!surface) return null;
   const { canvas: layer, context: layerContext } = surface;
@@ -45,8 +46,16 @@ function paintHeroScene(scene: WaterScene) {
   context.drawImage(layer, 0, 0, bounds.width, bounds.height);
   const maskStart = parseFloat(token("--hero-mask-start")) / 100;
   const maskEnd = parseFloat(token("--hero-mask-end")) / 100;
-  paintWaterLines(scene);
+  yield;
+  // Scrolling can move the section between idle callbacks. Measure each
+  // layer relative to the background at the time we draw it.
+  paintWaterLines({
+    ...scene,
+    bounds: scene.background.getBoundingClientRect(),
+  });
   for (const image of images) {
+    yield;
+    const bounds = scene.background.getBoundingClientRect();
     const frame = image.closest<HTMLElement>(".studio-hero-face");
     const art = image.parentElement;
     if (!frame || !art) return null;
@@ -77,6 +86,7 @@ function paintHeroScene(scene: WaterScene) {
     context.drawImage(layer, 0, 0, bounds.width, bounds.height);
   }
   context.globalAlpha = 1;
+  yield;
   return scene.canvas;
 }
 
@@ -85,6 +95,7 @@ export function HeroWaterBackground({ children }: { children?: ReactNode }) {
     <WaterBackground
       className="studio-hero-background pointer-events-none absolute inset-0 -z-1 overflow-clip rounded-[inherit]"
       paintScene={paintHeroScene}
+      prepareOnTouchDevices
     >
       {children}
     </WaterBackground>

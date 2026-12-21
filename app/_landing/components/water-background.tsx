@@ -5,6 +5,7 @@ import { paintEditorialScene, type LineLayout } from "./water-scene";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import {
   createWaterWebGLRenderer,
+  scheduleWaterPreparation,
   type WaterScenePainter,
 } from "./water-webgl";
 
@@ -54,6 +55,7 @@ export function WaterBackground({
   children,
   className,
   paintScene,
+  prepareOnTouchDevices = false,
   mirrorLines = false,
   layout = "panorama",
 }: {
@@ -61,6 +63,7 @@ export function WaterBackground({
   className: string;
   paintScene: WaterScenePainter;
   layout?: LineLayout;
+  prepareOnTouchDevices?: boolean;
   mirrorLines?: boolean;
 }) {
   const backgroundRef = useRef<HTMLDivElement>(null);
@@ -105,7 +108,8 @@ export function WaterBackground({
     let lastPoint: WaterPoint | null = null;
     let motionOrigin: WaterPoint | null = null;
     let pendingTap: WaterTap | null = null;
-    let visible = true;
+    let visible = false;
+    let cancelWarmup: (() => void) | undefined;
     let activated = false;
 
     function stop() {
@@ -142,10 +146,40 @@ export function WaterBackground({
 
     function updateEligibility() {
       clear();
-      if (visible && pointer.matches) ensureGpu();
+      cancelWarmup?.();
+      cancelWarmup = undefined;
+      if (!visible || document.hidden || motion.matches) {
+        if (
+          gpu &&
+          (gpu.preparing || (prepareOnTouchDevices && motion.matches))
+        ) {
+          gpu.dispose();
+          gpu = null;
+        }
+        return;
+      }
+      if (pointer.matches) ensureGpu();
+      else if (prepareOnTouchDevices && !gpu && navigator.maxTouchPoints) {
+        // Wait for the responsive sources already selected by the browser.
+        // A failed decode leaves the normal on-demand path intact.
+        const images = [...background!.querySelectorAll("img")];
+        const decoded = Promise.all(images.map((image) => image.decode()));
+        let cancelled = false;
+        cancelWarmup = () => {
+          cancelled = true;
+        };
+        void decoded.then(
+          () => {
+            if (!cancelled && !gpu) {
+              cancelWarmup = scheduleWaterPreparation(() => ensureGpu(true));
+            }
+          },
+          () => undefined,
+        );
+      }
     }
 
-    function ensureGpu() {
+    function ensureGpu(inBackground = false) {
       if (!gpu && !motion.matches) {
         gpu = createWaterWebGLRenderer(background!, paintScene, {
           refractionScale,
@@ -153,7 +187,7 @@ export function WaterBackground({
           shadowOpacity,
           waterLight,
         });
-        if (width && height) gpu?.resize(width, height);
+        if (width && height) gpu?.resize(width, height, inBackground);
       }
     }
 
@@ -243,6 +277,8 @@ export function WaterBackground({
 
     function paint(now: number) {
       frame = 0;
+      if (prepareOnTouchDevices && !lastFrame && activated) ensureGpu();
+      if (gpu?.preparing) gpu.finishPreparation();
       const delta = lastFrame ? Math.min(now - lastFrame, 50) : simulationStep;
       lastFrame = now;
       accumulatedTime += delta;
@@ -478,7 +514,7 @@ export function WaterBackground({
         return;
       const point = pointerPoint(event);
       if (!point) return;
-      ensureGpu();
+      if (!prepareOnTouchDevices) ensureGpu();
       rippleAt(point);
     }
 
@@ -535,8 +571,7 @@ export function WaterBackground({
     }
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (!visible) clear();
-      else if (pointer.matches) ensureGpu();
+      updateEligibility();
     });
     resizeObserver.observe(background);
     intersection.observe(section);
@@ -547,13 +582,13 @@ export function WaterBackground({
     section.addEventListener("pointercancel", leave);
     motion.addEventListener("change", updateEligibility);
     pointer.addEventListener("change", updateEligibility);
-    document.addEventListener("visibilitychange", clear);
+    document.addEventListener("visibilitychange", updateEligibility);
     document.addEventListener("pointerdown", cancelOtherTouch, {
       passive: true,
     });
-    updateEligibility();
 
     return () => {
+      cancelWarmup?.();
       clear();
       gpu?.dispose();
       resizeObserver.disconnect();
@@ -567,10 +602,10 @@ export function WaterBackground({
       section.removeEventListener("pointercancel", leave);
       motion.removeEventListener("change", updateEligibility);
       pointer.removeEventListener("change", updateEligibility);
-      document.removeEventListener("visibilitychange", clear);
+      document.removeEventListener("visibilitychange", updateEligibility);
       document.removeEventListener("pointerdown", cancelOtherTouch);
     };
-  }, [filterId, paintScene, layout, mirrorLines]);
+  }, [filterId, paintScene, layout, mirrorLines, prepareOnTouchDevices]);
 
   return (
     <>
