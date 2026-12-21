@@ -12,6 +12,8 @@ import {
   ConsultationLink,
   StudioButton,
 } from "@/app/_landing/components/actions";
+import { StatPin } from "@/app/_landing/components/stat-pin";
+import { WebDescription } from "@/app/_landing/components/web-description";
 import { Art, Wave } from "@/app/_landing/components/art";
 import { SectionHeading } from "@/app/_landing/components/section-heading";
 import {
@@ -86,9 +88,7 @@ function ServiceHero({ service }: { service: ServiceKey }) {
                 ]
             ).map(([value, label]) => (
               <div key={label} className="studio-pane">
-                <span className="stat-pin" aria-hidden="true">
-                  +
-                </span>
+                <StatPin />
                 {service === "web" ? (
                   <>
                     <b dir="ltr">
@@ -180,7 +180,7 @@ export function ServicePage({ service }: { service: ServiceKey }) {
             <span>{copy.offer[1]}</span>
           </h2>
           <div className="offer-grid">
-            {copy.options.map(([name, description], i) => (
+            {copy.options.map(([name, description, option], i) => (
               <a
                 href="#consultation"
                 key={name}
@@ -189,7 +189,11 @@ export function ServicePage({ service }: { service: ServiceKey }) {
               >
                 <div>
                   <h3 className="studio-subtitle">{name}</h3>
-                  <p>{description}</p>
+                  <p>
+                    <WebDescription option={option}>
+                      {description}
+                    </WebDescription>
+                  </p>
                 </div>
                 <span className="paper-texture" aria-hidden="true" />
                 <Illustration layers={scene.cards[i]} />
@@ -211,7 +215,7 @@ export function ServicePage({ service }: { service: ServiceKey }) {
         <SectionHeading
           id="process"
           title={fa ? "مسیر همکاری" : "Working together"}
-          subtitle={fa ? "چطور انجامش می‌دهیم؟" : "What to expect"}
+          subtitle={fa ? "چطوری انجامش می‌دیم؟" : "What to expect"}
           description={
             fa
               ? "هر مرحله با هدف مشخص پیش می‌رود و شما در تصمیم‌های اصلی حضور دارید."

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { paintEditorialScene, type LineLayout } from "./water-scene";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import {
   createWaterWebGLRenderer,
@@ -35,15 +36,31 @@ function smoothstep(value: number) {
   return t * t * (3 - 2 * t);
 }
 
+export function EditorialWaterBackground({
+  layout,
+}: {
+  layout: "collection" | "detail";
+}) {
+  return (
+    <WaterBackground
+      className={layout === "detail" ? "detail-water" : "collection-water"}
+      layout={layout}
+      paintScene={paintEditorialScene}
+    />
+  );
+}
+
 export function WaterBackground({
   children,
   className,
   paintScene,
   mirrorLines = false,
+  layout = "panorama",
 }: {
   children?: ReactNode;
   className: string;
-  paintScene?: WaterScenePainter;
+  paintScene: WaterScenePainter;
+  layout?: LineLayout;
   mirrorLines?: boolean;
 }) {
   const backgroundRef = useRef<HTMLDivElement>(null);
@@ -129,7 +146,7 @@ export function WaterBackground({
     }
 
     function ensureGpu() {
-      if (!gpu && paintScene && !motion.matches) {
+      if (!gpu && !motion.matches) {
         gpu = createWaterWebGLRenderer(background!, paintScene, {
           refractionScale,
           highlightOpacity,
@@ -553,7 +570,7 @@ export function WaterBackground({
       document.removeEventListener("visibilitychange", clear);
       document.removeEventListener("pointerdown", cancelOtherTouch);
     };
-  }, [filterId, paintScene]);
+  }, [filterId, paintScene, layout, mirrorLines]);
 
   return (
     <>
@@ -617,13 +634,20 @@ export function WaterBackground({
           </filter>
         </defs>
       </svg>
-      <div ref={backgroundRef} className={className} aria-hidden="true">
+      <div
+        ref={backgroundRef}
+        className={className}
+        data-water-layout={layout}
+        aria-hidden="true"
+      >
         {children}
-        {paintScene && (
-          <span className="water-cut-left">
-            <span className="water-cut-right">
-              <span className="water-lines">
-                {[-1, 0, 1].map((offset) => (
+        <span className="water-cut-left">
+          <span className="water-cut-right">
+            <span className="water-lines">
+              {(layout === "detail" ? [-1, 1] : [-1, 0, 1]).map((offset) => {
+                const mirrored =
+                  layout === "panorama" && Boolean(offset) !== mirrorLines;
+                const line = (
                   <Image
                     key={offset}
                     src="/images/landing/lines.svg"
@@ -631,17 +655,27 @@ export function WaterBackground({
                     width={1900}
                     height={1264}
                     loading="eager"
-                    style={{
-                      translate: offset * 100 - 50 + "% 0",
-                      scale:
-                        Boolean(offset) !== mirrorLines ? "-1 1" : undefined,
-                    }}
+                    style={
+                      layout === "detail"
+                        ? undefined
+                        : {
+                            translate: offset * 100 - 50 + "% 0",
+                            scale: mirrored ? "-1 1" : undefined,
+                          }
+                    }
                   />
-                ))}
-              </span>
+                );
+                return layout === "detail" ? (
+                  <span key={offset} className="detail-line">
+                    {line}
+                  </span>
+                ) : (
+                  line
+                );
+              })}
             </span>
           </span>
-        )}
+        </span>
       </div>
     </>
   );

@@ -15,6 +15,13 @@ export function CollectionGrid({
   serviceTitles: Record<ServiceKey, string>;
 }) {
   const fa = useLocale() === "fa";
+  const labels = fa
+    ? {
+        ...serviceTitles,
+        content: "تولید محتوا",
+        ai: articles ? "هوش مصنوعی" : serviceTitles.ai,
+      }
+    : serviceTitles;
   const { results, filter, select, leaving, displayed, page, setPage } =
     useCollectionMotion();
   const filters = useRef<HTMLFieldSetElement>(null);
@@ -72,7 +79,7 @@ export function CollectionGrid({
             key={key}
             onClick={() => select(key)}
           >
-            {key === "all" ? (fa ? "همه" : "All") : serviceTitles[key]}
+            {key === "all" ? (fa ? "همه" : "All") : labels[key]}
           </button>
         ))}
       </fieldset>

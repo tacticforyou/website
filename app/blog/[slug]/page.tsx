@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContentBody } from "@/app/_components/content-body";
-import { blog, ui } from "@/app/_landing/server-copy";
+import { blog, sections, ui } from "@/app/_landing/server-copy";
 import { getArticleBySlug, getPublishedArticles } from "@/lib/content/articles";
 import {
   articleMetadata,
@@ -105,14 +105,23 @@ async function ArticleDetails({ article }: { article: Article }) {
               <ConsultationLink />
             </div>
             <div className="article-resources">
-              <h2 className="studio-subtitle">{ui.ourServices}</h2>
+              <h2 className="studio-subtitle">
+                {fa ? "خدمات تاکتیک" : ui.ourServices}
+              </h2>
               <p className="studio-text mt-2 mb-7">
                 {fa
-                  ? "از ایده تا اجرا، برای رشد برند شما."
+                  ? "طراحی وب و اپلیکیشن، برندینگ، هوش مصنوعی و تولید محتوا."
                   : "From the first idea through design and development."}
               </p>
               <ServiceCards compact />
-              <h2 className="studio-subtitle mt-12 mb-6">{ui.work}</h2>
+              <h2 className="studio-subtitle mt-12 mb-6">
+                {fa ? "پروژه‌های اخیر" : ui.work}
+              </h2>
+              {fa && (
+                <p className="studio-text mb-7">
+                  {sections.portfolio.description}
+                </p>
+              )}
               <Link
                 href="/projects"
                 className="sidebar-panel grid grid-cols-2 gap-3"
@@ -130,7 +139,7 @@ async function ArticleDetails({ article }: { article: Article }) {
                   />
                 ))}
                 <span className="studio-pill col-span-2 w-full">
-                  {ui.allProjects}
+                  {fa ? "همه نمونه کار ها" : ui.allProjects}
                 </span>
               </Link>
             </div>

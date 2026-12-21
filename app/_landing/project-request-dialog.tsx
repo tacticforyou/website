@@ -4,6 +4,7 @@ import Image from "next/image";
 import { PortfolioArrow } from "./portfolio-arrow";
 import { RoundAction } from "./components/back-to-top-link";
 import { ServiceArt } from "./components/service-art";
+import { WebDescription } from "./components/web-description";
 import localFont from "next/font/local";
 import {
   useProjectRequestMotion,
@@ -152,7 +153,9 @@ export function ProjectRequestDialog() {
         ? branch?.question
         : step === 2
           ? branch?.situationQuestion
-          : copy?.contactQuestion;
+          : locale === "fa"
+            ? "برای ارتباط با شما"
+            : copy?.contactQuestion;
   const { shell, panel, stage, navigation, close } = useProjectRequestMotion(
     dialog,
     opener,
@@ -561,7 +564,17 @@ export function ProjectRequestDialog() {
                             )}
                             <strong>{option.label}</strong>
                             {option.description && (
-                              <span>{option.description}</span>
+                              <span>
+                                <WebDescription
+                                  option={
+                                    flow === "web" && locale === "fa"
+                                      ? option.id
+                                      : undefined
+                                  }
+                                >
+                                  {option.description}
+                                </WebDescription>
+                              </span>
                             )}
                           </label>
                         ))}
@@ -653,7 +666,7 @@ export function ProjectRequestDialog() {
                         >
                           <div className="request-contact-fields">
                             <label htmlFor="request-name">
-                              {copy.name}
+                              {locale === "fa" ? "نام" : copy.name}
                               <span className="request-field">
                                 <input
                                   disabled={connection.busy}
@@ -838,7 +851,7 @@ export function ProjectRequestDialog() {
               {copy && (
                 <PortfolioArrow
                   step="back"
-                  direction={locale === "fa" ? "left" : "right"}
+                  direction={locale === "fa" ? "right" : "left"}
                   label={locale === "fa" ? "قبلی" : copy.back}
                   disabled={step === 0 || connection.busy}
                   onSelect={() =>
@@ -849,7 +862,7 @@ export function ProjectRequestDialog() {
               {step < 3 && (
                 <PortfolioArrow
                   step="next"
-                  direction={locale === "fa" ? "right" : "left"}
+                  direction={locale === "fa" ? "left" : "right"}
                   label={locale === "fa" ? "بعدی" : intro.next}
                   disabled={!canAdvance || connection.busy || !copy}
                   onSelect={() => void next()}

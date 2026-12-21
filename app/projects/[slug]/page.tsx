@@ -112,7 +112,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               </h2>
               <div className="project-decisions">
                 {[
-                  [fa ? "چالش" : "Challenge", study.challenge],
+                  [fa ? "چه مشکلی وجود داشت؟" : "Challenge", study.challenge],
                   [fa ? "رویکرد ما" : "Our approach", study.approach],
                   [fa ? "نتیجه" : "Result", study.result],
                 ].map(([heading, text], i) => (
@@ -154,7 +154,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               <h2 className="studio-title mb-[calc(99*var(--u))]">
                 {title}
                 <span>
-                  {fa ? "ایده‌ای که اجرا شد" : "An idea brought to life"}
+                  {fa
+                    ? "ایده‌ای که اجرا شد، و به نتیجه رسید"
+                    : "An idea brought to life"}
                 </span>
               </h2>
               <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2">

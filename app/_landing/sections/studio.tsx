@@ -51,7 +51,7 @@ export function Team() {
         <h2 className="studio-title">{fa ? "تیم تاکتیک" : "Team Tactic"}</h2>
         <p className="studio-text mx-auto mt-7 max-w-[calc(842*var(--u))]">
           {fa
-            ? "تیم تاکتیک متشکل از متخصصان ارشد طراحی و توسعه وب، برندینگ، دیجیتال مارکتینگ و سئو است. ما طراحی، توسعه و استراتژی را در یک مسیر پیش می‌بریم تا بین ایده و اجرا فاصله نیفتد. تمرکز ما روی وضوح تصمیم‌ها و کیفیت جزئیات است. به همین دلیل تیم کوچک و متخصص مانده‌ایم."
+            ? "تیم تاکتیک متشکل از متخصصان ارشد در حوزه‌های طراحی و توسعه وب، برندینگ، دیجیتال مارکتینگ، سئو و مارکتینگ است. ما طراحی، توسعه و استراتژی را در یک تیم و یک مسیر پیش می‌بریم تا بین ایده و اجرا فاصله نیفتد. تمرکز روی وضوح تصمیم‌ها و کیفیت جزئیات است، نه حجم کار. به همین دلیل تیم کوچک و متخصص مانده‌ایم."
             : "Our small team brings together senior designers, developers, brand strategists and search specialists. We plan and make things together so the details that matter at the start still work in the finished product."}
         </p>
         <div className="team-scene" aria-hidden="true">
@@ -107,7 +107,7 @@ export function Difference({
             <br />
             {focus ??
               (fa
-                ? "تمرکز ما روی وضوح تصمیم‌ها و نتیجه برای کسب‌وکار شماست. هر مرحله هدف مشخصی دارد و جزئیات مهم جدی گرفته می‌شوند."
+                ? "تمرکز ما روی وضوح تصمیم‌ها و نتیجه برای کسب‌وکار شماست، نه فقط تحویل یک خروجی. هر مرحله هدف مشخصی دارد و جزئیات مهم جدی گرفته می‌شوند."
                 : "You work with the people making each decision, from the first sketch to the last interaction.")}
           </p>
           <h3>
@@ -135,7 +135,7 @@ export function Difference({
             {emphasize(
               experience ??
                 (fa
-                  ? "بیش از ۱۳ سال است که کنار کسب‌وکارهای مختلف کار می‌کنیم و تا حالا ۲۱۰ پروژه، از وب‌سایت شرکتی و فروشگاهی تا وب‌اپلیکیشن و اپلیکیشن موبایل، اجرا کرده‌ایم. از کسب‌وکارهای ایرانی تا پروژه‌هایی در کانادا، آمریکا، استرالیا و انگلستان. این تجربه کمک می‌کند سریع‌تر بفهمیم کجا باید ساده پیش برویم و کجا نیاز به عمق بیشتری است."
+                  ? "بیش از ۱۳ سال است که کنار کسب‌وکارهای مختلف کار می‌کنیم و تا حالا ۲۱۰ پروژه (وب‌سایت شرکتی، فروشگاهی، وب‌اپلیکیشن و اپلیکیشن موبایل) اجرا کرده‌ایم. از کسب‌وکارهای ایرانی تا پروژه‌هایی در کانادا، آمریکا، استرالیا و انگلستان. این تجربه کمک می‌کند سریع‌تر بفهمیم کجا باید ساده پیش برویم و کجا نیاز به عمق بیشتر است. نمونه‌هایی مثل گروه فولادی فرونکس، AURA EEG، Exilex، Social Puppy و Magny."
                   : "Over 13 years, our team has worked on 210 projects, from company sites and stores to mobile apps. Work with businesses in Iran, Canada, the US, Australia and the UK has taught us where to keep things simple and which details deserve a closer look."),
             )}
           </p>

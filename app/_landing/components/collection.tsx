@@ -1,4 +1,4 @@
-import { WaterBackground } from "./water-background";
+import { EditorialWaterBackground } from "./water-background";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "../site-header";
@@ -21,7 +21,7 @@ export function CollectionHero({
 }) {
   return (
     <div id="top" data-section={path} className="studio-band collection-hero">
-      <WaterBackground className="collection-water" />
+      <EditorialWaterBackground layout="collection" />
       <SiteHeader path={path} />
       <div className="collection-intro">
         <h1 className="studio-title">
@@ -62,7 +62,7 @@ export function DetailHero({
 }) {
   return (
     <div id="top" className="detail-hero" data-section={path}>
-      <WaterBackground className="detail-water" />
+      <EditorialWaterBackground layout="detail" />
       <SiteHeader path={path} />
       <header className="studio-shell detail-intro">
         <div>

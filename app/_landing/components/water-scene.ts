@@ -15,6 +15,7 @@ export function createWaterScene(background: HTMLDivElement) {
   if (!context) return null;
   context.scale(ratio, ratio);
   return {
+    background,
     canvas,
     context,
     bounds,
@@ -25,7 +26,8 @@ export function createWaterScene(background: HTMLDivElement) {
   };
 }
 
-type WaterScene = NonNullable<ReturnType<typeof createWaterScene>>;
+export type LineLayout = "panorama" | "collection" | "detail";
+export type WaterScene = NonNullable<ReturnType<typeof createWaterScene>>;
 
 export function createWaterSceneLayer(scene: WaterScene) {
   const canvas = document.createElement("canvas");
@@ -48,6 +50,7 @@ export function drawWaterSceneImage(
   }: { opacity?: number; filter?: string; mirror?: boolean } = {},
 ) {
   const rect = image.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
   const scale = Math.min(
     rect.width / image.naturalWidth,
     rect.height / image.naturalHeight,
@@ -67,7 +70,8 @@ export function drawWaterSceneImage(
 
 // Match the DOM mask while the active WebGL canvas covers the resting artwork.
 export function paintWaterLines(scene: WaterScene) {
-  const { context, bounds, lines } = scene;
+  const { context, bounds, lines, background } = scene;
+  const layout = background.dataset.waterLayout;
   if (!lines.length) return;
   const layer = createWaterSceneLayer(scene);
   if (!layer) return;
@@ -81,18 +85,70 @@ export function paintWaterLines(scene: WaterScene) {
       mirror: !!image.closest(".studio-hero-face-right"),
     });
   }
-  ctx.globalCompositeOperation = "destination-in";
-  ctx.translate(bounds.width / 2, bounds.height / 2);
-  ctx.scale(bounds.width / 2, bounds.height / 2);
-  const mask = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.SQRT2);
-  mask.addColorStop(0, "transparent");
-  mask.addColorStop(1, "white");
-  ctx.fillStyle = mask;
-  ctx.fillRect(-1, -1, 2, 2);
+  if (layout === "panorama") {
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.translate(bounds.width / 2, bounds.height / 2);
+    ctx.scale(bounds.width / 2, bounds.height / 2);
+    const mask = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.SQRT2);
+    mask.addColorStop(0, "transparent");
+    mask.addColorStop(1, "white");
+    ctx.fillStyle = mask;
+    ctx.fillRect(-1, -1, 2, 2);
+  } else {
+    const detail = layout === "detail";
+    // CSS masks vary alpha only. Interpolating a tint toward transparent
+    // black on canvas would darken every partially transparent stripe.
+    const mask = ctx.createLinearGradient(
+      0,
+      0,
+      detail ? bounds.width : 0,
+      detail ? 0 : bounds.height,
+    );
+    if (detail) {
+      ctx.globalCompositeOperation = "source-in";
+      ctx.fillStyle = scene.style
+        .getPropertyValue("--color-studio-sage")
+        .trim();
+      ctx.fillRect(0, 0, bounds.width, bounds.height);
+      mask.addColorStop(0, "black");
+      mask.addColorStop(0.19, "transparent");
+      mask.addColorStop(0.84, "transparent");
+      mask.addColorStop(1, "black");
+    } else {
+      mask.addColorStop(0.12, "transparent");
+      mask.addColorStop(1, "#ffffffe0");
+    }
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, bounds.width, bounds.height);
+  }
   context.save();
   context.globalAlpha = Number(
-    getComputedStyle(lines[0].parentElement!).opacity,
+    getComputedStyle(lines[0].closest(".water-lines")!).opacity,
   );
   context.drawImage(layer.canvas, 0, 0, bounds.width, bounds.height);
   context.restore();
+}
+
+// Editorial backgrounds need an opaque base even between the stripes.
+// Otherwise lighting in the shader and the SVG atop filter has no surface.
+export function paintEditorialScene(scene: WaterScene) {
+  const { context, bounds, background, style } = scene;
+  if (background.dataset.waterLayout === "collection") {
+    context.save();
+    context.translate(bounds.width * 0.5, bounds.height * 1.07);
+    context.scale(bounds.width * 0.62, bounds.height * 0.83);
+    const glow = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+    glow.addColorStop(0.08, style.getPropertyValue("--collection-core").trim());
+    glow.addColorStop(0.58, style.getPropertyValue("--collection-haze").trim());
+    glow.addColorStop(1, "white");
+    context.fillStyle = glow;
+    context.fillRect(-1, -2, 2, 2);
+    context.restore();
+  } else {
+    context.fillStyle = style.backgroundColor;
+    context.fillRect(0, 0, bounds.width, bounds.height);
+  }
+  paintWaterLines(scene);
+  return scene.canvas;
 }

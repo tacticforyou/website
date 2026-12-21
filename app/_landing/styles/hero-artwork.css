@@ -175,7 +175,7 @@
         translate: 0 0;
       }
       48% {
-        translate: 0 calc(-3 * var(--u));
+        translate: 0 calc(-4.5 * var(--u));
       }
     }
 

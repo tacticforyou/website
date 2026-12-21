@@ -218,6 +218,24 @@
     border-color: var(--color-studio-sage);
     color: var(--color-studio-sage);
   }
+  .studio-button.studio-button-outline:is(:hover, :focus-visible),
+  :is(a, button).studio-pill:not([aria-pressed], :disabled):is(
+      :hover,
+      :focus-visible
+    ),
+  .story-card:is(:hover, :focus-visible) .studio-pill {
+    background-color: var(--color-studio-sage);
+    border-color: var(--color-studio-sage);
+    color: white;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .studio-pill,
+    .studio-button.studio-button-outline {
+      transition:
+        background-color var(--studio-fade),
+        color var(--studio-fade);
+    }
+  }
   .studio-pill:not([aria-pressed])::after,
   .studio-button-outline::after {
     background: #949f8038;
@@ -226,11 +244,9 @@
     .studio-button-glint {
     opacity: 0.96;
   }
+  /* The header still uses this animation for dwell activation. */
   .studio-button-outline .studio-button-glint {
     opacity: 0;
-  }
-  .studio-button-outline:is(:hover, :focus-visible) .studio-button-glint {
-    opacity: 1;
   }
   .main-intro {
     display: grid;
@@ -320,6 +336,22 @@
     aspect-ratio: 375/633;
     margin-block-start: calc(var(--phone-gap) - 14.42%);
   }
+  @media (hover: hover) {
+    .main-cards .studio-hero-web:hover .studio-phone-art {
+      translate: 12% 6.16%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .main-cards .studio-hero-web .studio-phone-art {
+      transition: translate var(--studio-lift);
+    }
+    .ai-spark,
+    .ai-spark .studio-art {
+      transition:
+        filter var(--studio-fade),
+        opacity var(--studio-fade);
+    }
+  }
   .main-cards .studio-hero-web .studio-phone-art img {
     filter: none;
   }
@@ -375,7 +407,7 @@
   /* The 540px texture has a different crop on each 358px card. */
   .main-middle .hero-content::after {
     mask: var(--line-art) 67.58% top / 150.84% auto no-repeat;
-    background: white;
+    background: rgb(255 255 255 / 50%);
   }
   .main-middle .studio-hero-ai::after {
     mask: var(--line-art) 21.43% 20.51% / 150.84% auto no-repeat;
@@ -407,7 +439,6 @@
     --brand-origin-y: 53%;
     color: #464d39;
     background:
-      url(/images/landing/brand-tick.svg) 103% 113% / 122.6% auto no-repeat,
       radial-gradient(ellipse at 18% 71%, #cdd4bd, transparent 60%),
       linear-gradient(50deg, #e1e4da, white 72%);
   }
@@ -423,6 +454,53 @@
     z-index: -2;
     opacity: 0;
     background: linear-gradient(#949f80, #1e201a);
+  }
+  /* A single fixed mask sits between the surface fade and the stripes. */
+  .main-cards .hero-band {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -2;
+    transition: background-color var(--studio-fade);
+  }
+  .studio-hero-brand .hero-band {
+    mask: url(/images/landing/brand-tick.svg) 103% 113% / 122.6% auto no-repeat;
+    background-color: #9eaa88;
+  }
+  .studio-hero-brand:is(:hover, :focus-within) .hero-band {
+    background-color: rgb(255 255 255 / 43.48%);
+  }
+  .studio-hero-ai .hero-band {
+    mask: url(/images/landing/ai-band.svg) center / 100% 100% no-repeat;
+    background-color: #687653;
+  }
+  .studio-hero-ai:is(:hover, :focus-within) .hero-band {
+    background-color: white;
+  }
+  .studio-hero-web .hero-band {
+    mask: linear-gradient(
+      36deg,
+      transparent 22%,
+      black 22% 51%,
+      transparent 51%
+    );
+    background-color: #ebefda36;
+  }
+  .studio-hero-web:is(:hover, :focus-within) .hero-band {
+    background-color: rgb(158 170 136 / 10%);
+  }
+  .main-cards .studio-hero-card::after {
+    transition: opacity var(--studio-fade);
+  }
+  .main-cards .studio-hero-card:is(:hover, :focus-within)::after {
+    opacity: 0.45;
+  }
+  .main-cards .hero-content:is(:hover, :focus-within)::after {
+    opacity: 0.2;
+  }
+  .main-cards .studio-hero-ai:is(:hover, :focus-within)::after {
+    opacity: 0.3333;
   }
   .main-cards .hero-content::before {
     background: #272a20;
@@ -481,6 +559,12 @@
     left: 8.2%;
     top: 18.9%;
   }
+  .main-cards .studio-hero-ai:is(:hover, :focus-within) .ai-spark {
+    filter: none;
+  }
+  .main-cards .studio-hero-ai:is(:hover, :focus-within) .ai-spark .studio-art {
+    opacity: 0;
+  }
   .ai-spark {
     width: 17.3%;
     right: 4.1%;
@@ -518,8 +602,17 @@
   .service-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: calc(88 * var(--u)) 6%;
+    gap: calc(73 * var(--u)) 6%;
     margin-block: calc(90 * var(--u)) calc(125 * var(--u));
+  }
+  @media (min-width: 961px) {
+    .service-grid[data-compact="false"] {
+      width: min(calc(100vw - 6rem), calc(1324 * var(--u)));
+      margin-inline: calc((100% - min(100vw - 6rem, 1324 * var(--u))) / 2);
+    }
+    .service-grid[data-compact="false"] .service-tile {
+      min-height: calc(263 * var(--u));
+    }
   }
   .service-grid[data-compact="true"] {
     display: flex;
@@ -537,13 +630,18 @@
   }
   /* Paint one shadow behind each group so neighboring card faces stay clean. */
   .main-cards,
-  .service-grid,
-  .offer-grid,
-  .service-process ol {
+  .offer-grid {
     filter: drop-shadow(
       0 calc(36 * var(--u)) calc(45 * var(--u)) rgb(52 49 53 / 11%)
     );
   }
+  .service-grid[data-compact="false"],
+  .service-process ol {
+    filter: drop-shadow(
+      0 calc(75 * var(--u)) calc(81.55 * var(--u)) rgb(24 36 55 / 7%)
+    );
+  }
+  .service-grid[data-compact="true"],
   .compare-grid,
   .project-decisions {
     filter: drop-shadow(0 22px 32px #3036260f);
@@ -613,6 +711,23 @@
   :is(.service-tile, .request-service) .paper-texture {
     mask: var(--card-stripes);
     background: white;
+    opacity: var(--card-line-opacity, 1);
+    transition: opacity var(--studio-fade);
+  }
+  :is(.service-tile, .request-service):is(
+      :hover,
+      :focus-within,
+      [data-active="true"]
+    ):not(:has(input:disabled:not(:checked))) {
+    --art-star: white;
+    --card-line-opacity: 0.1;
+  }
+  .request-service:is(:hover, :focus-within, [data-active="true"]):not(
+      :has(input:disabled:not(:checked))
+    )
+    .part-services-ai-stars
+    rect {
+    fill: white;
   }
   :is(.service-tile, .request-service)[data-service="ai"] .paper-texture {
     background: linear-gradient(90deg, #ffffffad, white 32%);
@@ -677,7 +792,7 @@
   .service-process li {
     --process-mark: url(/images/landing/process-mark.svg) left top/100% 100%
       no-repeat;
-    background: var(--process-mark), white;
+    background: var(--process-mark), var(--process-mark), white;
     border-color: #d9ddcf;
   }
   .service-process li::before {
@@ -748,10 +863,14 @@
   .offer-card::before {
     background: linear-gradient(105deg, #949f80 0%, #23251f 67%);
   }
-  .service-tile::before {
+  :is(.service-tile, .request-service)::before {
     background:
-      url(/images/landing/edge-wave.svg) 82% bottom/28% auto no-repeat,
+      var(--service-arch, none) 82% bottom/28% auto no-repeat,
+      var(--card-mark) no-repeat,
       linear-gradient(105deg, #949f80, #23251f 67%);
+  }
+  .service-tile {
+    --service-arch: url(/images/landing/edge-wave.svg);
   }
   .service-tile {
     min-height: calc(260 * var(--u));
@@ -777,6 +896,7 @@
     font-size: max(0.86rem, 4.24cqw);
     max-width: 26cqw;
   }
+  .service-tile[data-service="content"] .tile-label h3,
   .service-grid[data-compact="true"]
     .service-tile[data-service="web"]
     .tile-label
@@ -879,7 +999,7 @@
     left: 5%;
     bottom: 8%;
     aspect-ratio: 1;
-    background: linear-gradient(#bccaa3 20%, #1e201a 73%);
+    background: var(--art-star, linear-gradient(#bccaa3 20%, #1e201a 73%));
     mask: url(/images/landing/hero-orb-star.svg#flat-star) center / contain
       no-repeat;
   }
@@ -1107,15 +1227,7 @@
     background: #ffffff4e;
   }
   .main-cards .studio-hero-web {
-    background:
-      linear-gradient(
-        36deg,
-        transparent 22%,
-        #ebefda36 22%,
-        #ebefda36 51%,
-        transparent 51%
-      ),
-      linear-gradient(#949f80, #cdd1bd);
+    background: linear-gradient(#949f80, #cdd1bd);
   }
 
   @media (min-width: 761px) {
@@ -1366,7 +1478,37 @@
     .service-tile {
       min-height: 0;
       aspect-ratio: auto;
-      min-block-size: clamp(155px, 44vw, 230px);
+      min-block-size: clamp(142px, 39vw, 218px);
+    }
+    .service-grid .service-tile .tile-label {
+      width: 49%;
+      padding: 5% 5% 5% 1%;
+    }
+    .service-grid .service-tile .tile-label :is(h3, p) {
+      max-width: none;
+    }
+    .service-grid .tile-label h3 {
+      font-size: clamp(15px, 4.4cqw, 20px);
+      line-height: 1.4;
+    }
+    .service-grid .tile-label p {
+      font-size: clamp(12px, 3.4cqw, 15px);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+    .service-tile .service-art {
+      width: 50%;
+    }
+    .service-tile .card-face {
+      top: auto;
+      bottom: -3%;
+    }
+    .service-tile .part-billboard {
+      top: auto;
+      bottom: -6%;
     }
     .studio-team {
       padding-top: 4rem;

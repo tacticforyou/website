@@ -4,12 +4,6 @@
     padding-top: calc(58 * var(--u));
   }
   .collection-hero {
-    background: radial-gradient(
-      ellipse 62% 83% at 50% 107%,
-      #cdd1bd 8%,
-      #e7e9df 58%,
-      white 100%
-    );
     min-height: calc(660 * var(--u));
     padding-bottom: calc(198 * var(--u));
   }
@@ -22,16 +16,25 @@
     overflow: clip;
     border-radius: inherit;
   }
-  .collection-water::before,
-  .detail-water::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: -1;
-    border-radius: inherit;
-    mask: var(--line-art) center top / max(83%, 800px) auto repeat-x;
-    background: linear-gradient(transparent 12%, #ffffffe0);
+  .collection-water {
+    --collection-core: #cdd1bd;
+    --collection-haze: #e7e9df;
+    background: radial-gradient(
+      ellipse 62% 83% at 50% 107%,
+      var(--collection-core) 8%,
+      var(--collection-haze) 58%,
+      white 100%
+    );
+  }
+  :is(.collection-water, .detail-water) .water-lines {
+    opacity: 1;
+  }
+  .collection-water .water-lines {
+    mask: linear-gradient(transparent 12%, #ffffffe0);
+  }
+  .collection-water .water-lines img {
+    top: 0;
+    bottom: auto;
   }
   .collection-intro,
   .collection-filter {
@@ -140,9 +143,6 @@
     font-size: max(0.875rem, calc(16 * var(--u)));
     color: var(--color-studio-sage);
     background: white;
-    transition:
-      background var(--studio-fade),
-      color var(--studio-fade);
   }
   .collection-filter .studio-pill {
     position: relative;
@@ -165,10 +165,15 @@
     background-blend-mode: normal, soft-light, normal;
     transition: opacity var(--studio-fade);
   }
-  .collection-filter .studio-pill:is(:hover, [aria-pressed="true"])::before {
+  .collection-filter .studio-pill[aria-pressed="true"]::before {
     opacity: 0.74;
   }
-  .studio-pill:is(:hover, [aria-pressed="true"]) {
+  .collection-filter
+    .studio-pill[aria-pressed="false"]:is(:hover, :focus-visible) {
+    background: var(--color-studio-sage);
+    color: white;
+  }
+  .collection-filter .studio-pill[aria-pressed="true"] {
     background: var(--color-studio-ink);
     color: white;
   }
@@ -366,22 +371,35 @@
     isolation: isolate;
   }
   .detail-water {
+    background: var(--color-studio-white);
     mask-image: linear-gradient(
       transparent 12%,
       black 47% 65%,
       transparent 99%
     );
   }
-  .detail-water::before {
-    background: linear-gradient(
-      90deg,
-      var(--color-studio-sage),
-      transparent 19% 84%,
-      var(--color-studio-sage)
-    );
-    mask:
-      var(--line-art) right 68vw top -6vw / 82% auto no-repeat,
-      var(--line-art) left 68vw top -6vw / 82% auto no-repeat;
+  .detail-water .water-lines {
+    mask: linear-gradient(90deg, black, transparent 19% 84%, black);
+  }
+  /* The CSS mask and the renderer use the same SVG and tile bounds. */
+  .detail-line {
+    position: absolute;
+    top: -6vw;
+    width: 82%;
+    aspect-ratio: 1900 / 1264;
+    mask: var(--line-art) center / 100% 100% no-repeat;
+    background: var(--color-studio-sage);
+  }
+  .detail-line:first-child {
+    right: 68vw;
+  }
+  .detail-line:last-child {
+    left: 68vw;
+  }
+  .water-lines .detail-line img {
+    visibility: hidden;
+    left: 0;
+    width: 100%;
   }
   .collection-results {
     margin-bottom: calc(140 * var(--u));
@@ -392,11 +410,6 @@
   }
   .story-card:is(:hover, :focus-visible) {
     box-shadow: var(--studio-shadow);
-  }
-  .story-card:is(:hover, :focus-visible) .studio-pill {
-    background-color: #949f80;
-    color: white;
-    border-color: #949f80;
   }
   .story-card .studio-pill {
     margin-inline: 1.4rem;
@@ -520,7 +533,7 @@
     .detail-hero h1 {
       font-size: clamp(1.7rem, 7.5vw, 2.1rem);
     }
-    .detail-water::before {
+    .detail-water .water-lines {
       display: none;
     }
     .collection-intro {

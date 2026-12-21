@@ -7,6 +7,7 @@ import { Tagline } from "../components/tagline";
 import { StudioLockup } from "../components/studio-wordmark";
 import { FooterWaterBackground } from "../components/footer-water-background";
 import { servicePath, serviceKeys } from "@/lib/services";
+import { siteLocale } from "@/lib/i18n/server";
 import { blogFeedUrl } from "@/lib/content/blog-site";
 import { services, blog, contact, ui } from "../server-copy";
 
@@ -30,6 +31,16 @@ function FooterColumn({
 }
 
 export function Footer() {
+  const fa = siteLocale === "fa";
+  const footerServices = fa
+    ? (["brand", "web", "ai", "content"] as const)
+    : serviceKeys;
+  const titles = {
+    brand: "استراتژی و هویت برند",
+    web: "طراحی وب‌سایت",
+    ai: services.ai.title,
+    content: services.content.title,
+  };
   const emailDomainStart = contact.email.lastIndexOf("@");
   const whatsappUrl = `https://wa.me/${contact.phoneNumber.replace(/\D/g, "")}?text=${encodeURIComponent(contact.inquiryMessage)}`;
 
@@ -71,9 +82,11 @@ export function Footer() {
             </li>
           </FooterColumn>
           <FooterColumn title={ui.ourServices}>
-            {serviceKeys.map((key) => (
+            {footerServices.map((key) => (
               <li key={key}>
-                <Link href={servicePath(key)}>{services[key].title}</Link>
+                <Link href={servicePath(key)}>
+                  {fa ? titles[key] : services[key].title}
+                </Link>
               </li>
             ))}
             <li>{ui.productDesign}</li>

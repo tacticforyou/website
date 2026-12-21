@@ -67,12 +67,20 @@ export function Hero() {
                 sizes="132px"
                 eager
               />
-              <Art
-                name="hero-orb-star.svg"
-                className="ai-spark"
-                sizes="48px"
-                eager
-              />
+              <span className="ai-spark" aria-hidden="true">
+                <Art
+                  name="hero-orb-star.svg"
+                  className="size-full"
+                  sizes="48px"
+                  eager
+                />
+                <svg
+                  className="absolute inset-0 size-full"
+                  viewBox="0 0 79.1 79.1"
+                >
+                  <use href="/images/landing/hero-orb-star.svg#star" />
+                </svg>
+              </span>
               <div
                 className="studio-hero-ai-lights pointer-events-none absolute inset-0 -z-1"
                 aria-hidden="true"
@@ -83,6 +91,7 @@ export function Hero() {
                 <span />
               </div>
               <ServiceCopy service="ai" />
+              <span className="hero-band" aria-hidden="true" />
             </article>
           </div>
           <HeroBrandCard

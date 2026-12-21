@@ -79,6 +79,7 @@ export function HeroBrandCard({
   return (
     <article className="studio-hero-card studio-hero-brand">
       {children}
+      <span className="hero-band" aria-hidden="true" />
       <span className="studio-directional-scene" dir="rtl">
         {art}
         <FloatingBadge className="studio-hero-brand-art" interactive eager />

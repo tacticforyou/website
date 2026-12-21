@@ -1,6 +1,5 @@
 @layer components {
-  /* Each piece owns its exposure in free-standing scenes. Shared cards switch
-     all their layers together, independently of neighboring cards. */
+  /* Share the dark artwork across cards without changing their surface texture. */
   :is(.service-tile, .hero-content, .offer-card):is(:hover, :focus-within),
   .request-service:is(
     [data-active="true"],

@@ -49,6 +49,10 @@
   }
 
   @media (min-width: 961px) {
+    .studio-footer-face {
+      /* The portrait starts 330px above the contact column heading. */
+      top: calc(167 * var(--u));
+    }
     .studio-footer-column a[href^="mailto:"] {
       min-width: max-content;
     }

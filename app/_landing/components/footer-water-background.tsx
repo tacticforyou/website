@@ -3,17 +3,15 @@
 import type { ReactNode } from "react";
 import { WaterBackground } from "./water-background";
 import {
-  createWaterScene,
+  type WaterScene,
   drawWaterSceneImage,
   paintWaterLines,
 } from "./water-scene";
 
 const glowStops = [0, 0.19, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 
-function paintFooterScene(background: HTMLDivElement) {
-  const scene = createWaterScene(background);
-  if (!scene) return null;
-  const { context, bounds, images } = scene;
+function paintFooterScene(scene: WaterScene) {
+  const { context, bounds, images, background } = scene;
   // Resolve calc(), inherited units, and color-mix() through the CSS engine,
   // keeping the DOM background and the texture on the same design tokens.
   const probe = document.createElement("span");

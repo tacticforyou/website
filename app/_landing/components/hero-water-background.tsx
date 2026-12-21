@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { WaterBackground } from "./water-background";
 import {
-  createWaterScene,
+  type WaterScene,
   createWaterSceneLayer,
   paintWaterLines,
   drawWaterSceneImage,
@@ -11,9 +11,7 @@ import {
 
 // Compose only the decorative assets. Layout continues to come from their DOM
 // boxes; the shader never needs to capture or reconstruct interactive HTML.
-function paintHeroScene(background: HTMLDivElement) {
-  const scene = createWaterScene(background);
-  if (!scene) return null;
+function paintHeroScene(scene: WaterScene) {
   const { context, bounds, ratio, images, style } = scene;
   const token = (name: string) => style.getPropertyValue(name).trim();
   const linear = context.createLinearGradient(0, 0, 0, bounds.height);

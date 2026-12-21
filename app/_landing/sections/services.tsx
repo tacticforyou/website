@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { siteLocale } from "@/lib/i18n/server";
 import { sections, services } from "../server-copy";
 import { ConsultationLink } from "../components/actions";
 import { Wave } from "../components/art";
@@ -20,7 +21,11 @@ export function ServiceCards({ compact = false }: { compact?: boolean }) {
           <span className="paper-texture" aria-hidden="true" />
           <ServiceArt service={key} />
           <div className="tile-label">
-            <h3>{services[key].title}</h3>
+            <h3>
+              {siteLocale === "fa" && key === "content"
+                ? "تولید محتوای شبکه‌های اجتماعی"
+                : services[key].title}
+            </h3>
             {!compact && <p>{services[key].description}</p>}
           </div>
         </Link>

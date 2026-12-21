@@ -27,6 +27,47 @@
       rgb(52 49 53 / 11%);
   }
 
+  .studio-landing
+    :where(
+      button,
+      [role="button"],
+      .studio-button,
+      .studio-pill,
+      .studio-nav-label,
+      .studio-art,
+      .scene-stats,
+      .scene-chips,
+      .score-list > div,
+      .studio-badge,
+      .request-number,
+      .request-indicator,
+      .request-service-copy,
+      .request-nav-label,
+      .request-choice strong,
+      .request-situation,
+      .service-process li > span,
+      .studio-project-logos,
+      .studio-wave,
+      .footer-signature
+    ) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .studio-landing
+    :is(
+      input,
+      textarea,
+      [contenteditable]:not([contenteditable="false"]),
+      a[href^="mailto:"],
+      a[href^="tel:"]
+    ) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .studio-landing .scene-stats {
+    cursor: default;
+  }
+
   .studio-landing a:focus-visible {
     outline-color: var(--color-studio-focus);
   }

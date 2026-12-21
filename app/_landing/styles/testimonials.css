@@ -65,8 +65,8 @@
     content: "";
   }
 
-  .studio-quote-surface {
-    background: rgb(255 255 255 / 66%);
-    backdrop-filter: blur(calc(10 * var(--u)));
+  .studio-quote .studio-quote-surface {
+    background: rgb(255 255 255 / 40%);
+    backdrop-filter: blur(calc(4 * var(--u)));
   }
 }

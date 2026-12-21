@@ -1,6 +1,6 @@
-export type WaterScenePainter = (
-  background: HTMLDivElement,
-) => HTMLCanvasElement | null;
+import { createWaterScene, type WaterScene } from "./water-scene";
+
+export type WaterScenePainter = (scene: WaterScene) => HTMLCanvasElement | null;
 
 type WaterLighting = {
   refractionScale: number;
@@ -225,7 +225,8 @@ export function createWaterWebGLRenderer(
     hide();
     if (!resources || disposed || gl!.isContextLost()) return;
     try {
-      const scene = paintScene(background);
+      const surface = createWaterScene(background);
+      const scene = surface && paintScene(surface);
       if (
         !scene ||
         scene.width > maxTextureSize ||
