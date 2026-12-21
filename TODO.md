@@ -1,5 +1,9 @@
 # Tactic Studio TODO
 
+## Web portfolio
+
+- [ ] Frontend QA with a physical mouse or trackpad — open `/services/web#work` and scroll over each live preview. Confirm the embedded site scrolls, Tactic stays fixed even when scrolling past the top and bottom, and scrolling outside the screen moves Tactic again. In the isolated browser, keyboard navigation reached both ends of Social Puppy and scroll commands kept Tactic fixed over the preview, but those commands did not move the embedded page itself.
+
 ## Persian site availability
 
 - [ ] Hosting operator with Darkube access — correlate the 2026-12-21 incident (roughly 01:04–01:08 UTC) with ingress logs, replica readiness, restarts, CPU and memory. Public requests to `tacticstudio.ir` returned 502 for portrait variants and then 503 for the homepage, CSS and SVG from one network. The homepage, CSS and 828px portrait recovered to 200. The cause remains unknown. Verify the homepage and static assets from independent networks, then check cold and warm portrait requests at widths 828, 1920, 2048 and 3840 in an isolated matching environment. Confirm valid image responses and no 5xx or replica failures before closing.

@@ -37,6 +37,7 @@ export type ArtworkScene = {
 
 export type PortfolioProject = {
   name: string;
+  preview?: { url: string; poster: string; background: string };
   logo: PortfolioLogo;
   image: {
     src: string;
@@ -49,6 +50,7 @@ export type PortfolioProject = {
   scene?: ArtworkScene;
   alt: string;
   color: string;
+  leftColor?: string;
 };
 
 export function projectFrame(project: PortfolioProject) {

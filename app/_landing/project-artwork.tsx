@@ -1,9 +1,14 @@
 "use client";
 
 import Image, { getImageProps } from "next/image";
-import { domAnimation, LazyMotion, useReducedMotion } from "motion/react";
+import {
+  domAnimation,
+  LazyMotion,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
 import * as m from "motion/react-m";
-import type { CSSProperties, ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { imageQuality } from "@/lib/image-quality";
 import {
   artworkDelays,
@@ -56,6 +61,10 @@ function decodeImage(props: { src: string; srcSet?: string; sizes?: string }) {
 // Wait for the selected artwork to decode before starting its entrance.
 // Repeated navigation shares the same in-flight requests.
 export async function prepareProjectArtwork(project: PortfolioProject) {
+  if (project.preview) {
+    await decodeImage({ src: project.preview.poster });
+    return;
+  }
   const scene = project.scene;
   if (!scene) {
     await decodeImage(
@@ -178,12 +187,127 @@ function ArtworkPiece({
   );
 }
 
+const desktopWidth = 1440;
+
+function fitDesktopPreview(frame: HTMLIFrameElement | null) {
+  const screen = frame?.parentElement;
+  if (!frame || !screen) return;
+
+  const observer = new ResizeObserver(([entry]) => {
+    frame.style.transform = `scale(${entry.contentRect.width / desktopWidth})`;
+  });
+  observer.observe(screen);
+  return () => observer.disconnect();
+}
+
+function WebsitePage({
+  preview,
+  title,
+  active,
+  slide,
+  nearby,
+}: {
+  preview: NonNullable<PortfolioProject["preview"]>;
+  title: string;
+  active: boolean;
+  slide?: "next" | "previous";
+  nearby: boolean;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <div
+      className="studio-website-page absolute inset-0 overflow-hidden overscroll-y-contain bg-black"
+      inert={!active}
+      aria-hidden={!active}
+      data-slide={slide}
+    >
+      {!loaded && (
+        <Image
+          src={preview.poster}
+          alt=""
+          width={desktopWidth}
+          height={900}
+          unoptimized
+          draggable={false}
+          className="block h-auto w-full"
+        />
+      )}
+      {nearby && (
+        <iframe
+          ref={fitDesktopPreview}
+          title={title}
+          src={preview.url}
+          width={desktopWidth}
+          height={900}
+          onLoad={() => setLoaded(true)}
+          referrerPolicy="no-referrer"
+          sandbox="allow-scripts allow-same-origin allow-forms"
+          style={{
+            visibility: loaded ? undefined : "hidden",
+            backgroundColor: preview.background,
+          }}
+          className="pointer-events-auto absolute top-0 left-0 origin-top-left [transform:scale(0)] border-0"
+        />
+      )}
+    </div>
+  );
+}
+
+export function LaptopScreen({
+  projects,
+  visited,
+  active,
+  previous,
+  direction,
+}: {
+  projects: readonly PortfolioProject[];
+  visited: readonly number[];
+  active: number;
+  previous: number;
+  direction: "next" | "previous";
+}) {
+  const screen = useRef<HTMLDivElement>(null);
+  const nearby = useInView(screen, { once: true, margin: "500px 0px" });
+  return (
+    <div
+      ref={screen}
+      className="absolute isolate"
+      // Display opening in the 1160 × 653 laptop artwork.
+      style={position([180, 48, 800, 494], 1160, 653)}
+    >
+      {/* Cover the original wallpaper behind the antialiased screen edge. */}
+      <div className="absolute -inset-px bg-black" />
+      <div className="absolute inset-0 overflow-hidden rounded-[2%/3.2%]">
+        {projects.map(({ name, preview }, index) =>
+          preview && visited.includes(index) ? (
+            <WebsitePage
+              key={name}
+              title={name}
+              preview={preview}
+              nearby={nearby}
+              active={index === active}
+              slide={
+                previous !== active && (index === previous || index === active)
+                  ? direction
+                  : undefined
+              }
+            />
+          ) : null,
+        )}
+        <div className="absolute top-0 left-1/2 z-10 h-[3.2%] w-[10.6%] -translate-x-1/2 rounded-b-[10%_40%] bg-black" />
+      </div>
+    </div>
+  );
+}
+
 export function ProjectArtwork({
+  children,
   project,
   active,
   initial,
   widestAspect,
 }: {
+  children?: ReactNode;
   project: PortfolioProject;
   active: boolean;
   initial: boolean;
@@ -199,6 +323,7 @@ export function ProjectArtwork({
       <m.figure
         data-project-artwork={project.name}
         data-active={active}
+        inert={!active}
         aria-hidden={!active}
         className="pointer-events-none absolute top-1/2 left-1/2 h-full -translate-1/2"
         style={{ width: `${(100 * width) / height / widestAspect}%` }}
@@ -251,27 +376,32 @@ export function ProjectArtwork({
               0.04,
             )}
           >
-            <Image
-              src={project.image.src}
-              width={project.image.width}
-              height={project.image.height}
-              alt=""
-              loading="lazy"
-              quality={imageQuality}
-              sizes={
-                project.image.wide
-                  ? "(max-width: 960px) 95vw, 60vw"
-                  : "(max-width: 599px) 100vw, (max-width: 760px) 74vw, 39vw"
-              }
-              draggable={false}
-              className="absolute h-auto max-w-none"
+            <div
+              className="absolute"
               data-wide={project.image.wide}
-              style={{
-                width: `${(100 * project.image.width) / width}%`,
-                left: `${(-100 * left) / width}%`,
-                top: `${(-100 * top) / height}%`,
-              }}
-            />
+              style={position(
+                [-left, -top, project.image.width, project.image.height],
+                width,
+                height,
+              )}
+            >
+              <Image
+                src={project.image.src}
+                width={project.image.width}
+                height={project.image.height}
+                alt=""
+                loading="lazy"
+                quality={imageQuality}
+                sizes={
+                  project.image.wide
+                    ? "(max-width: 960px) 95vw, 60vw"
+                    : "(max-width: 599px) 100vw, (max-width: 760px) 74vw, 39vw"
+                }
+                draggable={false}
+                className="block size-full"
+              />
+              {children}
+            </div>
           </m.div>
         )}
       </m.figure>

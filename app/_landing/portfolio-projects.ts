@@ -108,3 +108,72 @@ export const portfolioProjects = featured.map(({ art, ...project }) => ({
   ...project,
   ...artwork[art],
 }));
+
+export const laptopImage = {
+  src: "/images/landing/laptop.webp",
+  width: 1160,
+  height: 653,
+  // Align the laptop with the other slides. Its display extends past this frame.
+  cardBounds: [224, 52, 936, 601],
+  wide: true,
+} as const;
+
+function website(
+  name: string,
+  url: string,
+  poster: string,
+  logo: PortfolioProject["logo"],
+  color: string,
+  {
+    background = "black",
+    leftColor,
+  }: { background?: string; leftColor?: string } = {},
+): PortfolioProject {
+  return {
+    name,
+    alt: name,
+    image: laptopImage,
+    preview: { url, poster: `/images/projects/${poster}`, background },
+    logo,
+    color,
+    leftColor,
+  };
+}
+
+export const webPortfolioProjects = [
+  website(
+    "Social Puppy",
+    "https://social-puppy.com/",
+    "social-puppy-preview.jpg",
+    { asset: "logo-social-puppy.svg", width: 161, height: 43, symbolWidth: 36 },
+    "#8CD9CB",
+    { background: "white", leftColor: "#FDA7A6" },
+  ),
+  website(
+    "Milan",
+    "https://milanco.ca/",
+    "milan-preview.jpg",
+    artwork.milan.logo,
+    artwork.milan.color,
+  ),
+  website(
+    "Feronex",
+    "https://www.feronexsteel.com/",
+    "feronex-preview.jpg",
+    {
+      asset: "logo-feronex.svg",
+      width: 1036,
+      height: 122,
+      symbolLeft: 874,
+      symbolWidth: 162,
+    },
+    "#8CA5B6",
+  ),
+  website(
+    "Inshopa",
+    "https://inshopa.ir/",
+    "inshopa-preview.jpg",
+    { asset: "logo-inshopa.svg", width: 3114, height: 889, symbolWidth: 890 },
+    "#91C9A0",
+  ),
+] as const;

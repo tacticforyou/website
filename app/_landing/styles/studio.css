@@ -1336,7 +1336,7 @@
     }
   }
   @media (max-width: 960px) {
-    .studio-portfolio img[data-wide="true"] {
+    .studio-portfolio [data-wide="true"] {
       scale: 0.62;
     }
     .main-intro {

@@ -19,7 +19,8 @@ export type PortfolioLogo = {
   asset: string;
   width: number;
   height: number;
-  // Right edge of the symbol in the original SVG, before the wordmark begins.
+  // Horizontal bounds of the compact mark in the original SVG.
+  symbolLeft?: number;
   symbolWidth: number;
 };
 
@@ -77,24 +78,33 @@ function PortfolioLogoItem({
   );
   const x = useTransform(offset, (value) => `${value * 100 - 50}%`);
   const scale = useTransform(offset, [-1, 0, 1], [0.8, 1.2, 0.8]);
-  const half = count / 2;
-  const opacity = useTransform(
-    offset,
-    [-half, -2, -1, 0, 1, 2, half],
-    visibleCount === 1
-      ? [0, 0, 0, 1, 0, 0, 0]
-      : [0, 0.66, 0.66, 1, 0.66, 0.66, 0],
-  );
+  // Keep short rows in place so every project is directly selectable.
+  const fixed = count <= visibleCount;
+  const opacity = useTransform(offset, (value) => {
+    const distance = Math.abs(value);
+    if (visibleCount === 1) return Math.max(0, 1 - distance);
+    if (distance <= 1) return 1 - 0.34 * distance;
+    if (fixed) return 0.66;
+    const half = count / 2;
+    const fadeStart = Math.min(2, half - 1);
+    return 0.66 * Math.min(1, (half - distance) / (half - fadeStart));
+  });
   const targetOffset = cyclicOffset(index, position, count);
   const isActive = targetOffset === 0;
-  const isVisible = Math.abs(targetOffset) <= (visibleCount - 1) / 2;
+  const isVisible = fixed || Math.abs(targetOffset) <= (visibleCount - 1) / 2;
 
   return (
     <m.li
       aria-hidden={!isVisible}
       inert={!isVisible}
       className="absolute top-0 left-1/2 flex h-full w-1/5 items-center justify-center px-[min(1rem,1vw)] max-[600px]:w-5/6 studio-tablet:studio-mobile:w-1/3"
-      style={{ x, scale, "--project-logo-opacity": opacity } as MotionStyle}
+      style={
+        {
+          x: fixed ? `${(index - count / 2) * 100}%` : x,
+          scale,
+          "--project-logo-opacity": opacity,
+        } as MotionStyle
+      }
     >
       <button
         type="button"
@@ -111,8 +121,8 @@ function PortfolioLogoItem({
           style={
             {
               "--project-logo-aspect": project.logo.width / project.logo.height,
+              "--project-logo-symbol-left": `${(100 * (project.logo.symbolLeft ?? 0)) / project.logo.width}%`,
               "--project-logo-symbol-width": `${(100 * project.logo.symbolWidth) / project.logo.width}%`,
-              "--project-logo-symbol-offset": `${50 * (1 - project.logo.symbolWidth / project.logo.width)}%`,
             } as CSSProperties
           }
         >
@@ -146,8 +156,9 @@ export function PortfolioLogos({
     getVisibleLogoCount,
     getServerLogoCount,
   );
-  const maxLogoAspect = Math.max(
-    ...projects.map(({ logo }) => logo.width / logo.height),
+  const rowAspect = Math.min(
+    5.3,
+    Math.max(...projects.map(({ logo }) => logo.width / logo.height)),
   );
 
   useEffect(() => {
@@ -164,7 +175,7 @@ export function PortfolioLogos({
         aria-label={ui.projectLogos}
         className="studio-project-logos relative col-span-full mx-auto mt-[calc(94*var(--u))] h-[calc(70*var(--u))] w-full overflow-hidden max-[600px]:col-span-1 max-[600px]:col-start-2 max-[600px]:row-start-2 max-[600px]:mt-0 studio-mobile:h-12 studio-compact:h-10 studio-tablet:studio-mobile:mt-8"
         dir="ltr"
-        style={{ "--project-logo-max-aspect": maxLogoAspect } as CSSProperties}
+        style={{ "--row-logo-aspect": rowAspect } as CSSProperties}
       >
         {projects.map((project, index) => (
           <PortfolioLogoItem

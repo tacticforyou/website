@@ -1,17 +1,52 @@
 @layer components {
+  .studio-website-page[aria-hidden="true"] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .studio-website-page[data-slide] {
+      --slide-offset: 100%;
+      animation: studio-screen-enter 400ms var(--ease-studio);
+    }
+
+    .studio-website-page[data-slide="previous"] {
+      --slide-offset: -100%;
+    }
+
+    .studio-website-page[data-slide][aria-hidden="true"] {
+      animation-name: studio-screen-exit;
+    }
+  }
+
+  @keyframes studio-screen-enter {
+    from {
+      transform: translateX(var(--slide-offset));
+    }
+  }
+
+  @keyframes studio-screen-exit {
+    from {
+      visibility: visible;
+    }
+    to {
+      visibility: visible;
+      transform: translateX(calc(-1 * var(--slide-offset)));
+    }
+  }
+
   @media (min-width: 761px) {
     .studio-portfolio .studio-project-arrow-slot {
       translate: 0 calc(-19 * var(--u));
     }
   }
-  .studio-project-backdrop {
+  .studio-project-gradient:first-child {
     background: linear-gradient(
       180deg,
       rgb(255 255 255 / 0%) 0%,
       var(--color-studio-white) 19%,
       #e4f1fc 49%,
       #a6d1f9 86%,
-      #a0cdf7
+      var(--project-color)
     );
   }
 
@@ -31,12 +66,32 @@
     );
   }
 
+  .studio-project-gradient[data-two-tone="true"] {
+    background:
+      linear-gradient(
+        white 19%,
+        rgb(255 255 255 / 76%) 49%,
+        rgb(255 255 255 / 12%) 86%,
+        transparent
+      ),
+      linear-gradient(
+        to right,
+        var(--project-left) 15%,
+        var(--project-color) 85%
+      );
+    mask-image: linear-gradient(transparent, black 19%);
+  }
+
   .studio-project-logos {
     container-type: inline-size;
   }
 
   .studio-project-logo {
-    /* Fit the widest wordmark at one shared height for every brand. */
+    /* Fit long wordmarks to their own slots without shrinking the whole row. */
+    --project-logo-max-aspect: max(
+      var(--row-logo-aspect),
+      var(--project-logo-aspect)
+    );
     --project-logo-height: min(
       calc(55 * var(--u)),
       calc(18cqw / var(--project-logo-max-aspect))
@@ -59,8 +114,17 @@
     }
 
     .studio-project-logo[data-active="false"] {
-      clip-path: inset(0 calc(100% - var(--project-logo-symbol-width)) 0 0);
-      translate: var(--project-logo-symbol-offset) 0;
+      --symbol-end: calc(
+        var(--project-logo-symbol-left) + var(--project-logo-symbol-width)
+      );
+      clip-path: inset(
+        0 calc(100% - var(--symbol-end)) 0 var(--project-logo-symbol-left)
+      );
+      translate: calc(
+          50% - var(--project-logo-symbol-left) -
+            var(--project-logo-symbol-width) / 2
+        )
+        0;
     }
 
     @media (prefers-reduced-motion: no-preference) {

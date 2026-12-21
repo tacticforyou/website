@@ -12,14 +12,16 @@ import {
 import { PortfolioArrow } from "./portfolio-arrow";
 import { PortfolioLogos } from "./portfolio-logos";
 import { projectFrame, type PortfolioProject } from "./portfolio-project";
-import { prepareProjectArtwork, ProjectArtwork } from "./project-artwork";
+import {
+  LaptopScreen,
+  prepareProjectArtwork,
+  ProjectArtwork,
+} from "./project-artwork";
 import { useLandingFavicon } from "./use-landing-favicon";
 import { usePortfolioTheme } from "./portfolio-theme";
 
-function isCarouselControl(target: EventTarget | null, section: HTMLElement) {
-  const control =
-    target instanceof Element ? target.closest("button, a[href]") : null;
-  return control !== null && section.contains(control);
+function projectIndex(position: number, count: number) {
+  return ((position % count) + count) % count;
 }
 
 export function PortfolioCarousel({
@@ -35,17 +37,18 @@ export function PortfolioCarousel({
   const artwork = useRef<HTMLDivElement>(null);
   const inView = useInView(artwork, { amount: 0.5 });
   const reducedMotion = useReducedMotion();
-  const [controlsHovered, setControlsHovered] = useState(false);
+  const [autoplayStopped, setAutoplayStopped] = useState(false);
   const [controlsFocused, setControlsFocused] = useState(false);
-  const [{ position, visited }, setNavigation] = useState({
+  const [{ position, previous, visited }, setNavigation] = useState({
     position: 0,
+    previous: 0,
     visited: [0],
   });
   const requestedPosition = useRef(0);
   const requestVersion = useRef(0);
+  const pendingAutoplay = useRef(false);
   const nearby = useInView(section, { margin: "250px 0px", once: true });
-  const active =
-    ((position % projects.length) + projects.length) % projects.length;
+  const active = projectIndex(position, projects.length);
   const project = projects[active];
   const { setColor, setSection } = usePortfolioTheme();
   const registerSection = useCallback(
@@ -88,16 +91,18 @@ export function PortfolioCarousel({
   }
 
   const navigate = useCallback(
-    (next: number) => {
+    (next: number, automatic = false) => {
+      pendingAutoplay.current = automatic;
       requestedPosition.current = next;
       const version = ++requestVersion.current;
-      const index =
-        ((next % projects.length) + projects.length) % projects.length;
+      const index = projectIndex(next, projects.length);
       void prepareProjectArtwork(projects[index])
         .then(() => {
           if (version !== requestVersion.current) return;
+          pendingAutoplay.current = false;
           setNavigation((current) => ({
             position: next,
+            previous: current.position,
             visited: current.visited.includes(index)
               ? current.visited
               : [...current.visited, index],
@@ -105,6 +110,7 @@ export function PortfolioCarousel({
         })
         .catch((error) => {
           if (version !== requestVersion.current) return;
+          pendingAutoplay.current = false;
           requestedPosition.current = position;
           console.error("Unable to load project artwork", error);
         });
@@ -123,7 +129,7 @@ export function PortfolioCarousel({
     if (
       !inView ||
       reducedMotion ||
-      controlsHovered ||
+      autoplayStopped ||
       controlsFocused ||
       projects.length < 2
     )
@@ -137,12 +143,10 @@ export function PortfolioCarousel({
         if (
           document.hidden ||
           requestedPosition.current !== position ||
-          section.current?.querySelector(
-            "button:hover, a[href]:hover, :focus-visible",
-          )
+          section.current?.querySelector(":focus-visible, iframe:focus")
         )
           return;
-        select(1);
+        navigate(position + 1, true);
       }, 8000);
     }
 
@@ -154,18 +158,17 @@ export function PortfolioCarousel({
     };
   }, [
     controlsFocused,
-    controlsHovered,
+    autoplayStopped,
     inView,
     position,
     projects.length,
     reducedMotion,
-    select,
+    navigate,
   ]);
 
   function selectProject(index: number) {
     const current = requestedPosition.current;
-    const currentIndex =
-      ((current % projects.length) + projects.length) % projects.length;
+    const currentIndex = projectIndex(current, projects.length);
     const distance = (index - currentIndex + projects.length) % projects.length;
     navigate(
       current +
@@ -180,21 +183,16 @@ export function PortfolioCarousel({
       ref={registerSection}
       id="work"
       aria-labelledby="work-title"
-      onPointerOverCapture={(event) => {
-        if (event.pointerType === "mouse") {
-          setControlsHovered(
-            isCarouselControl(event.target, event.currentTarget),
-          );
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "mouse" || autoplayStopped) return;
+        setAutoplayStopped(true);
+        // An automatic slide may still be decoding when the pointer enters.
+        if (pendingAutoplay.current) {
+          requestVersion.current += 1;
+          requestedPosition.current = position;
+          pendingAutoplay.current = false;
         }
       }}
-      onPointerOutCapture={(event) => {
-        if (event.pointerType === "mouse") {
-          setControlsHovered(
-            isCarouselControl(event.relatedTarget, event.currentTarget),
-          );
-        }
-      }}
-      onPointerLeave={() => setControlsHovered(false)}
       onFocusCapture={(event) => {
         setControlsFocused(event.target.matches(":focus-visible"));
       }}
@@ -205,12 +203,18 @@ export function PortfolioCarousel({
         aria-hidden="true"
         className="studio-project-backdrop pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
       >
-        {projects.slice(1).map(({ name, color }, index) => (
+        {projects.map(({ name, color, leftColor }, index) => (
           <div
             key={name}
-            className="studio-project-gradient absolute inset-0 opacity-0 data-[active=true]:opacity-100 motion-safe:[transition:opacity_var(--studio-fade)]"
-            data-active={active === index + 1}
-            style={{ "--project-color": color } as CSSProperties}
+            className="studio-project-gradient absolute inset-0 opacity-0 first:opacity-100 data-[active=true]:opacity-100 motion-safe:[transition:opacity_var(--studio-fade)]"
+            data-active={active === index}
+            data-two-tone={Boolean(leftColor)}
+            style={
+              {
+                "--project-color": color,
+                "--project-left": leftColor,
+              } as CSSProperties
+            }
           />
         ))}
       </div>
@@ -232,16 +236,33 @@ export function PortfolioCarousel({
             className="relative w-full max-[600px]:col-span-full max-[600px]:col-start-1 max-[600px]:row-start-1"
             style={{ aspectRatio: widestFrameAspect }}
           >
-            {projects.map((item, index) =>
-              visited.includes(index) ? (
-                <ProjectArtwork
-                  key={item.name}
-                  project={item}
-                  active={active === index}
-                  initial={index === 0}
-                  widestAspect={widestFrameAspect}
+            {project.preview ? (
+              <ProjectArtwork
+                project={project}
+                active
+                initial
+                widestAspect={widestFrameAspect}
+              >
+                <LaptopScreen
+                  projects={projects}
+                  visited={visited}
+                  active={active}
+                  previous={projectIndex(previous, projects.length)}
+                  direction={position > previous ? "next" : "previous"}
                 />
-              ) : null,
+              </ProjectArtwork>
+            ) : (
+              projects.map((item, index) =>
+                visited.includes(index) ? (
+                  <ProjectArtwork
+                    key={item.name}
+                    project={item}
+                    active={active === index}
+                    initial={index === 0}
+                    widestAspect={widestFrameAspect}
+                  />
+                ) : null,
+              )
             )}
           </div>
           <PortfolioArrow
