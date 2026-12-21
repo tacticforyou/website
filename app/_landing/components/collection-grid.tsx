@@ -1,24 +1,55 @@
 "use client";
-import { Fragment, useState, useRef, type ReactNode } from "react";
-import { useCopy } from "../use-copy";
+import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
+
 import { useLocale } from "@/app/_components/locale-provider";
+import { useCollectionMotion } from "./collection-motion";
 import { serviceKeys, type ServiceKey } from "@/lib/services";
 
 export function CollectionGrid({
   items,
+  serviceTitles,
   articles = false,
 }: {
   items: { key: string; categories: ServiceKey[]; card: ReactNode }[];
   articles?: boolean;
+  serviceTitles: Record<ServiceKey, string>;
 }) {
-  const { services } = useCopy();
   const fa = useLocale() === "fa";
-  const [filter, setFilter] = useState<ServiceKey | "all">("all");
+  const { results, filter, select, leaving, displayed, page, setPage } =
+    useCollectionMotion();
   const filters = useRef<HTMLFieldSetElement>(null);
-  const [page, setPage] = useState(1);
+
+  useLayoutEffect(() => {
+    const group = filters.current;
+    if (!group) return;
+    const wave = group
+      .closest("main")
+      ?.querySelector<HTMLElement>(".collection-hero > .studio-wave");
+    const active = group.querySelector('[aria-pressed="true"]');
+    if (!wave || !active) return;
+
+    // The filter row and hero share a center, even when the buttons wrap.
+    const align = (animate: boolean) => {
+      const row = group.getBoundingClientRect();
+      const button = active.getBoundingClientRect();
+      const offset =
+        button.left + button.width / 2 - (row.left + row.width / 2);
+      const value = offset + "px";
+      const previous = wave.style.getPropertyValue("--filter-offset");
+      if (value === previous) return;
+      wave.dataset.align = animate && previous ? "animated" : "instant";
+      wave.style.setProperty("--filter-offset", value);
+    };
+    align(true);
+    const observer = new ResizeObserver(() => align(false));
+    observer.observe(group);
+    for (const button of group.children) observer.observe(button);
+    return () => observer.disconnect();
+  }, [filter]);
+
   const perPage = articles ? 9 : 4;
   const filtered = items.filter(
-    (item) => filter === "all" || item.categories.includes(filter),
+    (item) => displayed === "all" || item.categories.includes(displayed),
   );
   const pages = Math.ceil(filtered.length / perPage);
   const start = articles ? (page - 1) * perPage : 0;
@@ -39,16 +70,19 @@ export function CollectionGrid({
             className="studio-pill"
             aria-pressed={key === filter}
             key={key}
-            onClick={() => {
-              setFilter(key);
-              setPage(1);
-            }}
+            onClick={() => select(key)}
           >
-            {key === "all" ? (fa ? "همه" : "All") : services[key].title}
+            {key === "all" ? (fa ? "همه" : "All") : serviceTitles[key]}
           </button>
         ))}
       </fieldset>
-      <div className="studio-shell collection-results" aria-live="polite">
+      <div
+        ref={results}
+        className="studio-shell collection-results"
+        aria-live="polite"
+        aria-busy={leaving}
+        inert={leaving}
+      >
         <div className={articles ? "story-grid" : "grid gap-6 sm:grid-cols-2"}>
           {filtered.slice(start, page * perPage).map((item) => (
             <Fragment key={item.key}>{item.card}</Fragment>
@@ -101,9 +135,9 @@ export function CollectionGrid({
         )}
         {!articles && page < pages && (
           <button
-            className="studio-pill mx-auto mt-12"
+            className="studio-pill mx-auto mt-[calc(139*var(--u))]"
             type="button"
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => setPage(page + 1)}
           >
             {fa ? "بیشتر" : "Show more"}
           </button>

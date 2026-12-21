@@ -195,6 +195,9 @@
       pointer-events: auto;
     }
 
+    button.studio-hero-brand-trigger {
+      cursor: pointer;
+    }
     .studio-hero-brand-trigger:focus-visible {
       outline: 2px solid var(--color-studio-focus);
       outline-offset: 2px;
@@ -225,7 +228,7 @@
     .studio-hero-brand-face::before {
       position: absolute;
       inset: 0;
-      background: #6a7459;
+      background: #aab597;
       mask: url("/images/landing/hero-brand-badge.svg") center / contain
         no-repeat;
       transform: translateZ(calc(-4 * var(--u)));

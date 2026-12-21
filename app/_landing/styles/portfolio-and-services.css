@@ -1,4 +1,9 @@
 @layer components {
+  @media (min-width: 761px) {
+    .studio-portfolio .studio-project-arrow-slot {
+      translate: 0 calc(-19 * var(--u));
+    }
+  }
   .studio-project-backdrop {
     background: linear-gradient(
       180deg,

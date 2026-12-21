@@ -294,6 +294,13 @@ export function ProjectRequestDialog() {
       ref={dialog}
       id="consultation"
       className="project-request"
+      onPointerDownCapture={(event) => {
+        event.currentTarget.dataset.pointerFocus = "true";
+      }}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Tab")
+          delete event.currentTarget.dataset.pointerFocus;
+      }}
       dir={locale === "fa" ? "rtl" : "ltr"}
       style={{
         fontFamily: locale === "fa" ? "var(--font-peyda)" : "var(--font-geist)",
@@ -307,6 +314,7 @@ export function ProjectRequestDialog() {
       onClose={() => {
         // Ignore an earlier close event if the native dialog has already reopened.
         if (dialog.current?.open) return;
+        if (dialog.current) delete dialog.current.dataset.pointerFocus;
         setOpen(false);
         reset();
         connection.dismiss();
@@ -366,7 +374,7 @@ export function ProjectRequestDialog() {
                     />
                     <div className="request-confirmation-copy">
                       <Image
-                        src="/images/consultation/success-marks.webp"
+                        src="/images/landing/process-stars.webp"
                         width={178}
                         height={132}
                         alt=""
@@ -525,6 +533,21 @@ export function ProjectRequestDialog() {
                                 }
                               />
                             )}
+                            {flow === "web" && option.id === "platform" && (
+                              <div
+                                className="request-watch-metric"
+                                aria-hidden="true"
+                              >
+                                <b dir="ltr">
+                                  {locale === "fa" ? "+۲M" : "+2M"}
+                                </b>
+                                <small>
+                                  {locale === "fa"
+                                    ? "کاربران فعال"
+                                    : "Active users"}
+                                </small>
+                              </div>
+                            )}
                             {flow === "web" && option.id === "shop" && (
                               <Image
                                 className="request-choice-art"
@@ -605,17 +628,19 @@ export function ProjectRequestDialog() {
                             </span>{" "}
                             <small>({copy.optional})</small>
                           </label>
-                          <textarea
-                            disabled={connection.busy}
-                            id="request-description"
-                            maxLength={connection.limits?.description ?? 2000}
-                            placeholder={copy.placeholder}
-                            value={description}
-                            onChange={(event) =>
-                              setDescription(event.target.value)
-                            }
-                            rows={5}
-                          />
+                          <span className="request-field">
+                            <textarea
+                              disabled={connection.busy}
+                              id="request-description"
+                              maxLength={connection.limits?.description ?? 2000}
+                              placeholder={copy.placeholder}
+                              value={description}
+                              onChange={(event) =>
+                                setDescription(event.target.value)
+                              }
+                              rows={5}
+                            />
+                          </span>
                         </div>
                       </div>
                     )}
@@ -629,44 +654,53 @@ export function ProjectRequestDialog() {
                           <div className="request-contact-fields">
                             <label htmlFor="request-name">
                               {copy.name}
-                              <input
-                                disabled={connection.busy}
-                                id="request-name"
-                                name="request-name"
-                                autoComplete="name"
-                                required
-                                maxLength={connection.limits?.name ?? 120}
-                                value={contact.name}
-                                onChange={(event) => {
-                                  event.target.setCustomValidity("");
-                                  setContact({
-                                    ...contact,
-                                    name: event.target.value,
-                                  });
-                                }}
-                              />
+                              <span className="request-field">
+                                <input
+                                  disabled={connection.busy}
+                                  id="request-name"
+                                  name="request-name"
+                                  autoComplete="name"
+                                  required
+                                  maxLength={connection.limits?.name ?? 120}
+                                  value={contact.name}
+                                  onChange={(event) => {
+                                    event.target.setCustomValidity("");
+                                    setContact({
+                                      ...contact,
+                                      name: event.target.value,
+                                    });
+                                  }}
+                                />
+                              </span>
                             </label>
                             <label htmlFor="request-phone">
                               {copy.phone}
-                              <input
-                                disabled={connection.busy}
-                                id="request-phone"
-                                name="request-phone"
-                                type="tel"
-                                inputMode="tel"
-                                autoComplete="tel"
-                                required
-                                maxLength={30}
-                                dir="ltr"
-                                value={contact.phone}
-                                onChange={(event) => {
-                                  event.target.setCustomValidity("");
-                                  setContact({
-                                    ...contact,
-                                    phone: event.target.value,
-                                  });
-                                }}
-                              />
+                              <span className="request-field">
+                                <input
+                                  disabled={connection.busy}
+                                  id="request-phone"
+                                  name="request-phone"
+                                  type="tel"
+                                  inputMode="tel"
+                                  autoComplete="tel"
+                                  placeholder={
+                                    locale === "fa"
+                                      ? "۰۹۱۲۱۴۸۹۲۹۳"
+                                      : "09121489293"
+                                  }
+                                  required
+                                  maxLength={30}
+                                  dir="ltr"
+                                  value={contact.phone}
+                                  onChange={(event) => {
+                                    event.target.setCustomValidity("");
+                                    setContact({
+                                      ...contact,
+                                      phone: event.target.value,
+                                    });
+                                  }}
+                                />
+                              </span>
                             </label>
                             <label
                               htmlFor="request-email"
@@ -675,22 +709,25 @@ export function ProjectRequestDialog() {
                               <span>
                                 {copy.email} <small>({copy.optional})</small>
                               </span>
-                              <input
-                                disabled={connection.busy}
-                                id="request-email"
-                                name="request-email"
-                                type="email"
-                                autoComplete="email"
-                                maxLength={connection.limits?.email ?? 254}
-                                dir="ltr"
-                                value={contact.email}
-                                onChange={(event) =>
-                                  setContact({
-                                    ...contact,
-                                    email: event.target.value,
-                                  })
-                                }
-                              />
+                              <span className="request-field">
+                                <input
+                                  disabled={connection.busy}
+                                  id="request-email"
+                                  name="request-email"
+                                  type="email"
+                                  autoComplete="email"
+                                  placeholder="Tacticforyou@gmail.com"
+                                  maxLength={connection.limits?.email ?? 254}
+                                  dir="ltr"
+                                  value={contact.email}
+                                  onChange={(event) =>
+                                    setContact({
+                                      ...contact,
+                                      email: event.target.value,
+                                    })
+                                  }
+                                />
+                              </span>
                             </label>
                           </div>
                           <button
@@ -706,14 +743,32 @@ export function ProjectRequestDialog() {
                           aria-hidden="true"
                         >
                           <Image
-                            src="/images/consultation/contact.svg"
-                            width={346}
-                            height={500}
+                            className="request-contact-logo"
+                            src={
+                              locale === "fa"
+                                ? "/images/landing/wordmark-footer.svg"
+                                : "/images/landing/wordmark-hero-en.svg"
+                            }
+                            width={155}
+                            height={38}
                             alt=""
                             unoptimized
-                            sizes="25vw"
                           />
-                          <p>{copy.tagline}</p>
+                          <Image
+                            className="request-contact-tower"
+                            src="/images/consultation/contact.webp"
+                            width={878}
+                            height={1122}
+                            alt=""
+                            sizes="(max-width:760px) 80vw, 165px"
+                          />
+                          <p>
+                            {copy.tagline
+                              .split(/(بزرگ‌تر)/)
+                              .map((part, i) =>
+                                i % 2 ? <strong key={i}>{part}</strong> : part,
+                              )}
+                          </p>
                         </aside>
                       </div>
                     )}

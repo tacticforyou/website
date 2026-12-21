@@ -4,6 +4,7 @@ import { DetailHero } from "@/app/_landing/components/collection";
 import { StudioLockup } from "@/app/_landing/components/studio-wordmark";
 import { ServiceCards } from "@/app/_landing/sections/services";
 import { ConsultationLink } from "@/app/_landing/components/actions";
+import { Art } from "@/app/_landing/components/art";
 import { Contents } from "../_components/contents";
 import { portfolioProjects } from "@/app/_landing/portfolio-projects";
 import type { Metadata } from "next";
@@ -89,11 +90,18 @@ async function ArticleDetails({ article }: { article: Article }) {
           </div>
           <aside>
             <div className="sidebar-panel mb-14 text-center">
-              <div className="mx-auto w-3/4 max-w-56">
+              <div className="article-lockup relative mx-auto w-[58%] max-w-52 translate-x-[30%]">
                 <StudioLockup />
+                <Art
+                  name="spark.webp"
+                  className="absolute -top-[110%] -left-[86%] aspect-[188/155] w-[93%]"
+                />
               </div>
               <h2 className="sr-only">{blog.outro}</h2>
-              <p className="studio-text my-5">{blog.outroDescription}</p>
+              <p className="studio-text article-invite mt-9 mb-[calc(47*var(--u))] text-start">
+                {blog.outroDescription}{" "}
+                {fa && <strong>چه مسیری منطقی‌تر است.</strong>}
+              </p>
               <ConsultationLink />
             </div>
             <div className="article-resources">
@@ -116,7 +124,7 @@ async function ArticleDetails({ article }: { article: Article }) {
                     width={p.image.width}
                     height={p.image.height}
                     alt={p.alt}
-                    className="rounded-2xl p-4"
+                    className="aspect-4/3 w-full rounded-2xl object-cover p-4"
                     style={{ background: p.color }}
                     sizes="220px"
                   />
@@ -150,6 +158,7 @@ async function ArticleDetails({ article }: { article: Article }) {
     </>
   );
 }
+// Keep the previous page visible until the complete prefetched detail is ready.
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
   const article = await getArticleBySlug(slug);

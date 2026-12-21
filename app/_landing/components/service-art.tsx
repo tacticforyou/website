@@ -1,3 +1,4 @@
+import { FloatingBadge } from "./hero-brand-card";
 import { Art, Portrait } from "./art";
 import type { ServiceKey } from "@/lib/services";
 
@@ -45,14 +46,7 @@ export function SocialPost({ hero = false }: { hero?: boolean }) {
           eager={hero}
           sizes="260px"
         />
-        {hero && (
-          <Art
-            name="hero-brand-badge.svg"
-            className="post-mark"
-            sizes="160px"
-            eager
-          />
-        )}
+        {hero && <FloatingBadge className="post-mark" eager />}
       </span>
     </span>
   );

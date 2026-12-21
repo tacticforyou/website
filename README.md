@@ -11,7 +11,9 @@ Copy `.env.example` to `.env.local` if a local environment file does not exist. 
 
 Use `npm run dev:fa` or `npm run dev:en` to start just one language. The launcher sets `SITE_LOCALE` and an empty `SITE_URL` per process without changing environment files. Other environment settings still load normally. Next.js uses `.next-fa/` and `.next-en/` for separate development output and retains `.next/` for production builds. The dev directories are excluded from Git and Docker build contexts.
 
-Visit [the Persian sample project](http://localhost:3100/projects/sample-project) or [its English translation](http://localhost:3101/projects/sample-project) to see the Markdown-backed route. [The sample file](content/projects/sample-project.md) shows the front matter and body format. Entries with `status: draft` stay out of public pages and the sitemap.
+Visit [Social Puppy in Persian](http://localhost:3100/projects/social-puppy) or [the English case study](http://localhost:3101/projects/social-puppy). The [draft example](content/projects/sample-project.md) documents the format and stays outside the public routes and sitemap.
+
+Edit the services, questions, testimonials and featured projects in [Persian](content/landing/fa.md) and [English](content/landing/en.md). Use YAML front matter. Each featured project points to one shared illustration by its stable `art` key. The server adapter in `lib/content/landing.ts` validates the selected language. Run `npm run test:content` to check both files and restart local previews after editing Markdown.
 
 ## Languages and deployments
 

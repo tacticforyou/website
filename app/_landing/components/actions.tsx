@@ -30,7 +30,7 @@ export function StudioButton({
           ? "font-medium"
           : tone === "outline"
             ? "font-bold"
-            : "font-semibold")
+            : "font-medium")
       }
       href={href}
     >

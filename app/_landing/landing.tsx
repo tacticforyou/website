@@ -16,16 +16,19 @@ import { Testimonials } from "./sections/testimonials";
 import { ProjectRequestDialog } from "./project-request-dialog";
 import "./landing.css";
 
+import type { ServiceKey } from "@/lib/services";
 import type { ReactNode } from "react";
 import { NextStep, Team, Difference } from "./sections/studio";
 export function StudioPage({
   children,
   showServices = false,
   questions,
+  service,
 }: {
   children: ReactNode;
   showServices?: boolean;
   questions?: Questions;
+  service?: ServiceKey;
 }) {
   return (
     <PortfolioThemeProvider>
@@ -38,7 +41,7 @@ export function StudioPage({
           {children}
           {showServices && <Services />}
           <Faq questions={questions} />
-          <NextStep />
+          <NextStep service={service} />
         </main>
         <Footer />
         <QuickAccessMenu />

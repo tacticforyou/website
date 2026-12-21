@@ -1,3 +1,4 @@
+import { FloatingBadge } from "./hero-brand-card";
 import { siteLocale } from "@/lib/i18n/server";
 import { Art, Portrait } from "./art";
 import { Billboard, SocialPost, StoryPhone } from "./service-art";
@@ -39,7 +40,7 @@ export const scenes = {
   brand: {
     hero: ["billboard", "display", "stickers", "shared-web-phone", "spark"],
     cards: [
-      ["brand-symbols.svg", "hero-brand-badge.svg"],
+      ["brand-symbols.svg", "badge-outline.svg", "floating-badge"],
       ["palette", "wordmark-footer.svg"],
       ["cone", "lock", "marker"],
       ["billboard", "display", "stickers", "shared-web-phone"],
@@ -47,7 +48,7 @@ export const scenes = {
     detail: ["identities"],
   },
   ai: {
-    hero: ["face", "ai-orbit.svg", "brain", "hero-brand-badge.svg"],
+    hero: ["face", "ai-orbit.svg", "brain", "floating-badge"],
     cards: [
       ["posters", "deer", "paint"],
       ["frames", "film", "scene"],
@@ -68,6 +69,14 @@ export function Illustration({
     <div className="scene" data-scene={layers[0]} aria-hidden="true" dir="ltr">
       {layers.map((layer) => {
         switch (layer) {
+          case "floating-badge":
+            return (
+              <FloatingBadge
+                className="piece hero-brand-badge"
+                key={layer}
+                eager={hero}
+              />
+            );
           case "billboard":
             return (
               <Billboard
@@ -149,7 +158,13 @@ export function Illustration({
             return (
               <div key={layer} className="scene-chips traffic">
                 <span>
-                  {layer === "traffic" ? "+2M" : "12K"}
+                  {layer === "traffic"
+                    ? fa
+                      ? "+۲M"
+                      : "+2M"
+                    : fa
+                      ? "۱۲K"
+                      : "12K"}
                   <small>
                     {layer === "traffic"
                       ? fa
@@ -162,7 +177,8 @@ export function Illustration({
                 </span>
                 {layer === "traffic" ? (
                   <span>
-                    +30K<small>{fa ? "درآمد این ماه" : "Monthly income"}</small>
+                    {fa ? "+۳۰K" : "+30K"}
+                    <small>{fa ? "درآمد این ماه" : "Monthly income"}</small>
                   </span>
                 ) : (
                   <span>

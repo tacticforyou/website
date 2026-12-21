@@ -6,7 +6,7 @@ import { siteLocale } from "@/lib/i18n/server";
 import { ArticleDate } from "./article-meta";
 import { CollectionGrid } from "@/app/_landing/components/collection-grid";
 import { Gallery } from "@/app/_landing/components/gallery";
-import { blog } from "@/app/_landing/server-copy";
+import { blog, serviceTitles } from "@/app/_landing/server-copy";
 
 export function ArticleList({
   articles,
@@ -21,6 +21,7 @@ export function ArticleList({
       className="story-card group"
       key={article.slug}
       href={articlePath(article.slug)}
+      prefetch={true}
     >
       {article.coverImage && (
         <div className="overflow-hidden rounded-(--studio-radius)">
@@ -37,7 +38,7 @@ export function ArticleList({
           <span>{article.category}</span>
           <ArticleDate date={article.publishedAt} />
         </div>
-        <Heading className="text-xl leading-snug font-bold group-hover:text-studio-focus">
+        <Heading className="text-[clamp(1.2rem,1.3vw,1.5rem)] leading-snug font-bold group-hover:text-studio-focus">
           {article.title}
         </Heading>
         <p className="studio-text mt-2 line-clamp-2">{article.description}</p>
@@ -51,6 +52,7 @@ export function ArticleList({
     <Gallery label={blog.next}>{cards}</Gallery>
   ) : (
     <CollectionGrid
+      serviceTitles={serviceTitles}
       articles
       items={articles.map((article, index) => ({
         key: article.slug,

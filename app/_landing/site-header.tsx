@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ui } from "./server-copy";
+import { ui, serviceTitles } from "./server-copy";
 import { ConsultationLink } from "./components/actions";
 import { Art, Portrait } from "./components/art";
 import { HeroWaterBackground } from "./components/hero-water-background";
@@ -22,6 +22,7 @@ export function SiteHeader({ path = "/" }: { path?: string }) {
         />
       </Link>
       <HeaderMenu
+        serviceTitles={serviceTitles}
         chevron={
           <Art
             className="studio-nav-chevron"

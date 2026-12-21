@@ -156,6 +156,16 @@
     content: "";
   }
 
+  @media (min-width: 761px) {
+    /* Paint the original shadow beyond the button without enlarging the dialog scroll area. */
+    .request-navigation .studio-project-arrow::after {
+      inset: 0;
+      border-image: url("/images/landing/shadow-round.png") 0 fill / 0 /
+        calc(230 * var(--rq));
+      background: none;
+    }
+  }
+
   .studio-button {
     --studio-button-color: transparent;
     border-color: transparent;
@@ -249,6 +259,7 @@
 
   .studio-button-sage {
     --studio-button-color: var(--color-studio-sage);
+    background-image: linear-gradient(#bccaa380, transparent);
   }
 
   .studio-button-sage::before {

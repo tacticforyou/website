@@ -25,7 +25,9 @@
     inset: 5% 9% 0 16%;
     border-radius: 19% 18% 0 0 / 15% 16% 0 0;
     transform: skewY(2deg);
-    background: var(--glass, #fff);
+    background:
+      linear-gradient(180deg, #949f80, transparent var(--screen-fade, 26%)),
+      var(--glass, #fff);
   }
   .story-phone .studio-art {
     position: absolute;
@@ -39,7 +41,8 @@
   :is(.part-post, .social-post) {
     border-radius: 8% / 6%;
     overflow: clip;
-    background: var(--glass, #fff);
+    background:
+      linear-gradient(175deg, #949f80, transparent 26%), var(--glass, #fff);
   }
   .post-frame {
     filter: var(--ink-filter, none);

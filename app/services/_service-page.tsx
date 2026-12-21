@@ -1,5 +1,4 @@
-import { notFound } from "next/navigation";
-import { serviceKeys, servicePath, type ServiceKey } from "@/lib/services";
+import { servicePath, type ServiceKey } from "@/lib/services";
 import { pageMetadata } from "@/lib/metadata";
 import { siteLocale } from "@/lib/i18n/server";
 import { StudioPage } from "@/app/_landing/landing";
@@ -24,15 +23,7 @@ import { serviceEn } from "@/app/_landing/service-en";
 
 const fa = siteLocale === "fa";
 const catalog = fa ? serviceFa : serviceEn;
-type Props = { params: Promise<{ service: string }> };
-export function generateStaticParams() {
-  return serviceKeys.map((service) => ({ service }));
-}
-function getKey(service: string) {
-  return serviceKeys.find((key) => service === key) ?? notFound();
-}
-export async function generateMetadata({ params }: Props) {
-  const service = getKey((await params).service);
+export function serviceMetadata(service: ServiceKey) {
   return pageMetadata({
     title: services[service].title,
     absoluteTitle: false,
@@ -67,7 +58,9 @@ function ServiceHero({ service }: { service: ServiceKey }) {
           <strong>
             {emphasis}
             <Art
-              name="tagline-hero-brush.svg"
+              name={
+                service === "ai" ? "ai-underline.svg" : "tagline-hero-brush.svg"
+              }
               className="studio-tagline-underline"
             />
           </strong>
@@ -97,12 +90,12 @@ function ServiceHero({ service }: { service: ServiceKey }) {
                   +
                 </span>
                 <b dir="ltr">
-                  {service === "web" && "+"}
+                  {service === "web" && <span>+</span>}
                   {Number(value).toLocaleString(
                     fa && service === "web" ? "fa" : "en",
                     {
                       notation: Number(value) >= 10000 ? "compact" : "standard",
-                      useGrouping: false,
+                      useGrouping: true,
                     },
                   )}
                 </b>
@@ -117,12 +110,11 @@ function ServiceHero({ service }: { service: ServiceKey }) {
   );
 }
 
-export default async function ServicePage({ params }: Props) {
-  const service = getKey((await params).service);
+export function ServicePage({ service }: { service: ServiceKey }) {
   const copy = catalog[service],
     scene = scenes[service];
   return (
-    <StudioPage questions={copy.questions}>
+    <StudioPage questions={copy.questions} service={service}>
       <ServiceHero service={service} />
       <section className="studio-shell service-intro-section">
         <SectionHeading id="purpose" stars {...copy.intro} />
@@ -156,7 +148,10 @@ export default async function ServicePage({ params }: Props) {
                 "Why this matters"
               )}
             </h3>
-            <p className="studio-text mt-10">{copy.why}</p>
+            <p className="studio-text mt-10">
+              {fa && <strong>در تاکتیک </strong>}
+              {copy.why}
+            </p>
           </div>
         </div>
       </section>
@@ -238,7 +233,10 @@ export default async function ServicePage({ params }: Props) {
               {["Performance", "SEO", "Accessibility"].map((item, i) => (
                 <div key={item}>
                   <span>{[98, 100, 95][i]}</span>
-                  {item}
+                  <strong className="score-caption">
+                    {fa && <bdi>{["عملکرد", "سئو", "دسترس‌پذیری"][i]}</bdi>}
+                    {item}
+                  </strong>
                 </div>
               ))}
               <small>

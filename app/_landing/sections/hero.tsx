@@ -89,7 +89,8 @@ export function Hero() {
               <>
                 <span className="brand-scene">
                   <Art
-                    name="brand-symbols.svg"
+                    name="brand-symbols.svg#home"
+                    unoptimized
                     className="brand-symbols"
                     sizes="552px"
                     eager
@@ -107,13 +108,6 @@ export function Hero() {
                   eager
                 />
               </>
-            }
-            badge={
-              <Art
-                name="hero-brand-badge.svg"
-                className="absolute inset-0"
-                eager
-              />
             }
           >
             <ServiceCopy service="brand" />

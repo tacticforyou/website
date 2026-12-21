@@ -22,6 +22,14 @@ async function open(url, locale, initData = "signed-test-data", options = {}) {
   let destination;
   const bodies = [];
   const notices = [];
+  const webApp = options.webApp ?? {
+    initData,
+    platform: "android",
+    version: "9.0",
+    isFullscreen: false,
+    ready() {},
+    onEvent() {},
+  };
   location.replace = (href) => {
     destination = new URL(href);
   };
@@ -39,17 +47,16 @@ async function open(url, locale, initData = "signed-test-data", options = {}) {
     window: {
       [platform === "bale" ? "Bale" : "Telegram"]: options.offlineSDK
         ? undefined
-        : {
-            WebApp: {
-              initData,
-              platform: "android",
-              version: "9.0",
-              ready() {},
-            },
-          },
+        : { WebApp: webApp },
     },
     document: {
-      documentElement: { lang: "en" },
+      documentElement: {
+        lang: "en",
+        toggleAttribute(name, enabled) {
+          if (enabled) options.attributes?.add(name);
+          else options.attributes?.delete(name);
+        },
+      },
       body: {
         hasAttribute: () => !!options.splash,
         appendChild: (node) => notices.push(node.textContent),
@@ -80,6 +87,36 @@ async function open(url, locale, initData = "signed-test-data", options = {}) {
   await setImmediate();
   return { destination, bodies, notices };
 }
+
+test("Telegram uses the Android fullscreen inset only until the SDK supplies a safe area", async () => {
+  const events = new Map();
+  const attributes = new Set();
+  const webApp = {
+    initData: "launch-data",
+    platform: "android",
+    version: "9.0",
+    isFullscreen: true,
+    contentSafeAreaInset: { top: 0 },
+    ready() {},
+    onEvent(name, listener) {
+      events.set(name, listener);
+    },
+  };
+  await open(entry, "fa", webApp.initData, { attributes, webApp });
+  assert.deepEqual(
+    attributes,
+    new Set([
+      "data-telegram-fullscreen",
+      "data-telegram-fullscreen-inset-fallback",
+    ]),
+  );
+  webApp.contentSafeAreaInset.top = 24;
+  events.get("contentSafeAreaChanged")();
+  assert.deepEqual(attributes, new Set(["data-telegram-fullscreen"]));
+  webApp.isFullscreen = false;
+  events.get("fullscreenChanged")();
+  assert.equal(attributes.size, 0);
+});
 
 test("profile launch stays on the matching site and switches once for another language", async () => {
   assert.deepEqual(await open(entry, "fa"), {

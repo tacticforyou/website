@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getPublishedProjects } from "@/lib/content/projects";
 import { siteLocale } from "@/lib/i18n/server";
-import { seo } from "../_landing/server-copy";
+import { seo, serviceTitles } from "../_landing/server-copy";
 import { pageMetadata } from "@/lib/metadata";
 import { CollectionHero } from "../_landing/components/collection";
 import { ConsultationLink } from "../_landing/components/actions";
@@ -38,7 +38,7 @@ export default async function ProjectsPage() {
             : "Filter by service to find work that matches your business needs."
         }
       />
-      <CollectionGrid items={items} />
+      <CollectionGrid serviceTitles={serviceTitles} items={items} />
       <div className="studio-shell collection-lead">
         <ConsultationLink />
         <p>

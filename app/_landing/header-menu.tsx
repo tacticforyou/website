@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { navigationPath, servicePath } from "@/lib/services";
+import { type ServiceKey, navigationPath, servicePath } from "@/lib/services";
 import { useCopy } from "./use-copy";
 import { HoverNavigationLink } from "./components/hover-navigation-link";
 
@@ -11,11 +11,13 @@ const navLinkClassName =
 export function HeaderMenu({
   children,
   chevron,
+  serviceTitles,
 }: {
   children: ReactNode;
   chevron: ReactNode;
+  serviceTitles: Record<ServiceKey, string>;
 }) {
-  const { navigation, services, ui } = useCopy();
+  const { navigation, ui } = useCopy();
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const panelId = useId();
@@ -149,7 +151,7 @@ export function HeaderMenu({
                     data-open={servicesOpen}
                     inert={!servicesOpen}
                   >
-                    {Object.entries(services).map(([key, { title }]) => (
+                    {Object.entries(serviceTitles).map(([key, title]) => (
                       <li key={key}>
                         <HoverNavigationLink
                           className={

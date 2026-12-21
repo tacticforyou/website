@@ -14,7 +14,11 @@ export function projectCards(projects: Project[], eager = false) {
       key: p.slug,
       categories: p.services ?? [],
       card: (
-        <Link href={projectPath(p.slug)} className="project-tile">
+        <Link
+          href={projectPath(p.slug)}
+          prefetch={true}
+          className="project-tile"
+        >
           <Image
             loading={eager && i < 2 ? "eager" : "lazy"}
             {...p.coverImage}
@@ -26,9 +30,7 @@ export function projectCards(projects: Project[], eager = false) {
     })),
     ...portfolioProjects.map((p, i) => ({
       key: p.name,
-      categories: (p.name === "Prevaisor"
-        ? ["brand", "web"]
-        : ["brand"]) as ServiceKey[],
+      categories: p.categories,
       card: (
         <figure className="project-tile" style={{ backgroundColor: p.color }}>
           <Image
@@ -77,9 +79,9 @@ export function ProjectRails({
           );
           if (!entries.length) return null;
           return (
-            <div key={key ?? "related"} className="mt-14">
+            <div key={key ?? "related"} className="project-rail">
               {key && (
-                <h3 className="studio-subtitle mb-7">{services[key].title}</h3>
+                <h3 className="studio-subtitle">{services[key].title}</h3>
               )}
               <Gallery label={key ? services[key].title : title}>
                 {entries.map((item) => (

@@ -6,9 +6,10 @@ The source design was inspected and exported without modification.
 - `web.svg`: node 4294967593
 - `brand.svg`: node 4294967621
 - `ai.svg`: node 4294967605
-- `contact.svg`: nodes 4294968204 and 4294968205
+- `contact.webp` is the embedded tower from the contact artwork (nodes 4294968204 and 4294968205). Both layouts share it with the landing page wordmarks.
+- `watch-ring.svg` is the active users badge from Main Pages, node 19418.
 - `success-art.webp`: native PNG export of node 4294968226, encoded as WebP
-- `success-marks.webp`: native PNG export of node 4294968231, encoded as WebP
+- The confirmation uses the shared `/images/landing/process-stars.webp` artwork.
 - `success.svg`: node 4294968240
 - `hover-wave.svg`: node 4294967674 (dialog hover curve, including its original shadow)
 - `option-wave.svg`: node 4294967935 (option hover curve, including its original shadow)

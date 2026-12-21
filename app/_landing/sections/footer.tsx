@@ -173,7 +173,7 @@ export function Footer() {
         <div className="studio-tablet:col-span-4 studio-tablet:row-start-3 studio-tablet:mt-4 studio-tablet:w-[calc(50%+0.75rem+193*var(--u))] studio-tablet:justify-self-start studio-tablet:[&_.studio-button]:min-h-11 studio-tablet:[&_.studio-button]:min-w-0 studio-tablet:[&_.studio-button]:flex-1 studio-tablet:[&_.studio-button]:px-2 studio-tablet:[&>div]:mx-auto studio-tablet:[&>div]:w-full studio-tablet:[&>div]:max-w-80">
           <Link
             href="/"
-            className="mx-auto mt-[calc(46*var(--u))] mb-[calc(47*var(--u))] block w-[calc(394*var(--u))] max-w-full studio-tablet:mt-0 studio-tablet:mb-6"
+            className="mx-auto mt-[calc(46*var(--u))] mb-[calc(33*var(--u))] block w-[calc(438*var(--u))] max-w-full studio-tablet:mt-0 studio-tablet:mb-6"
           >
             <StudioLockup />
           </Link>

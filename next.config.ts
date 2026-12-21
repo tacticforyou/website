@@ -61,6 +61,7 @@ export default function configure(phase: string): NextConfig {
       qualities: [75, imageQuality],
     },
     outputFileTracingIncludes: {
+      "/*": ["./content/landing/*.md"],
       "/": ["./content/projects/**/*.md"],
       "/projects": ["./content/projects/**/*.md"],
       "/projects/*": ["./content/projects/**/*.md"],

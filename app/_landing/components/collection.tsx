@@ -20,7 +20,7 @@ export function CollectionHero({
   children?: ReactNode;
 }) {
   return (
-    <div id="top" className="studio-band collection-hero">
+    <div id="top" data-section={path} className="studio-band collection-hero">
       <WaterBackground className="collection-water" />
       <SiteHeader path={path} />
       <div className="collection-intro">

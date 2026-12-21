@@ -1,13 +1,9 @@
-import { projectAlts } from "./server-copy";
+import { featured } from "./server-copy";
 import { projectArtwork } from "./project-artwork-data";
 import type { PortfolioProject } from "./portfolio-project";
 
-export const portfolioProjects: readonly [
-  PortfolioProject,
-  ...PortfolioProject[],
-] = [
-  {
-    name: "Prevaisor",
+const artwork = {
+  prevaisor: {
     scene: projectArtwork.prevaisor,
     logo: {
       asset: "logo-previsore.svg",
@@ -21,11 +17,9 @@ export const portfolioProjects: readonly [
       height: 1092,
       cardBounds: [0, 1, 1387, 1092],
     },
-    alt: projectAlts["Prevaisor"],
     color: "#A0CDF7",
   },
-  {
-    name: "Doshi",
+  doshi: {
     scene: projectArtwork.doshi,
     logo: { asset: "logo-doshi.svg", width: 271, height: 57, symbolWidth: 66 },
     image: {
@@ -34,11 +28,9 @@ export const portfolioProjects: readonly [
       height: 2217,
       cardBounds: [150, 0, 2969, 2217],
     },
-    alt: projectAlts["Doshi"],
     color: "#D4B7AA",
   },
-  {
-    name: "Radian Robots",
+  radian: {
     scene: projectArtwork.radian,
     logo: { asset: "logo-radian.svg", width: 276, height: 62, symbolWidth: 41 },
     image: {
@@ -47,11 +39,9 @@ export const portfolioProjects: readonly [
       height: 2625,
       cardBounds: [0, 76, 3232, 2625],
     },
-    alt: projectAlts["Radian Robots"],
     color: "#A8CFAD",
   },
-  {
-    name: "Uninect",
+  uninect: {
     scene: projectArtwork.uninect,
     logo: {
       asset: "logo-uninect.svg",
@@ -70,11 +60,9 @@ export const portfolioProjects: readonly [
         projectArtwork.uninect.poster.height,
       ],
     },
-    alt: projectAlts["Uninect"],
     color: "#A7E7DD",
   },
-  {
-    name: "Collision Centers",
+  north: {
     scene: projectArtwork.north,
     logo: { asset: "logo-north.svg", width: 281, height: 52, symbolWidth: 52 },
     image: {
@@ -83,11 +71,9 @@ export const portfolioProjects: readonly [
       height: 2217,
       cardBounds: [88, 0, 2912, 2217],
     },
-    alt: projectAlts["Collision Centers"],
     color: "#F1D88D",
   },
-  {
-    name: "Milan",
+  milan: {
     scene: projectArtwork.milan,
     logo: { asset: "logo-milan.svg", width: 206, height: 60, symbolWidth: 60 },
     image: {
@@ -96,11 +82,9 @@ export const portfolioProjects: readonly [
       height: 544,
       cardBounds: [51, 22, 716, 544],
     },
-    alt: projectAlts["Milan"],
     color: "#C8CBD1",
   },
-  {
-    name: "Puressis",
+  puressis: {
     scene: projectArtwork.puressis,
     logo: {
       asset: "logo-puressis.svg",
@@ -114,7 +98,13 @@ export const portfolioProjects: readonly [
       height: 492,
       cardBounds: [39, 0, 712, 492],
     },
-    alt: projectAlts["Puressis"],
     color: "#C9D3BE",
   },
-] as const;
+} as const satisfies Record<
+  (typeof featured)[number]["art"],
+  Omit<PortfolioProject, "name" | "alt">
+>;
+export const portfolioProjects = featured.map(({ art, ...project }) => ({
+  ...project,
+  ...artwork[art],
+}));

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCopy } from "../use-copy";
 
 import {
@@ -71,11 +72,29 @@ function badgeTilt(
 export function HeroBrandCard({
   children,
   art,
-  badge,
 }: {
   children: ReactNode;
   art: ReactNode;
-  badge: ReactNode;
+}) {
+  return (
+    <article className="studio-hero-card studio-hero-brand">
+      {children}
+      <span className="studio-directional-scene" dir="rtl">
+        {art}
+        <FloatingBadge className="studio-hero-brand-art" interactive eager />
+      </span>
+    </article>
+  );
+}
+
+export function FloatingBadge({
+  className,
+  interactive = false,
+  eager = false,
+}: {
+  className: string;
+  interactive?: boolean;
+  eager?: boolean;
 }) {
   const { ui } = useCopy();
   const mirrored = false;
@@ -94,11 +113,7 @@ export function HeroBrandCard({
     [],
   );
 
-  function tilt({
-    pointerType,
-    clientX,
-    clientY,
-  }: PointerEvent<HTMLButtonElement>) {
+  function tilt({ pointerType, clientX, clientY }: PointerEvent<HTMLElement>) {
     if (pointerType !== "mouse" || window.matchMedia(reducedMotion).matches)
       return;
 
@@ -130,7 +145,7 @@ export function HeroBrandCard({
     pose.current?.style.removeProperty("--brand-badge-lighting");
   }
 
-  function dip({ detail, clientX, clientY }: MouseEvent<HTMLButtonElement>) {
+  function dip({ detail, clientX, clientY }: MouseEvent<HTMLElement>) {
     const badgeImpact = impact.current;
     const badgeSurface = surface.current;
     const badgeMotion = motion.current;
@@ -196,43 +211,53 @@ export function HeroBrandCard({
     };
   }
 
+  const gestures = {
+    className: "studio-hero-brand-trigger absolute rounded-full",
+    onPointerMove: tilt,
+    onPointerLeave: settle,
+    onPointerCancel: settle,
+  };
   return (
-    <article className="studio-hero-card studio-hero-brand">
-      {children}
-      <span className="studio-directional-scene" dir="rtl">
-        {art}
+    <span
+      ref={motion}
+      className={"studio-hero-brand-motion " + className}
+      style={badgeCamera}
+    >
+      <span
+        ref={pose}
+        className="studio-hero-brand-pose absolute inset-0"
+        aria-hidden="true"
+      >
         <span
-          ref={motion}
-          className="studio-hero-brand-art studio-hero-brand-motion"
-          style={badgeCamera}
+          ref={impact}
+          className="studio-hero-brand-impact absolute inset-0"
         >
-          <span
-            ref={pose}
-            className="studio-hero-brand-pose absolute inset-0"
-            aria-hidden="true"
-          >
-            <span
-              ref={impact}
-              className="studio-hero-brand-impact absolute inset-0"
-            >
-              <span className="studio-hero-brand-face absolute inset-0">
-                {badge}
-              </span>
+          <span className="studio-hero-brand-face absolute inset-0">
+            <span className="absolute inset-0">
+              <Image
+                src="/images/landing/hero-brand-badge.svg"
+                fill
+                alt=""
+                unoptimized
+                loading={eager ? "eager" : "lazy"}
+                className="object-contain"
+              />
             </span>
-          </span>
-          <span ref={surface} className="studio-hero-brand-surface absolute">
-            <button
-              type="button"
-              aria-label={ui.moveBadge}
-              className="studio-hero-brand-trigger absolute cursor-pointer rounded-full"
-              onPointerMove={tilt}
-              onPointerLeave={settle}
-              onPointerCancel={settle}
-              onClick={dip}
-            />
           </span>
         </span>
       </span>
-    </article>
+      <span ref={surface} className="studio-hero-brand-surface absolute">
+        {interactive ? (
+          <button
+            {...gestures}
+            type="button"
+            aria-label={ui.moveBadge}
+            onClick={dip}
+          />
+        ) : (
+          <span {...gestures} aria-hidden="true" onPointerDown={dip} />
+        )}
+      </span>
+    </span>
   );
 }

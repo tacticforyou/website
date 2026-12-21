@@ -47,6 +47,7 @@ export async function generateMetadata({
   });
 }
 
+// Keep the previous page visible until the complete prefetched detail is ready.
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
@@ -149,13 +150,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </div>
           {project.gallery?.length ? (
             <section>
-              <h2 className="studio-title mb-14">
+              <h2 className="studio-title mb-[calc(99*var(--u))]">
                 {title}
                 <span>
                   {fa ? "ایده‌ای که اجرا شد" : "An idea brought to life"}
                 </span>
               </h2>
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
                 {[project.coverImage, ...project.gallery].map((img) => (
                   <Image
                     className="case-image"

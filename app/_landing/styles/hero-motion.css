@@ -50,24 +50,26 @@
     }
 
     .studio-hero-ai-lights > :nth-child(1) {
-      --symbol-x: 42%;
+      --symbol-x: 13.5%;
+      --symbol-y: 24%;
       --symbol-delay: 770ms;
     }
 
     .studio-hero-ai-lights > :nth-child(2) {
-      --symbol-x: 60%;
+      --symbol-x: 27%;
+      --symbol-y: 34%;
       --symbol-delay: 900ms;
     }
 
     .studio-hero-ai-lights > :nth-child(3) {
-      --symbol-x: 30%;
-      --symbol-y: 42%;
+      --symbol-x: 37%;
+      --symbol-y: 52%;
       --symbol-delay: 1030ms;
     }
 
     .studio-hero-ai-lights > :nth-child(4) {
-      --symbol-x: 72%;
-      --symbol-y: 42%;
+      --symbol-x: 41.5%;
+      --symbol-y: 78%;
       --symbol-delay: 1160ms;
     }
 

@@ -65,6 +65,12 @@ The four-service selector, three-selection hint, progress marks, close control, 
 | Related content             | The article carousel uses other published articles. The project gallery uses available portfolio items. The ordering is an implementation choice.                                                                                                                                           |
 | Cover metadata              | The article template uses its cover for Open Graph, X and BlogPosting when the site origin is configured. Local previews without a site origin omit those URL-dependent tags.                                                                                                               |
 
-## Verification boundary
+## Review and verification
 
-The review used isolated Chrome sessions, the real rendered website, and simulated consultation sessions with catalog copy. No form was submitted or draft cancelled against Hub. The active scope is UI. The deferred checks are tracked in [TODO.md](TODO.md).
+The independent audit lists 137 flags across 160 entries. Some flags repeat across pages or describe earlier versions. I compared the affected components with the reference images and FigCraft geometry, including the shared phone, logo tiles, service illustrations, card textures and consultation layouts. The floating mark and dashed outline retain their position. The tiles behind them use the shared design artwork.
+
+Isolated Chrome sessions covered both languages, mobile widths down to 320 px and desktop widths up to 1625 px. Simulated sessions exercised slow connections, failures and retries. Separate checks submitted both localized forms to an isolated Hub and confirmed the saved records. The public metadata checks were read-only. Link previews were rendered locally from the returned tags. Both languages use the approved image with Persian lettering.
+
+### Navigation
+
+The four service URLs use explicit route files and one shared page component. Article and project detail routes still use slugs. Next.js can show a development insight about URL data outside Suspense on these routes. A null fallback introduced blank frames during navigation, so the detail links prefetch their destinations and the current page stays visible during the switch. No frames without a heading were observed in the sampled article and case study transitions. When adding another detail template, Codex should repeat the slow navigation check from its listing and confirm that the previous heading stays visible until the new one appears.

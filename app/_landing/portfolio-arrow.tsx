@@ -144,7 +144,7 @@ export function PortfolioArrow({
       className={
         step
           ? "request-arrow-slot request-slot-" + step
-          : "studio-project-arrow-slot aspect-square w-[calc(138*var(--u))] -translate-y-[calc(19*var(--u))] studio-mobile:w-full studio-mobile:translate-none " +
+          : "studio-project-arrow-slot aspect-square w-[calc(138*var(--u))] studio-mobile:w-full " +
             (direction === "right"
               ? "justify-self-start max-[600px]:col-start-1 max-[600px]:row-start-2"
               : "justify-self-end max-[600px]:col-start-3 max-[600px]:row-start-2")

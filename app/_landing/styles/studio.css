@@ -52,7 +52,7 @@
   .paper-texture {
     z-index: -1;
     mask: var(--line-art) 25% 30% / cover no-repeat;
-    background: #ffffff22;
+    background: #ffffff55;
   }
   .paper-texture {
     background: #ffffff20;
@@ -64,8 +64,8 @@
     filter: brightness(1.2);
   }
   .studio-hero-background {
-    --hero-gradient-upper: #eff0eb;
-    --hero-gradient-lower: #d3d6c7;
+    --hero-gradient-upper: #fafbf9;
+    --hero-gradient-lower: #dee1d5;
     --hero-mask-end: 54%;
   }
   .studio-title {
@@ -116,25 +116,100 @@
     background: #fff8;
     position: relative;
   }
+
+  /* Keep the stripe layer behind text and cut out the translucent arch. */
+  .studio-pill:not([aria-pressed]),
+  .request-submit,
+  .studio-nav-brand,
+  .studio-button {
+    position: relative;
+    isolation: isolate;
+    --arch-width: calc(94 * var(--u));
+  }
+  .studio-landing {
+    --control-texture: var(--line-art) 42% 42% / min(295%, 570px) auto no-repeat;
+    --control-arch: url(/images/landing/button-wave-sage.svg) center -43.5px /
+      177px 95px no-repeat;
+  }
+  .request-submit,
+  .request-navigation .request-nav {
+    --arch-width: 94px;
+  }
+  .studio-pill:not([aria-pressed])::after,
+  .request-submit::after,
   .studio-nav-brand::before,
   .studio-button::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: -2;
     border-radius: inherit;
-    mask: var(--line-art) 50% 35%/200% auto no-repeat;
-    background: #fff3;
+    mask:
+      var(--control-texture),
+      url(/images/landing/edge-wave.svg) center bottom / var(--arch-width) auto
+        no-repeat;
+    mask-composite: subtract;
+    background: #ffffff24;
     pointer-events: none;
   }
   .studio-nav-brand::before,
-  .studio-button-outline::after {
-    background: #949f8024;
+  .studio-button-outline::after,
+  .studio-pill:not([aria-pressed])::after {
+    background: #949f8050;
+  }
+  .studio-pill:not([aria-pressed]) {
+    font-weight: 700;
+  }
+  .sidebar-panel .studio-pill::before,
+  .request-submit::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 12px;
+    pointer-events: none;
+    background: var(--control-arch);
+    z-index: -1;
+  }
+  @media (max-width: 760px) {
+    .request-navigation .request-nav {
+      isolation: isolate;
+    }
+    .request-navigation .request-nav::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+      background: #ffffff30;
+      mask:
+        var(--control-texture),
+        url(/images/landing/edge-wave.svg) center bottom / var(--arch-width)
+          auto no-repeat;
+      mask-composite: subtract;
+    }
+    .request-navigation .request-back::before {
+      background: #949f8040;
+    }
+    .request-navigation .request-nav::after {
+      display: block;
+      inset: auto 0 0;
+      height: 12px;
+      z-index: -1;
+      background: var(--control-arch);
+    }
+    .request-navigation .request-back::after {
+      background-image: url(/images/landing/button-wave-outline.svg);
+    }
+  }
+  :is(.compare-grid, .project-decisions) .paper-card {
+    border-color: #f5f6f2;
   }
   .studio-button-outline {
-    border-color: #949f80b3;
+    border-color: #949f80;
+    color: #788563;
   }
   .studio-button:not(:hover, :focus-visible) .studio-button-glint {
-    opacity: 0.14;
+    opacity: 0.96;
   }
   .studio-button-outline .studio-button-glint {
     opacity: 0;
@@ -222,14 +297,16 @@
   .main-cards .studio-hero-card {
     border: 1px solid #ffffff80;
     border-radius: var(--studio-radius);
-    box-shadow: var(--studio-shadow);
     min-width: 0;
   }
-  .main-cards .studio-hero-web .studio-phone-art img {
-    filter: sepia(0.7) saturate(0.8) hue-rotate(35deg) brightness(1.15);
-  }
   .main-cards .studio-hero-web .studio-phone-art {
-    margin-block-start: calc(var(--phone-gap) - 25%);
+    width: 115.03%;
+    left: 19.63%;
+    aspect-ratio: 375/633;
+    margin-block-start: calc(var(--phone-gap) - 14.42%);
+  }
+  .main-cards .studio-hero-web .studio-phone-art img {
+    filter: none;
   }
   .main-cards .studio-service-copy,
   .main-cards .studio-hero-ai .studio-service-copy {
@@ -263,22 +340,14 @@
     aspect-ratio: 460.008 / 361;
     margin: 0;
   }
-  .main-cards .studio-hero-brand-face::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    mask: url(/images/landing/hero-brand-badge.svg) center / contain no-repeat;
-    background: linear-gradient(165deg, #e1f1b895, transparent 41%);
-  }
   .main-cards .studio-hero-brand-motion {
     z-index: 3;
   }
   .main-middle .studio-hero-card {
     overflow: hidden;
     background:
-      radial-gradient(ellipse at 90% 15%, #e1e4da, transparent 40%),
-      linear-gradient(133deg, #fff, #f8f8f5);
+      radial-gradient(ellipse 76% 160% at 87% 0%, #d9dece, transparent 78%),
+      linear-gradient(133deg, #f5f6f2, #edeee9);
     color: var(--color-studio-ink);
   }
   .main-middle .studio-service-copy a {
@@ -288,12 +357,29 @@
     justify-content: flex-start;
     text-align: right;
   }
+  /* The 540px texture has a different crop on each 358px card. */
+  .main-middle .hero-content::after {
+    mask: var(--line-art) 67.58% top / 150.84% auto no-repeat;
+    background: white;
+  }
+  .main-middle .studio-hero-ai::after {
+    mask: var(--line-art) 21.43% 20.51% / 150.84% auto no-repeat;
+    background: rgb(255 255 255 / 30%);
+  }
+  .main-middle .studio-service-copy h3 {
+    font-weight: 600;
+  }
+  @media (min-width: 761px) {
+    .main-middle .hero-content .studio-service-copy a {
+      padding-top: 3%;
+    }
+  }
   .main-middle .content-phone {
+    --screen-fade: 41.5%;
     position: absolute;
-
     width: 55%;
     left: 7%;
-    top: 20%;
+    top: 21.2%;
   }
   .brand-scene {
     position: absolute;
@@ -307,12 +393,11 @@
     color: #464d39;
     background:
       url(/images/landing/brand-tick.svg) 103% 113% / 122.6% auto no-repeat,
+      radial-gradient(ellipse at 18% 71%, #cdd4bd, transparent 60%),
       linear-gradient(50deg, #e1e4da, white 72%);
   }
   .main-middle .studio-hero-ai {
-    background:
-      linear-gradient(-38deg, #5c674638 28%, transparent 28%),
-      linear-gradient(35deg, #949f80, #bccaa3);
+    background: linear-gradient(#b7c49f, #9aa585);
     color: white;
   }
   .main-cards .studio-hero-card::before {
@@ -341,13 +426,13 @@
   }
   .brand-symbols {
     position: absolute;
-    /* FigCraft groups 13391 and 13393 share this SVG origin after
-       subtracting their internal translations from the card coordinates. */
-    width: calc(100% * 551.508 / 326);
-    left: calc(-100% * 8.786 / 326);
-    top: calc(100% * 63.12 / 361);
-    aspect-ratio: 551.508/383.438;
-    filter: grayscale(1) brightness(0.15) invert(1);
+    /* The shared tile sequence starts with the upper pair in the home crop. */
+    width: calc(100% * 392 / 326);
+    left: 27.5%;
+    top: 25.8%;
+    aspect-ratio: 392/270;
+    filter: grayscale(1) brightness(0.17) invert(1) brightness(1.025)
+      drop-shadow(0 1rem 1.5rem #32362912);
   }
   .split-brain {
     position: absolute;
@@ -378,13 +463,13 @@
   }
   .ai-orbit {
     width: 36%;
-    left: 13%;
-    top: 15%;
+    left: 8.2%;
+    top: 18.9%;
   }
   .ai-spark {
-    width: 13%;
-    right: 6%;
-    top: 20%;
+    width: 17.3%;
+    right: 4.1%;
+    top: 18.1%;
   }
 
   .studio-landing:dir(ltr) .main-cards {
@@ -404,7 +489,7 @@
   }
   .main-middle .studio-hero-ai .studio-service-copy a {
     align-items: end;
-    padding-block-end: 12%;
+    padding-block-end: 14.5%;
     padding-left: 54%;
   }
 
@@ -412,7 +497,7 @@
     margin-block-start: calc(65 * var(--u));
   }
   .studio-services {
-    padding-block: calc(150 * var(--u));
+    padding-block: calc(192 * var(--u)) calc(150 * var(--u));
     margin-block-start: calc(12 * var(--u));
   }
   .service-grid {
@@ -434,7 +519,19 @@
     border: 1px solid #e5e7df;
     border-radius: var(--studio-radius);
     background: linear-gradient(120deg, #f5f6f3, white 65%);
-    box-shadow: var(--studio-shadow);
+  }
+  /* Paint one shadow behind each group so neighboring card faces stay clean. */
+  .main-cards,
+  .service-grid,
+  .offer-grid,
+  .service-process ol {
+    filter: drop-shadow(
+      0 calc(36 * var(--u)) calc(45 * var(--u)) rgb(52 49 53 / 11%)
+    );
+  }
+  .compare-grid,
+  .project-decisions {
+    filter: drop-shadow(0 22px 32px #3036260f);
   }
   .paper-card:before {
     content: "";
@@ -565,7 +662,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: #000;
+    background: #0c0f06;
     mask: var(--process-mark);
   }
   .service-process li .paper-texture::after {
@@ -573,7 +670,7 @@
     position: absolute;
     inset: 0;
     mask: var(--line-art) 25% 30% / cover no-repeat;
-    background: #ffffff20;
+    background: #ffffff45;
   }
   .service-process li .paper-texture {
     mask: none;
@@ -647,6 +744,22 @@
     font-size: clamp(1rem, 4cqw, 1.5rem);
     font-weight: 700;
     text-wrap: balance;
+  }
+  .service-tile:dir(rtl) .tile-label h3 {
+    max-width: 27cqw;
+  }
+  .service-grid[data-compact="true"] .tile-label h3 {
+    font-size: max(0.86rem, 4.24cqw);
+    max-width: 26cqw;
+  }
+  .service-grid[data-compact="true"]
+    .service-tile[data-service="web"]
+    .tile-label
+    h3 {
+    max-width: 34cqw;
+  }
+  .service-tile:dir(rtl) .tile-label p {
+    max-width: 31cqw;
   }
   .tile-label p {
     font-size: max(0.8rem, 2.7cqw);
@@ -737,11 +850,11 @@
     top: -12%;
   }
   .part-services-ai-stars {
-    width: 10%;
-    left: 10%;
-    bottom: 12%;
+    width: 18%;
+    left: 5%;
+    bottom: 8%;
     aspect-ratio: 1;
-    filter: brightness(0.7) sepia(0.25);
+    filter: brightness(0.6) sepia(0.35) hue-rotate(25deg);
   }
   .service-grid[data-compact="true"] .service-tile {
     min-height: 0;
@@ -826,7 +939,7 @@
   .studio-difference {
     background:
       radial-gradient(ellipse at center in srgb, #dcdfd442, transparent 95%),
-      linear-gradient(#e9ebe3, white 54%, #eceee6);
+      linear-gradient(#dfe3d6, #fafbf9 54%, #e1e5d9);
     display: grid;
     align-items: center;
   }
@@ -963,6 +1076,10 @@
     aspect-ratio: 143.394/98.268;
     background: url(/images/landing/badge-outline.svg) center/contain no-repeat;
   }
+  .main-cards .studio-hero-web::after {
+    /* Preserve the handset contrast with the softer shared texture. */
+    background: #ffffff4e;
+  }
   .main-cards .studio-hero-web {
     background:
       linear-gradient(
@@ -993,6 +1110,7 @@
     z-index: 1;
   }
   .studio-next p {
+    max-width: min(100%, max(32rem, calc(703 * var(--u))));
     margin: calc(54 * var(--u)) auto;
     font-weight: 300;
     font-size: max(1.05rem, calc(24 * var(--u)));

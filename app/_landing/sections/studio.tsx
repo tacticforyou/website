@@ -1,9 +1,17 @@
+import { FloatingBadge } from "../components/hero-brand-card";
+import type { ServiceKey } from "@/lib/services";
 import { siteLocale } from "@/lib/i18n/server";
 import { Art, Wave } from "../components/art";
 import { ConsultationLink, StudioButton } from "../components/actions";
 const fa = siteLocale === "fa";
 
-export function NextStep() {
+const invitation = {
+  web: "وب‌سایت یا اپلیکیشن",
+  brand: "هویت بصری یا برندتان",
+  content: "محتوای شبکه‌های اجتماعی‌تان",
+  ai: "استفاده از هوش مصنوعی در محتوا، ویدیو یا فرآیند کسب‌وکارتان",
+};
+export function NextStep({ service }: { service?: ServiceKey }) {
   return (
     <section className="studio-shell studio-next">
       <h2 className="studio-title flex items-center justify-center gap-3">
@@ -16,12 +24,19 @@ export function NextStep() {
       </h2>
       <p>
         {fa
-          ? "اگر ایده‌ای برای اجرا دارید، حتی اگر هنوز کامل و دقیق نباشد،"
+          ? "اگر ایده‌ای برای " +
+            (service ? invitation[service] : "اجرا") +
+            " دارید، حتی اگر هنوز کامل و دقیق نباشد،"
           : "Have an idea, even if it’s still taking shape?"}
         <br />
-        {fa
-          ? "بیایید با هم بررسی کنیم و ببینیم چه مسیری منطقی‌تر است."
-          : "Let’s explore what would work best together."}
+        {fa ? (
+          <>
+            بیایید با هم بررسی کنیم و ببینیم{" "}
+            <strong>چه مسیری منطقی‌تر است.</strong>
+          </>
+        ) : (
+          "Let’s explore what would work best together."
+        )}
       </p>
       <ConsultationLink />
     </section>
@@ -56,6 +71,13 @@ export function Team() {
   );
 }
 
+function emphasize(text: string) {
+  return text
+    .split(
+      /((?:[۰-۹0-9]+ (?:سال|پروژه|میلیون بازدید|years|projects))|AURA EEG|Exilex|Social Puppy|Magny|گروه فولادی فرونکس)/,
+    )
+    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+}
 export function Difference({
   experience,
   focus,
@@ -72,11 +94,7 @@ export function Difference({
           name="summit.webp"
           sizes="(max-width:760px) 125vw, 1160px"
         />
-        <Art
-          className="floating-badge"
-          name="hero-brand-badge.svg"
-          sizes="240px"
-        />
+        <FloatingBadge className="floating-badge" />
         <div className="difference-copy">
           <h2 className="studio-title">
             {fa ? "تفاوت کار با تاکتیک" : "Working with Tactic"}
@@ -84,7 +102,8 @@ export function Difference({
           <p className="studio-text">
             {fa
               ? "طراحی، توسعه و نگاه استراتژیک در یک تیم و یک مسیر پیش می‌رود. لازم نیست چند مجموعه جداگانه را هماهنگ کنید یا بین ایده و اجرا فاصله بیفتد."
-              : "One team plans the strategy, designs the experience and builds the product."}{" "}
+              : "One team plans the strategy, designs the experience and builds the product."}
+            <br />
             {focus ??
               (fa
                 ? "تمرکز ما روی وضوح تصمیم‌ها و نتیجه برای کسب‌وکار شماست. هر مرحله هدف مشخصی دارد و جزئیات مهم جدی گرفته می‌شوند."
@@ -107,13 +126,17 @@ export function Difference({
             ) : (
               "guides our choices"
             )}
-            <Art name="spark.webp" className="title-badge" />{" "}
+            {!experience && (
+              <Art name="spark.webp" className="title-badge" />
+            )}{" "}
           </h3>
           <p className="studio-text">
-            {experience ??
-              (fa
-                ? "بیش از ۱۳ سال است که کنار کسب‌وکارهای مختلف کار می‌کنیم و تا حالا ۲۱۰ پروژه، از وب‌سایت شرکتی و فروشگاهی تا وب‌اپلیکیشن و اپلیکیشن موبایل، اجرا کرده‌ایم. از کسب‌وکارهای ایرانی تا پروژه‌هایی در کانادا، آمریکا، استرالیا و انگلستان. این تجربه کمک می‌کند سریع‌تر بفهمیم کجا باید ساده پیش برویم و کجا نیاز به عمق بیشتری است."
-                : "Over 13 years, our team has worked on 210 projects, from company sites and stores to mobile apps. Work with businesses in Iran, Canada, the US, Australia and the UK has taught us where to keep things simple and which details deserve a closer look.")}
+            {emphasize(
+              experience ??
+                (fa
+                  ? "بیش از ۱۳ سال است که کنار کسب‌وکارهای مختلف کار می‌کنیم و تا حالا ۲۱۰ پروژه، از وب‌سایت شرکتی و فروشگاهی تا وب‌اپلیکیشن و اپلیکیشن موبایل، اجرا کرده‌ایم. از کسب‌وکارهای ایرانی تا پروژه‌هایی در کانادا، آمریکا، استرالیا و انگلستان. این تجربه کمک می‌کند سریع‌تر بفهمیم کجا باید ساده پیش برویم و کجا نیاز به عمق بیشتری است."
+                  : "Over 13 years, our team has worked on 210 projects, from company sites and stores to mobile apps. Work with businesses in Iran, Canada, the US, Australia and the UK has taught us where to keep things simple and which details deserve a closer look."),
+            )}
           </p>
           <StudioButton tone="sage" href="/#team">
             {fa ? "درباره تاکتیک" : "About Tactic"}

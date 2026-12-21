@@ -38,7 +38,7 @@ function paintHeroScene(background: HTMLDivElement) {
   );
   const radial = layerContext.createRadialGradient(0, 0, 0, 0, 0, 1);
   radial.addColorStop(0.23, "black");
-  radial.addColorStop(0.72, "transparent");
+  radial.addColorStop(0.55, "transparent");
   layerContext.globalCompositeOperation = "destination-in";
   layerContext.fillStyle = radial;
   layerContext.fillRect(-2, -2, 4, 4);
