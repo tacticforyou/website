@@ -1,5 +1,9 @@
 # Tactic Studio TODO
 
+## Persian site availability
+
+- [ ] Hosting operator with Darkube access — correlate the 2026-12-21 incident (roughly 01:04–01:08 UTC) with ingress logs, replica readiness, restarts, CPU and memory. Public requests to `tacticstudio.ir` returned 502 for portrait variants and then 503 for the homepage, CSS and SVG from one network. The homepage, CSS and 828px portrait recovered to 200. The cause remains unknown. Verify the homepage and static assets from independent networks, then check cold and warm portrait requests at widths 828, 1920, 2048 and 3840 in an isolated matching environment. Confirm valid image responses and no 5xx or replica failures before closing.
+
 ## Content and launch
 
 - [x] Replace the temporary Puressis portfolio poster with separate animated layers and the approved user-supplied Care Symbol SVG.

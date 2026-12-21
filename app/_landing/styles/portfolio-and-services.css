@@ -93,9 +93,9 @@
   .studio-project-arrow {
     --studio-hover-duration-ms: 2770;
     --studio-hover-easing: cubic-bezier(0.65, 0, 0.35, 1);
-    background: rgb(255 255 255 / 40%);
-    box-shadow: inset 0 0 0 calc(1 * var(--u)) white;
-    backdrop-filter: blur(calc(8 * var(--u)));
+    background: var(--studio-arrow-glass);
+    box-shadow: var(--studio-arrow-rim);
+    backdrop-filter: var(--studio-arrow-blur);
   }
 
   .studio-project-arrow:is(:hover, :focus-visible, [data-near="true"]) {

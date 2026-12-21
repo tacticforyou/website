@@ -21,26 +21,57 @@
 
   @media (width > 960px) {
     .studio-quick-access {
+      /* Let the glow blend with the page outside the button's stacking context. */
+      display: contents;
+      --quick-bottom: calc(100 * var(--u));
+    }
+
+    .studio-quick-access::before,
+    .studio-quick-access-toggle,
+    .studio-quick-access-panel {
       position: fixed;
       z-index: 10;
       /* Keep the utility on the same viewport side in both languages. */
       right: calc(120 * var(--u));
-      inset-block-end: calc(100 * var(--u));
-      display: block;
-      inline-size: max(44px, calc(64 * var(--u)));
-      block-size: max(44px, calc(64 * var(--u)));
+      inset-block-end: var(--quick-bottom);
+    }
+
+    .studio-quick-access::before {
+      /* Paint opaque stops as in the footer. White is neutral under multiply. */
+      --radius: calc(180 * var(--u));
+      content: "";
+      pointer-events: none;
+      inline-size: calc(2 * var(--radius));
+      aspect-ratio: 1;
+      margin: calc(var(--studio-quick-diameter) / 2 - var(--radius));
+      translate: 0 calc(75 * var(--u));
+      color: color-mix(in srgb, var(--studio-quick-glow) 10%, white);
+      background: radial-gradient(
+        circle closest-side in srgb,
+        currentColor,
+        color-mix(in srgb, currentColor 80%, white) 20%,
+        color-mix(in srgb, currentColor 40%, white) 40%,
+        color-mix(in srgb, currentColor 12%, white) 60%,
+        color-mix(in srgb, currentColor 2%, white) 80%,
+        white
+      );
+      mix-blend-mode: multiply;
+      transition:
+        translate var(--studio-feedback),
+        color var(--studio-feedback);
+    }
+
+    .studio-quick-access[data-open="true"]::before {
+      translate: 0 calc(14 * var(--u));
+      color: color-mix(in srgb, var(--studio-quick-glow) 14%, white);
     }
 
     .studio-quick-access-toggle {
-      position: relative;
       display: block;
-      inline-size: 100%;
-      block-size: 100%;
+      inline-size: var(--studio-quick-diameter);
+      block-size: var(--studio-quick-diameter);
       border-radius: 50%;
-      box-shadow: 0 calc(75 * var(--u)) calc(100 * var(--u))
-        color-mix(in srgb, var(--studio-quick-glow) 50%, transparent);
       cursor: pointer;
-      transition: box-shadow var(--studio-feedback);
     }
 
     .studio-quick-access-toggle::before {
@@ -58,11 +89,6 @@
       inline-size: 100%;
       block-size: auto;
       pointer-events: none;
-    }
-
-    .studio-quick-access[data-open="true"] .studio-quick-access-toggle {
-      box-shadow: 0 calc(14 * var(--u)) calc(100 * var(--u))
-        color-mix(in srgb, var(--studio-quick-glow) 70%, transparent);
     }
 
     .studio-quick-access-surface {
@@ -83,11 +109,9 @@
     }
 
     .studio-quick-access-panel {
-      position: absolute;
-      right: 0;
-      inset-block-end: 100%;
+      inset-block-end: calc(var(--quick-bottom) + var(--studio-quick-diameter));
       inline-size: max-content;
-      min-inline-size: 100%;
+      min-inline-size: var(--studio-quick-diameter);
       padding-block-end: calc(28 * var(--u));
       font-size: max(0.75rem, calc(16 * var(--u)));
       line-height: 1.1511;
@@ -153,7 +177,9 @@
     .studio-quick-access-consultation {
       position: absolute;
       right: 0;
-      inset-block-start: calc(100% + max(44px, 64 * var(--u)) + 20 * var(--u));
+      inset-block-start: calc(
+        100% + var(--studio-quick-diameter) + 20 * var(--u)
+      );
       gap: calc(12 * var(--u));
       color: var(--studio-quick-label);
       opacity: 0;
@@ -191,6 +217,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .studio-quick-access::before,
     .studio-quick-access *,
     .studio-quick-access *::before {
       transition: none;

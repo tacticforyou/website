@@ -107,7 +107,7 @@
     position: absolute;
     right: calc(188 * var(--u));
     bottom: calc(50 * var(--u));
-    width: calc(108 * var(--u));
+    width: var(--studio-back-diameter);
     aspect-ratio: 1;
     border-radius: 50%;
     background: rgb(148 159 128 / 39%);
@@ -236,7 +236,6 @@
     .studio-back-to-top {
       right: 5%;
       bottom: 1.6rem;
-      width: 3rem;
     }
   }
 
@@ -258,7 +257,6 @@
     .studio-back-to-top {
       right: 5%;
       bottom: 1.6rem;
-      width: 3rem;
     }
   }
 }

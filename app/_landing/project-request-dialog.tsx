@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { OverlayScrollbar } from "../_components/overlay-scrollbar";
 import { PortfolioArrow } from "./portfolio-arrow";
 import { RoundAction } from "./components/back-to-top-link";
 import { ServiceArt } from "./components/service-art";
@@ -881,6 +882,12 @@ export function ProjectRequestDialog() {
             </nav>
           )}
         </div>
+      )}
+      {open && (
+        <OverlayScrollbar
+          controls="consultation"
+          label={locale === "fa" ? "پیمایش فرم" : "Form scroll"}
+        />
       )}
     </dialog>
   );

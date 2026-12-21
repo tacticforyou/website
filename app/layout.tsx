@@ -1,5 +1,6 @@
 import Script from "next/script";
 import type { Metadata } from "next";
+import { OverlayScrollbar } from "./_components/overlay-scrollbar";
 import { Clarity } from "./_components/clarity";
 import localFont from "next/font/local";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
@@ -62,9 +63,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <Script src="/consultation-bootstrap.js" strategy="beforeInteractive" />
       </head>
-      <body>
+      <body id="site-page">
         <LocaleProvider locale={siteLocale}>{children}</LocaleProvider>
         <Clarity />
+        <OverlayScrollbar
+          controls="site-page"
+          label={siteLocale === "fa" ? "پیمایش صفحه" : "Page scroll"}
+        />
       </body>
     </html>
   );

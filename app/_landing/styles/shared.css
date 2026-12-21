@@ -19,7 +19,7 @@
     --studio-hover-duration-ms: 2220;
     /* Power-six ease-out approximation: 1 - (1 - t)^6. */
     --studio-hover-easing: cubic-bezier(0.184, 1, 0.27, 1);
-    --u: clamp(0.68px, 0.0520833vw, 1px);
+    --u: var(--studio-unit);
     --studio-radius: calc(33 * var(--u));
     --studio-card-radius: calc(40 * var(--u));
     --studio-pane-edge: rgb(255 255 255 / 50%);
@@ -89,7 +89,7 @@
   .studio-band {
     position: relative;
     isolation: isolate;
-    margin-inline: calc(12 * var(--u));
+    margin-inline: var(--studio-band-margin);
     border-radius: var(--studio-radius);
   }
 

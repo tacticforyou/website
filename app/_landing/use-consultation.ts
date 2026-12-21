@@ -61,9 +61,21 @@ export function useConsultation(
   const token = useRef("");
   const platform = useRef("website");
   const pending = useRef<{ key: string; id: string } | null>(null);
-  const loading = useRef(false);
-  const dismissed = useRef(false);
+  const generation = useRef(0);
+  const activeGeneration = useRef<number | null>(null);
+  const queuedReload = useRef<(() => Promise<void>) | null>(null);
   const app = useRef<MiniApp | null>(null);
+
+  // Keep session traffic serialized. A write may already have reached the Hub
+  // when the dialog closes. Only the latest opening needs a fresh read.
+  const finish = useCallback(() => {
+    activeGeneration.current = null;
+    const resume = queuedReload.current;
+    queuedReload.current = null;
+    if (resume) void resume();
+    else setBusy(false);
+  }, []);
+
   const call = useCallback(
     async (action: string, body?: unknown): Promise<ConsultationResult> => {
       const response = await fetch(
@@ -111,8 +123,9 @@ export function useConsultation(
     [locale],
   );
   const reload = useCallback(async () => {
-    if (loading.current) return;
-    loading.current = true;
+    if (activeGeneration.current !== null) return;
+    const current = generation.current;
+    activeGeneration.current = current;
     setBusy(true);
     setError("");
     try {
@@ -130,6 +143,7 @@ export function useConsultation(
       if (platform.current !== "website") {
         if (!window.tacticMiniAppReady) throw new Error("mini_app_unavailable");
         await window.tacticMiniAppReady;
+        if (current !== generation.current) return;
         app.current =
           platform.current === "telegram"
             ? (window.Telegram?.WebApp ?? null)
@@ -154,58 +168,62 @@ export function useConsultation(
           token.current = "";
         }
       }
+      if (current !== generation.current) return;
       if (!saved || saved.request.form_state !== "active")
         saved = await call("sessions", {
           platform: platform.current,
           locale,
           init_data: app.current?.initData ?? "",
         });
-      if (dismissed.current) return null;
+      if (current !== generation.current) return;
       setView(saved);
-      pending.current = null;
       onRestore(saved);
     } catch (e) {
-      if (!dismissed.current)
+      if (current === generation.current)
         setError(e instanceof Error ? e.message : "consultation_unavailable");
     } finally {
-      loading.current = false;
-      setBusy(false);
+      finish();
     }
-  }, [call, locale, onRestore]);
+  }, [call, finish, locale, onRestore]);
   useEffect(() => {
-    if (open) {
-      dismissed.current = false;
-      void reload();
-    }
+    if (!open) return;
+    if (activeGeneration.current === null) void reload();
+    else if (activeGeneration.current !== generation.current)
+      queuedReload.current = reload;
+    return () => {
+      queuedReload.current = null;
+    };
   }, [open, reload]);
   const mutate = async (
     action: "step" | "submit" | "cancel",
     values: object,
   ) => {
-    if (!view || loading.current) return null;
-    loading.current = true;
+    if (!view || activeGeneration.current !== null) return null;
+    const current = generation.current;
+    activeGeneration.current = current;
     setBusy(true);
     setError("");
     const body = { ...values, revision: view.request.revision };
-    const key = JSON.stringify({ action, body });
-    if (pending.current?.key !== key)
-      pending.current = { key, id: crypto.randomUUID() };
     try {
+      // Reusing an operation ID after reconnect is safe only for the same
+      // draft, revision and input.
+      const key = JSON.stringify({ draft: view.request.id, action, body });
+      if (pending.current?.key !== key)
+        pending.current = { key, id: crypto.randomUUID() };
       const saved = await call(action, {
         ...body,
         operation_id: pending.current.id,
       });
-      if (dismissed.current) return null;
-      setView(saved);
       pending.current = null;
+      if (current !== generation.current) return null;
+      setView(saved);
       return saved;
     } catch (e) {
-      if (!dismissed.current)
+      if (current === generation.current)
         setError(e instanceof Error ? e.message : "consultation_unavailable");
       return null;
     } finally {
-      loading.current = false;
-      setBusy(false);
+      finish();
     }
   };
   const bindBack = useCallback((callback: () => void, visible: boolean) => {
@@ -230,7 +248,8 @@ export function useConsultation(
     mutate,
     bindBack,
     dismiss: () => {
-      dismissed.current = true;
+      generation.current++;
+      queuedReload.current = null;
       setView(null);
       setError("");
       app.current?.close();
