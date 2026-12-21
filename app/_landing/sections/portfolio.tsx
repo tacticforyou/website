@@ -43,7 +43,7 @@ function InshopaPost() {
             width={1240}
             height={1550}
             quality={imageQuality}
-            sizes="(max-width: 700px) min(100vw, 420px), (max-width: 1306px) 276px, (max-width: 1920px) 21vw, 405px"
+            sizes="(max-width: 760px) min(100vw, 420px), (max-width: 1306px) 276px, (max-width: 1920px) 21vw, 405px"
             alt={page[siteLocale]}
             className="h-auto w-full"
           />

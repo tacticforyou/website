@@ -2,7 +2,7 @@
 
 ## Content portfolio
 
-- [x] Show only the first three pages of Inshopa’s post at `/services/content#work`, with the web portfolio logo. The owner chose a frameless layout without a post reader. Verified desktop and mobile image order, no click action and no single-brand navigation.
+- [x] Show the first three pages of Inshopa’s post on desktop and only the cover on mobile at `/services/content#work`. Keep the web portfolio logo and frameless layout without a post reader or single-brand navigation.
 
 ## Web portfolio
 
