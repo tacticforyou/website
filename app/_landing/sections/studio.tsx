@@ -1,3 +1,4 @@
+import { TacticMark } from "../components/tactic-mark";
 import { FloatingBadge } from "../components/hero-brand-card";
 import type { ServiceKey } from "@/lib/services";
 import { siteLocale } from "@/lib/i18n/server";
@@ -13,7 +14,7 @@ const invitation = {
 };
 export function NextStep({ service }: { service?: ServiceKey }) {
   return (
-    <section className="studio-shell studio-next">
+    <section className="studio-shell studio-next" data-service={service}>
       <h2 className="studio-title flex items-center justify-center gap-3">
         {fa ? "قدم بعدی" : "The next step"}
         <Art
@@ -28,7 +29,7 @@ export function NextStep({ service }: { service?: ServiceKey }) {
             (service ? invitation[service] : "اجرا") +
             " دارید، حتی اگر هنوز کامل و دقیق نباشد،"
           : "Have an idea, even if it’s still taking shape?"}
-        <br />
+        {fa && service ? " " : <br />}
         {fa ? (
           <>
             بیایید با هم بررسی کنیم و ببینیم{" "}
@@ -60,7 +61,7 @@ export function Team() {
             unoptimized
             sizes="(max-width:760px) 90vw, 1100px"
           />
-          <Art className="team-symbol" name="symbol.svg" sizes="39px" />
+          <TacticMark className="team-symbol" />
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <span className={"team-avatar person-" + i} key={i} />
           ))}
@@ -74,7 +75,7 @@ export function Team() {
 function emphasize(text: string) {
   return text
     .split(
-      /((?:[۰-۹0-9]+ (?:سال|پروژه|میلیون بازدید|years|projects))|AURA EEG|Exilex|Social Puppy|Magny|گروه فولادی فرونکس)/,
+      /(بیش از [۰-۹]+(?= سال)|[۰-۹]+(?= پروژه)|[0-9]+ (?:years|projects)|AURA EEG|Exilex|Social Puppy|Magny|گروه فولادی فرونکس|وایبمون|دوشی|اینشاپا)/,
     )
     .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 }

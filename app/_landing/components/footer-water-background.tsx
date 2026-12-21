@@ -67,6 +67,7 @@ export function FooterWaterBackground({ children }: { children: ReactNode }) {
     <WaterBackground
       className="studio-footer-background"
       paintScene={paintFooterScene}
+      mirrorLines
     >
       {children}
     </WaterBackground>

@@ -15,6 +15,7 @@ export type ProjectBody = ContentBody;
 
 export type Project = {
   title: string;
+  heading?: { name: string; type: string };
   slug: string;
   description: string;
   coverImage: ProjectImage;

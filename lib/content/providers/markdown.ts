@@ -22,6 +22,9 @@ const projectImage = z.strictObject({
 });
 const projectFrontMatter = z.strictObject({
   title: requiredText,
+  heading: z
+    .strictObject({ name: requiredText, type: requiredText })
+    .optional(),
   slug: projectSlug,
   description: requiredText,
   status: z.enum(["draft", "published"]),

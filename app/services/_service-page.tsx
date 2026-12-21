@@ -82,24 +82,37 @@ function ServiceHero({ service }: { service: ServiceKey }) {
                 ]
               : [
                   [1245, fa ? "محتوای خلاقانه" : "Creative posts"],
-                  [60000, fa ? "دنبال‌کننده" : "Followers"],
+                  [60000, fa ? "دنبال کننده" : "Followers"],
                 ]
             ).map(([value, label]) => (
               <div key={label} className="studio-pane">
                 <span className="stat-pin" aria-hidden="true">
                   +
                 </span>
-                <b dir="ltr">
-                  {service === "web" && <span>+</span>}
-                  {Number(value).toLocaleString(
-                    fa && service === "web" ? "fa" : "en",
-                    {
-                      notation: Number(value) >= 10000 ? "compact" : "standard",
-                      useGrouping: true,
-                    },
-                  )}
-                </b>
-                {label}
+                {service === "web" ? (
+                  <>
+                    <b dir="ltr">
+                      <span>+</span>
+                      {Number(value).toLocaleString(fa ? "fa" : "en")}
+                    </b>
+                    {label}
+                  </>
+                ) : (
+                  <>
+                    <Art
+                      className="counter-figure"
+                      name={
+                        value === 1245 ? "creative-posts.svg" : "followers.svg"
+                      }
+                      alt={Number(value).toLocaleString("en", {
+                        notation:
+                          Number(value) >= 10000 ? "compact" : "standard",
+                      })}
+                      eager
+                    />
+                    <span className="counter-caption">{label}</span>
+                  </>
+                )}
               </div>
             ))}
           </div>
@@ -148,8 +161,12 @@ export function ServicePage({ service }: { service: ServiceKey }) {
                 "Why this matters"
               )}
             </h3>
-            <p className="studio-text mt-10">
-              {fa && <strong>در تاکتیک </strong>}
+            <p className="studio-text mt-[calc(60*var(--u))]">
+              {fa && (
+                <>
+                  در <strong>تاکتیک</strong>{" "}
+                </>
+              )}
               {copy.why}
             </p>
           </div>

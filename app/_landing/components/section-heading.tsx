@@ -48,13 +48,22 @@ export function SectionHeading({
       </div>
       <div
         className={
-          "me-[calc(25*var(--u))] mt-[calc(14*var(--u))] w-[min(28%,calc(351*var(--u)))] flex-none studio-mobile:me-0 studio-mobile:mt-[0.9rem] studio-mobile:w-full studio-mobile:max-w-104 " +
+          (id === "purpose"
+            ? "w-[min(30%,calc(376*var(--u)))] "
+            : "me-[calc(25*var(--u))] w-[min(28%,calc(351*var(--u)))] ") +
+          "mt-[calc(14*var(--u))] flex-none studio-mobile:me-0 studio-mobile:mt-[0.9rem] studio-mobile:w-full studio-mobile:max-w-104 " +
           (stackOnTablet
             ? "studio-tablet:me-0 studio-tablet:mt-4 studio-tablet:w-full"
             : "")
         }
       >
-        <p className="text-[max(0.84rem,calc(18*var(--u)))] leading-[1.64] font-light text-[#4e5149]">
+        <p
+          className={
+            id === "purpose" || id === "faq-title"
+              ? "text-[max(0.9rem,calc(20*var(--u)))] leading-[1.46] font-light text-studio-ink"
+              : "text-[max(0.84rem,calc(18*var(--u)))] leading-[1.64] font-light text-[#4e5149]"
+          }
+        >
           {description}
         </p>
         {action}

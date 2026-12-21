@@ -93,12 +93,22 @@
   .studio-button-sage:dir(ltr)::before {
     inset-inline-start: 6%;
   }
+  .studio-landing {
+    --dark-control-light: linear-gradient(#949f8066, transparent);
+  }
   .studio-button-rose {
     --studio-button-color: var(--color-studio-ink);
+    background-image: var(--dark-control-light);
+    border-color: #949f80;
   }
-  .studio-button-rose .studio-button-glint,
-  .studio-button-rose .studio-button-shadow {
+  .studio-button.studio-button-rose::after {
+    background: #ffffff19;
+  }
+  .studio-button-rose .studio-button-glint {
     filter: grayscale(1);
+  }
+  .studio-button-rose .studio-button-shadow {
+    filter: grayscale(1) opacity(0.55);
   }
   .main-intro,
   .main-cards,
@@ -152,9 +162,7 @@
     background: #ffffff24;
     pointer-events: none;
   }
-  .studio-nav-brand::before,
-  .studio-button-outline::after,
-  .studio-pill:not([aria-pressed])::after {
+  .studio-nav-brand::before {
     background: #949f8050;
   }
   .studio-pill:not([aria-pressed]) {
@@ -204,11 +212,18 @@
   :is(.compare-grid, .project-decisions) .paper-card {
     border-color: #f5f6f2;
   }
+  .studio-pill:not([aria-pressed]),
   .studio-button-outline {
-    border-color: #949f80;
-    color: #788563;
+    --control-texture: var(--line-art) 42% 42% / 570px auto no-repeat;
+    border-color: var(--color-studio-sage);
+    color: var(--color-studio-sage);
   }
-  .studio-button:not(:hover, :focus-visible) .studio-button-glint {
+  .studio-pill:not([aria-pressed])::after,
+  .studio-button-outline::after {
+    background: #949f8038;
+  }
+  .studio-button:not(.studio-button-outline, :hover, :focus-visible)
+    .studio-button-glint {
     opacity: 0.96;
   }
   .studio-button-outline .studio-button-glint {
@@ -592,6 +607,16 @@
   .offer-card.paper-card {
     background: white;
   }
+  .studio-landing {
+    --card-stripes: var(--line-art) 43% 27% / 108% auto no-repeat;
+  }
+  :is(.service-tile, .request-service) .paper-texture {
+    mask: var(--card-stripes);
+    background: white;
+  }
+  :is(.service-tile, .request-service)[data-service="ai"] .paper-texture {
+    background: linear-gradient(90deg, #ffffffad, white 32%);
+  }
   .offer-card .paper-texture {
     mask: none;
     z-index: -2;
@@ -601,7 +626,7 @@
     position: absolute;
     inset: 0;
     mask: var(--line-art) left bottom / 70.33% auto no-repeat;
-    background: linear-gradient(90deg, #ffffffb0, transparent 71%);
+    background: linear-gradient(90deg, white 58%, transparent 76%);
   }
   @media (min-width: 761px) {
     .offer-card:dir(ltr) .paper-texture {
@@ -830,7 +855,7 @@
     inset: 30% -27% -8% 0;
   }
   .post-mark {
-    inset: -25% 0 18% 0;
+    inset: -15% -16% 8% 16%;
   }
   .part-post {
     width: 30%;
@@ -854,7 +879,9 @@
     left: 5%;
     bottom: 8%;
     aspect-ratio: 1;
-    filter: brightness(0.6) sepia(0.35) hue-rotate(25deg);
+    background: linear-gradient(#bccaa3 20%, #1e201a 73%);
+    mask: url(/images/landing/hero-orb-star.svg#flat-star) center / contain
+      no-repeat;
   }
   .service-grid[data-compact="true"] .service-tile {
     min-height: 0;
@@ -1031,8 +1058,7 @@
   .difference-copy .studio-button-sage::before {
     content: none;
   }
-  .difference-copy strong .studio-tagline-underline,
-  .compare-grid strong .studio-tagline-underline {
+  .difference-copy strong .studio-tagline-underline {
     width: 112%;
     top: 100%;
   }
@@ -1116,6 +1142,20 @@
     font-size: max(1.05rem, calc(24 * var(--u)));
     line-height: 1.65;
   }
+  .studio-next[data-service] p:dir(rtl) {
+    max-width: min(100%, max(36rem, calc(870 * var(--u))));
+    text-wrap: balance;
+    line-height: 1.42;
+  }
+  .studio-next strong,
+  .difference-copy p strong,
+  .compare-grid p strong {
+    font-weight: 700;
+    color: var(--color-studio-ink);
+  }
+  .studio-next strong {
+    white-space: nowrap;
+  }
   .studio-next:before,
   .studio-next:after {
     content: "";
@@ -1123,7 +1163,7 @@
     width: 19%;
     aspect-ratio: 245/276;
     background: url(/images/landing/next-lines.svg) center/contain no-repeat;
-    top: 19%;
+    top: calc(19% - 37 * var(--u));
     pointer-events: none;
   }
   .studio-next:before {

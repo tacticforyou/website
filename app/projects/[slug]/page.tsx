@@ -70,7 +70,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               ? projectPath(slug)
               : "/projects"
           }
-          title={project.title}
+          title={project.heading?.name ?? project.title}
+          subtitle={project.heading?.type}
           label={
             project.services
               ?.map((key) => services[key].title)
@@ -86,7 +87,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             />
           }
         >
-          <h2 className="studio-subtitle mt-8">
+          <h2 className="studio-subtitle mt-[calc(81*var(--u))] studio-mobile:mt-8">
             {fa ? "خلاصه پروژه" : "Project summary"}
           </h2>
           <p className="studio-text mt-3">{project.description}</p>

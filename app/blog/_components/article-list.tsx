@@ -34,7 +34,7 @@ export function ArticleList({
         </div>
       )}
       <div className="px-3">
-        <div className="my-4 flex flex-wrap justify-between gap-2 text-sm text-studio-focus">
+        <div className="mt-1 mb-4 flex flex-wrap justify-between gap-2 text-base text-studio-sage">
           <span>{article.category}</span>
           <ArticleDate date={article.publishedAt} />
         </div>

@@ -1,5 +1,8 @@
 ---
 title: Website design for Social Puppy
+heading:
+  name: Social Puppy
+  type: Website design
 slug: social-puppy
 description: We designed a website for creative agency Social Puppy that helps visitors choose among six services and explore relevant projects before booking a call.
 status: published

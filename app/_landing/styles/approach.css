@@ -7,6 +7,13 @@
     aspect-ratio: 178 / 132;
   }
 
+  @media (min-width: 761px) {
+    .service-intro-section:dir(rtl) .studio-heading-stars {
+      inset-inline-start: calc(100% - 88 * var(--u));
+      top: calc(-55 * var(--u));
+    }
+  }
+
   .studio-step {
     --step-edge: inset 0 0 0 1px white;
     grid-template-columns: 299fr 590fr;
@@ -82,6 +89,12 @@
     pointer-events: none;
   }
 
+  /* Paint across the chevron and base together, below the figure and flares. */
+  :is(.studio-step-strategy, .studio-step-design)
+    .studio-step-background::after {
+    z-index: auto;
+    background: white;
+  }
   .studio-step-strategy,
   .studio-step-development {
     --step-fill-direction: to left;

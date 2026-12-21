@@ -1,3 +1,4 @@
+import { TacticMark } from "./tactic-mark";
 import { FloatingBadge } from "./hero-brand-card";
 import { siteLocale } from "@/lib/i18n/server";
 import { Art, Portrait } from "./art";
@@ -41,7 +42,7 @@ export const scenes = {
     hero: ["billboard", "display", "stickers", "shared-web-phone", "spark"],
     cards: [
       ["brand-symbols.svg", "badge-outline.svg", "floating-badge"],
-      ["palette", "wordmark-footer.svg"],
+      ["palette", "brand-guides.svg"],
       ["cone", "lock", "marker"],
       ["billboard", "display", "stickers", "shared-web-phone"],
     ],
@@ -122,7 +123,7 @@ export function Illustration({
                     key={color}
                     style={{
                       background: color,
-                      color: color === "#BCCAA3" ? "#1e201a" : "white",
+                      color: color === "#1E201A" ? "white" : "#1e201a",
                     }}
                   >
                     {color}
@@ -135,7 +136,7 @@ export function Illustration({
               <div key={layer} className="poster-copy" dir={fa ? "rtl" : "ltr"}>
                 <span>{fa ? "هویت بصری نامنسجم" : "Visual identity"}</span>
                 <span>
-                  {fa ? "رنگ و شکل اول از همه" : "Color and form first"}
+                  <b>{fa ? "رنگ و شکل اول از همه" : "Color and form first"}</b>
                 </span>
               </div>
             );
@@ -153,18 +154,32 @@ export function Illustration({
                 </span>
               </span>
             );
+          case "watch":
+            return (
+              <span className="piece watch" key={layer}>
+                <Art name="watch.webp" sizes="(max-width:760px) 25vw, 225px" />
+                <TacticMark className="watch-symbol" />
+              </span>
+            );
           case "publish":
           case "traffic":
             return (
               <div key={layer} className="scene-chips traffic">
                 <span>
-                  {layer === "traffic"
-                    ? fa
-                      ? "+۲M"
-                      : "+2M"
-                    : fa
-                      ? "۱۲K"
-                      : "12K"}
+                  {layer === "traffic" ? (
+                    fa ? (
+                      <Art name="active-users.svg" className="traffic-figure" />
+                    ) : (
+                      <b dir="ltr">
+                        <i>+</i>2M
+                      </b>
+                    )
+                  ) : (
+                    <b dir="ltr">
+                      {fa ? "۱۲" : "12"}
+                      <i>K</i>
+                    </b>
+                  )}
                   <small>
                     {layer === "traffic"
                       ? fa
@@ -177,26 +192,32 @@ export function Illustration({
                 </span>
                 {layer === "traffic" ? (
                   <span>
-                    {fa ? "+۳۰K" : "+30K"}
+                    {fa ? (
+                      <Art
+                        name="monthly-income.svg"
+                        className="traffic-figure"
+                      />
+                    ) : (
+                      <b dir="ltr">
+                        <i>+</i>30K
+                      </b>
+                    )}
                     <small>{fa ? "درآمد این ماه" : "Monthly income"}</small>
                   </span>
                 ) : (
                   <span>
                     <svg
-                      width="48%"
-                      viewBox="0 0 24 24"
+                      width="50%"
+                      viewBox="0 0 24 32"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="2.6"
+                      strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >
-                      <path d="M12 21V3m-8 8 8-8 8 8" />
+                      <path d="M12 32V3m-8 8 8-8 8 8" />
                     </svg>
                   </span>
-                )}
-                {layer === "traffic" && (
-                  <Art name="symbol.svg" className="watch-symbol" />
                 )}
               </div>
             );
@@ -218,6 +239,7 @@ export function Illustration({
                     : "(max-width:760px) 80vw, 520px"
                 }
                 eager={hero}
+                unoptimized={layer === "identities"}
               />
             );
         }

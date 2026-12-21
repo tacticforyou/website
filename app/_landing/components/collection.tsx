@@ -47,6 +47,7 @@ export function DetailHero({
   label,
   meta,
   title,
+  subtitle,
   children,
   cover,
 }: {
@@ -55,6 +56,7 @@ export function DetailHero({
   label: string;
   meta: ReactNode;
   title: string;
+  subtitle?: string;
   children?: ReactNode;
   cover: ReactNode;
 }) {
@@ -71,7 +73,10 @@ export function DetailHero({
             <span>{label}</span>
             {meta}
           </div>
-          <h1 className="studio-title">{title}</h1>
+          <h1 className="studio-title">
+            {title}
+            {subtitle && <span>{subtitle}</span>}
+          </h1>
           {children}
         </div>
         <div className="detail-cover">{cover}</div>

@@ -6,7 +6,7 @@ import { ButtonShadow } from "./button-shadow";
 import { siteLocale } from "@/lib/i18n/server";
 
 const buttonTones = {
-  outline: "studio-button-outline min-w-[calc(150*var(--u))] text-studio-focus",
+  outline: "studio-button-outline min-w-[calc(150*var(--u))]",
   sage: "studio-button-sage min-w-[calc(193*var(--u))] text-white",
   rose: "studio-button-rose min-w-[calc(193*var(--u))] text-white",
 };

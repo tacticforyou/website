@@ -175,7 +175,7 @@ export function Footer() {
             href="/"
             className="mx-auto mt-[calc(46*var(--u))] mb-[calc(33*var(--u))] block w-[calc(438*var(--u))] max-w-full studio-tablet:mt-0 studio-tablet:mb-6"
           >
-            <StudioLockup />
+            <StudioLockup footer />
           </Link>
           <Actions />
         </div>

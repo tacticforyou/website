@@ -57,7 +57,7 @@
   }
 
   .studio-faq-card p {
-    margin-block-start: 1.05em;
+    margin-block-start: max(1.05em, calc(46 * var(--u)));
   }
 
   .studio-faq-answer {

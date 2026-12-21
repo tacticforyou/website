@@ -39,10 +39,12 @@ export function WaterBackground({
   children,
   className,
   paintScene,
+  mirrorLines = false,
 }: {
   children?: ReactNode;
   className: string;
   paintScene?: WaterScenePainter;
+  mirrorLines?: boolean;
 }) {
   const backgroundRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<SVGFEImageElement>(null);
@@ -631,7 +633,8 @@ export function WaterBackground({
                     loading="eager"
                     style={{
                       translate: offset * 100 - 50 + "% 0",
-                      scale: offset ? "-1 1" : undefined,
+                      scale:
+                        Boolean(offset) !== mirrorLines ? "-1 1" : undefined,
                     }}
                   />
                 ))}

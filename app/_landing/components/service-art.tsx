@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { TacticMark } from "./tactic-mark";
 import { FloatingBadge } from "./hero-brand-card";
 import { Art, Portrait } from "./art";
 import type { ServiceKey } from "@/lib/services";
@@ -8,7 +10,38 @@ const layers = {
   content: [],
   ai: [],
 };
-export function ServiceArt({ service }: { service: ServiceKey }) {
+// Reference just the path, outside the orb's shadow-producing filter group.
+function ConsultationStar() {
+  const shape = useId();
+  const color = useId();
+  return (
+    <svg className="studio-art part-services-ai-stars" viewBox="0 0 79.1 79.1">
+      <defs>
+        <clipPath id={shape}>
+          <use href="/images/landing/hero-orb-star.svg#star" />
+        </clipPath>
+        <linearGradient id={color} x2="0" y2="1">
+          <stop offset="20%" stopColor="#bccaa3" />
+          <stop offset="73%" stopColor="#1e201a" />
+        </linearGradient>
+      </defs>
+      <rect
+        width="100%"
+        height="100%"
+        fill={`url(#${color})`}
+        clipPath={`url(#${shape})`}
+      />
+    </svg>
+  );
+}
+
+export function ServiceArt({
+  service,
+  consultation = false,
+}: {
+  service: ServiceKey;
+  consultation?: boolean;
+}) {
   return (
     <span className={"service-art art-" + service} aria-hidden="true">
       {service === "brand" && <Billboard className="part-billboard" />}
@@ -19,9 +52,12 @@ export function ServiceArt({ service }: { service: ServiceKey }) {
           <StoryPhone className="part-stories" />
         </>
       )}
-      {service === "ai" && (
-        <Art name="hero-orb-star.svg" className="part-services-ai-stars" />
-      )}
+      {service === "ai" &&
+        (consultation ? (
+          <ConsultationStar />
+        ) : (
+          <span className="studio-art part-services-ai-stars" />
+        ))}
       {layers[service].map((name) => (
         <Art
           key={name}
@@ -30,7 +66,7 @@ export function ServiceArt({ service }: { service: ServiceKey }) {
           sizes="(max-width:760px) 55vw, 340px"
         />
       ))}
-      {service === "web" && <Art name="symbol.svg" className="watch-symbol" />}
+      {service === "web" && <TacticMark className="watch-symbol" />}
     </span>
   );
 }

@@ -1,3 +1,4 @@
+import { TacticMark } from "../components/tactic-mark";
 import { Faces, SiteHeader } from "../site-header";
 import { ui } from "../server-copy";
 import { Actions } from "../components/actions";
@@ -21,7 +22,7 @@ export function Hero() {
       <SiteHeader />
       <div className="studio-shell relative studio-tablet:max-w-3xl">
         <div className="main-intro">
-          <Art name="symbol.svg" className="main-symbol" eager sizes="120px" />
+          <TacticMark className="main-symbol" />
           <h1>
             {siteLocale === "fa" ? (
               <>

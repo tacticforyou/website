@@ -266,6 +266,11 @@
   .request-choices {
     filter: drop-shadow(0 calc(24 * var(--rq)) calc(40 * var(--rq)) #3431350d);
   }
+  .request-service .part-services-ai-stars {
+    background: none;
+    mask: none;
+    filter: none;
+  }
   .request-service input,
   .request-choice input {
     position: absolute;
@@ -1163,6 +1168,7 @@
       min-height: min(43cqw, 171px);
       border: 5px solid white;
       background:
+        var(--card-stripes),
         var(--card-mark) no-repeat,
         linear-gradient(90deg, #eeefe9, white 56%);
       padding: 18px 6% 52px 50%;
@@ -1197,11 +1203,17 @@
       height: auto;
       aspect-ratio: 174/123;
     }
+    .request-choice[data-illustrated="true"] [data-art="corporate"] {
+      width: 52%;
+      left: 4%;
+      height: auto;
+      bottom: -8%;
+    }
     .request-choice[data-illustrated="true"] [data-art="landing"] {
-      width: 90%;
-      bottom: -27%;
+      width: 99%;
+      top: 19%;
       left: -19%;
-      height: 120%;
+      height: auto;
     }
     .request-choice[data-illustrated="true"] [data-art="platform"] {
       width: 32.25%;
@@ -1226,7 +1238,12 @@
       filter: brightness(0) invert(1);
       pointer-events: none;
     }
-    .request-choice:has([data-art="platform"], [data-art="delivery"]) {
+    .request-choice:has(
+      [data-art="corporate"],
+      [data-art="landing"],
+      [data-art="platform"],
+      [data-art="delivery"]
+    ) {
       padding-left: 56%;
     }
     .request-watch-metric {
@@ -1275,11 +1292,6 @@
     .request-watch-metric small {
       font-size: max(8px, 2cqw);
       font-weight: 500;
-    }
-    .request-choice[data-illustrated="true"] [data-art="corporate"] {
-      width: 53%;
-      left: -4%;
-      bottom: -9%;
     }
     .request-choice[data-illustrated="true"] > .request-indicator {
       inset: auto 6% 10px auto;

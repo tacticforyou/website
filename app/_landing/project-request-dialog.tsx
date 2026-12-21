@@ -477,7 +477,7 @@ export function ProjectRequestDialog() {
                               className="paper-texture"
                               aria-hidden="true"
                             />
-                            <ServiceArt service={service.id} />
+                            <ServiceArt service={service.id} consultation />
                             <span className="request-service-copy">
                               <strong>{service.label}</strong>
                             </span>
