@@ -1248,7 +1248,16 @@
         transform var(--studio-lift),
         scale var(--studio-lift);
     }
-    .scene .piece:not(.brain, .hero-brand-badge):hover,
+    .scene .piece:hover,
+    .service-hero-art
+      .scene:has(> :is(.face, .ai-orbit):hover)
+      > :is(.face, .ai-orbit) {
+      transform: translateY(-2%);
+
+      &:not(.brain, .hero-brand-badge) {
+        scale: 1.04;
+      }
+    }
     .scene-stats > div:hover,
     .scene-chips > span:hover,
     .score-list div:hover {
@@ -1256,9 +1265,6 @@
     }
     .service-hero-art .brain:hover {
       scale: -1.04 1.04;
-    }
-    .scene .piece:hover {
-      transform: translateY(-2%);
     }
     .service-hero-art .handset:hover {
       transform: translateY(-3%) rotate(-2deg);

@@ -5,7 +5,8 @@
     [data-active="true"],
     :has(input:enabled:is(:hover, :focus-visible))
   ),
-  .service-hero-art .piece:hover {
+  .service-hero-art .piece:hover,
+  .service-hero-art .scene:has(> .ai-orbit:hover) > .face {
     --night: 1;
     --glass: #121510;
     --ink-filter: invert(0.95) hue-rotate(180deg);
