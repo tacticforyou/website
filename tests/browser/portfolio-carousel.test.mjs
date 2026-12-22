@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
+import sharp from "sharp";
 
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const origin = "http://localhost:" + Number(process.argv[2] ?? 3100);
@@ -184,7 +185,7 @@ test("Joseph Law keeps the poster until ready and locks page scrolling without s
   await video.waitFor();
   assert.equal(await screen.locator("img").isVisible(), true);
   loading.resolve();
-  await screen.locator("img").waitFor({ state: "detached", timeout: 8000 });
+  await screen.locator('[data-frame="tour"]').waitFor({ timeout: 8000 });
   await page.waitForFunction(
     () => document.querySelector("#work video").currentTime > 0,
   );
@@ -213,6 +214,72 @@ test("Joseph Law keeps the poster until ready and locks page scrolling without s
   });
 });
 
+async function assertPreviewVisible(screen) {
+  const pixels = await sharp(await screen.screenshot())
+    .resize(160, 96)
+    .greyscale()
+    .raw()
+    .toBuffer();
+  assert.ok(
+    pixels.filter((value) => value > 80).length > 100,
+    "Laptop display is black",
+  );
+}
+
+test("Joseph Law stays visible while the browser reloads the video", async (t) => {
+  const { page, work } = await portfolio(t, { web: true });
+  await work.getByRole("button", { name: /Joseph Law/ }).click();
+  const screen = work.locator('.studio-website-page[aria-hidden="false"]');
+  const tour = screen.locator("video").first();
+  await page.waitForFunction(
+    () => document.querySelector("#work video")?.currentTime > 1,
+  );
+  await assertPreviewVisible(screen);
+
+  const loading = Promise.withResolvers();
+  await page.route("**/forthetimes-preview.mp4", async (route) => {
+    await loading.promise;
+    await route.continue();
+  });
+  try {
+    const request = page.waitForRequest("**/forthetimes-preview.mp4");
+    await tour.evaluate((video) => video.load());
+    await request;
+    await assertPreviewVisible(screen);
+    await work.getByRole("button", { name: /Social Puppy/ }).click();
+    await screen.locator("iframe").waitFor();
+    await work.getByRole("button", { name: /Joseph Law/ }).click();
+    await tour.waitFor();
+    await assertPreviewVisible(screen);
+  } finally {
+    loading.resolve();
+  }
+  await page.waitForFunction(
+    () => document.querySelector("#work video").currentTime > 0,
+    null,
+    { timeout: 8000 },
+  );
+  await assertPreviewVisible(screen);
+});
+
+test("Joseph Law shows the still if the Hero clip is unavailable", async (t) => {
+  const { page, work } = await portfolio(t, { web: true });
+  await page.route("**/forthetimes-hero.mp4", (route) => route.abort());
+  await work.getByRole("button", { name: /Joseph Law/ }).click();
+  const screen = work.locator(".studio-walkthrough");
+  await work.locator('.studio-walkthrough[data-frame="tour"]').waitFor();
+  await screen
+    .locator("video")
+    .first()
+    .evaluate((video) => {
+      video.currentTime = video.duration - 0.3;
+    });
+  await work
+    .locator(".studio-walkthrough:not([data-frame])")
+    .waitFor({ timeout: 5000 });
+  await assertPreviewVisible(screen);
+});
+
 test("Joseph Law plays the return once and only loops the idle Hero", async (t) => {
   const { page, work } = await portfolio(t, { web: true });
   await work.getByRole("button", { name: /Joseph Law/ }).click();
@@ -220,7 +287,7 @@ test("Joseph Law plays the return once and only loops the idle Hero", async (t) 
   const tour = screen.locator("video").first();
   const hero = screen.locator("video").last();
   await tour.hover();
-  await work.locator(".studio-walkthrough[data-hero]").waitFor();
+  await work.locator('.studio-walkthrough[data-frame="hero"]').waitFor();
   assert.ok(await hero.evaluate((el) => el.currentTime < 1.25));
   await page.waitForFunction(
     () => document.querySelector("#work video + video").currentTime > 5,

@@ -237,7 +237,7 @@ function WebsitePage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const interactive = !preview.video;
-  const showPoster = !loaded || (interactive && !!onActivate);
+  const showPoster = !interactive || !loaded || !!onActivate;
   const { ui } = useCopy();
   return (
     <div
@@ -279,7 +279,6 @@ function WebsitePage({
               video={preview.video}
               active={active}
               ambient={ambient}
-              onReady={setLoaded}
             />
           )}
           <svg

@@ -111,8 +111,8 @@
     outline-offset: -4px;
   }
 
-  .studio-website-page > img + .studio-website-link video,
-  .studio-walkthrough:not([data-hero]) video + video {
+  .studio-walkthrough:not([data-frame="tour"]) video:first-child,
+  .studio-walkthrough:not([data-frame="hero"]) video:last-child {
     opacity: 0;
     pointer-events: none;
   }

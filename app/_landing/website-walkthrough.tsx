@@ -1,57 +1,99 @@
 "use client";
 
 import { useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, type RefObject, type SyntheticEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+  type SyntheticEvent,
+} from "react";
 import type { Walkthrough } from "./portfolio-project";
 
 export function WebsiteWalkthrough({
   video,
   active,
   ambient,
-  onReady,
 }: {
   video: Walkthrough;
   active: boolean;
   ambient: RefObject<HTMLCanvasElement | null>;
-  onReady: (ready: boolean) => void;
 }) {
   const screenRef = useRef<HTMLSpanElement>(null);
   const tourRef = useRef<HTMLVideoElement>(null);
   const heroRef = useRef<HTMLVideoElement>(null);
+  const [phase, setPhase] = useState<"tour" | "hero">("tour");
   const inView = useInView(screenRef);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const screen = screenRef.current;
-    const tour = tourRef.current;
-    const hero = heroRef.current;
-    if (!screen || !tour || !hero || !active || !inView || reducedMotion)
-      return;
+    const current = phase === "tour" ? tourRef.current : heroRef.current;
+    if (!screen || !current || !active || !inView || reducedMotion) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    let frameId: number | undefined;
+
+    const cancelFrame = () => {
+      if (frameId !== undefined) current.cancelVideoFrameCallback(frameId);
+      frameId = undefined;
+    };
+
+    const showPoster = () => {
+      cancelFrame();
+      delete screen.dataset.frame;
+    };
+
+    // Loaded data alone doesn't guarantee a frame has reached the display.
+    const showFrame = () => {
+      cancelFrame();
+      const reveal = () => {
+        frameId = undefined;
+        if (!current.error && current.readyState >= 2) {
+          screen.dataset.frame = phase;
+        }
+      };
+      if (typeof current.requestVideoFrameCallback === "function") {
+        frameId = current.requestVideoFrameCallback(reveal);
+      } else {
+        reveal();
+      }
+    };
 
     const play = () => {
-      const current = tour.ended ? hero : tour;
       // The beginning of the Hero clip is the one-time return from Booking.
-      if (current === hero && hero.ended) hero.currentTime = video.loopStart;
-      void current.play().catch(() => {
-        // Autoplay may be disabled. The link remains usable.
+      if (phase === "hero" && current.ended)
+        current.currentTime = video.loopStart;
+      void current.play().catch((error) => {
+        if (!signal.aborted && error.name !== "AbortError") showPoster();
       });
     };
 
-    const showHero = () => {
-      if (tour.ended) screen.dataset.hero = "";
+    const reload = () => {
+      showPoster();
+      play();
     };
-    play();
-    tour.addEventListener("ended", play);
-    hero.addEventListener("playing", showHero);
-    hero.addEventListener("ended", play);
+
+    const ended = () => {
+      if (phase === "tour") setPhase("hero");
+      else play();
+    };
+
+    current.addEventListener("playing", showFrame, { signal });
+    current.addEventListener("emptied", reload, { signal });
+    current.addEventListener("error", showPoster, { signal });
+    current.addEventListener("ended", ended, { signal });
+    // A hidden slide can lose its decoded frame while playback is paused.
+    if (screen.dataset.frame === phase && current.readyState < 2) showPoster();
+    if (current.ended) ended();
+    else play();
     return () => {
-      tour.pause();
-      hero.pause();
-      tour.removeEventListener("ended", play);
-      hero.removeEventListener("playing", showHero);
-      hero.removeEventListener("ended", play);
+      controller.abort();
+      cancelFrame();
+      current.pause();
     };
-  }, [active, inView, reducedMotion, video.loopStart]);
+  }, [active, inView, reducedMotion, phase, video.loopStart]);
 
   function paintLight(event: SyntheticEvent<HTMLVideoElement>) {
     const frame = event.currentTarget;
@@ -62,7 +104,7 @@ export function WebsiteWalkthrough({
       !canvas ||
       frame.readyState < 2 ||
       !screen?.matches(":hover") ||
-      screen.hasAttribute("data-hero") !== (frame === heroRef.current)
+      screen.dataset.frame !== (frame === heroRef.current ? "hero" : "tour")
     )
       return;
     canvas
@@ -82,8 +124,6 @@ export function WebsiteWalkthrough({
         muted
         playsInline
         className="block size-full object-cover"
-        onLoadedData={() => onReady(true)}
-        onError={() => onReady(false)}
         onPointerEnter={paintLight}
         onTimeUpdate={paintLight}
         onSeeked={paintLight}
