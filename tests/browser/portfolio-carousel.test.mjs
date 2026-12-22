@@ -67,7 +67,111 @@ test("the loading screenshot contains wheel scrolling and only pulses until load
   assert.equal(await poster.count(), 0);
 });
 
-test("Joseph Law keeps the poster until ready and lets the page scroll over the video", async (t) => {
+test("only the display starts dimming and the full laptop row keeps it active", async (t) => {
+  const { page, work, selection } = await portfolio(t, { web: true });
+  const stage = work.locator(".studio-laptop-stage");
+  const artwork = stage.locator('[data-preview="true"]');
+  const left = stage.locator('[data-direction="left"]');
+  const right = stage.locator('[data-direction="right"]');
+  const frame = stage.locator("iframe").first();
+  await frame.waitFor();
+  const hover = async (target) => {
+    const box = await target.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+      steps: 6,
+    });
+  };
+  const click = async (target) => {
+    await hover(target);
+    await page.mouse.down();
+    await page.mouse.up();
+  };
+  await hover(left);
+  assert.equal(await stage.getAttribute("data-dimmed"), null);
+  const fades = [];
+  await page.exposeFunction("trackShade", (state) => fades.push(state));
+  await artwork.evaluate((el) => {
+    for (const type of ["transitionrun", "transitioncancel"]) {
+      el.addEventListener(type, (event) => {
+        if (
+          event.target === el &&
+          event.pseudoElement === "::before" &&
+          event.propertyName === "opacity"
+        ) {
+          window.trackShade(type);
+        }
+      });
+    }
+  });
+  await hover(frame);
+  await work.locator("[data-dimmed]").waitFor();
+  const display = await frame.boundingBox();
+  const arrow = await left.boundingBox();
+  const gap = (display.x + arrow.x + arrow.width) / 2;
+  await page.mouse.move(gap, arrow.y + arrow.height / 2, { steps: 8 });
+  assert.ok(await stage.getAttribute("data-dimmed"));
+  await click(left);
+  await selection
+    .filter({ hasText: "Joseph Law" })
+    .waitFor({ state: "attached" });
+  // The incoming slide starts outside the display. Follow the stationary laptop.
+  await hover(artwork);
+  await hover(right);
+  assert.ok(await stage.getAttribute("data-dimmed"));
+  await click(right);
+  await selection
+    .filter({ hasText: "Social Puppy" })
+    .waitFor({ state: "attached" });
+  await hover(artwork);
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(
+        document.querySelector('#work [data-preview="true"]'),
+        "::before",
+      ).opacity === "1",
+    null,
+    { timeout: 6500 },
+  );
+  await hover(left);
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".scrollbar-lock")).opacity ===
+      "0",
+    null,
+    { timeout: 1500 },
+  );
+  assert.deepEqual(fades, ["transitionrun"]);
+  await page.mouse.move(10, 10);
+  assert.equal(await stage.getAttribute("data-dimmed"), null);
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(
+        document.querySelector('#work [data-preview="true"]'),
+        "::before",
+      ).opacity === "0",
+    null,
+    { timeout: 3500 },
+  );
+});
+
+test("a narrow desktop window keeps the gap above the lower arrows dimmed", async (t) => {
+  const { page, work } = await portfolio(t, { web: true });
+  await page.setViewportSize({ width: 500, height: 800 });
+  await work.evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  const stage = work.locator(".studio-laptop-stage");
+  await stage.locator("iframe").first().hover();
+  const arrow = await stage.locator('[data-direction="left"]').boundingBox();
+  const laptop = await stage.locator('[data-preview="true"]').boundingBox();
+  assert.ok(arrow.y > laptop.y + laptop.height);
+  await page.mouse.move(arrow.x + arrow.width / 2, arrow.y + arrow.height / 2, {
+    steps: 10,
+  });
+  assert.ok(await stage.getAttribute("data-dimmed"));
+});
+
+test("Joseph Law keeps the poster until ready and locks page scrolling without scrubbing", async (t) => {
   const { page, work } = await portfolio(t, { web: true });
   const loading = Promise.withResolvers();
   await page.route("**/forthetimes-preview.mp4", async (route) => {
@@ -85,17 +189,28 @@ test("Joseph Law keeps the poster until ready and lets the page scroll over the 
     () => document.querySelector("#work video").currentTime > 0,
   );
   await video.hover();
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".scrollbar-lock")).opacity ===
+      "1",
+    null,
+    { timeout: 1500 },
+  );
   const link = screen.getByRole("link", { name: /Joseph Law/ });
   assert.equal(await link.getAttribute("title"), null);
   assert.equal(await link.getAttribute("target"), "_blank");
   assert.equal(await link.locator("svg").isVisible(), true);
   assert.equal(await screen.locator(".studio-walkthrough-scroll").count(), 0);
   const y = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(350);
+  assert.equal(await page.evaluate(() => scrollY), y);
+  assert.equal(await video.evaluate((el) => el.paused), false);
+  await work.locator('[data-direction="right"]').hover();
   await page.mouse.wheel(0, 100);
   await page.waitForFunction((before) => scrollY > before, y, {
     timeout: 4000,
   });
-  assert.equal(await video.evaluate((el) => el.paused), false);
 });
 
 test("Joseph Law plays the return once and only loops the idle Hero", async (t) => {
@@ -123,10 +238,9 @@ test("Joseph Law plays the return once and only loops the idle Hero", async (t) 
   assert.ok(await tour.evaluate((el) => el.ended));
   await hero.hover();
   const y = await page.evaluate(() => scrollY);
-  await page.mouse.wheel(0, -100);
-  await page.waitForFunction((before) => scrollY < before, y, {
-    timeout: 4000,
-  });
+  await page.mouse.wheel(0, -500);
+  await page.waitForTimeout(350);
+  assert.equal(await page.evaluate(() => scrollY), y);
   assert.ok(await tour.evaluate((el) => el.ended));
   assert.equal(await hero.evaluate((el) => el.paused), false);
 });

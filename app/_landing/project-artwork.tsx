@@ -241,8 +241,7 @@ function WebsitePage({
   const { ui } = useCopy();
   return (
     <div
-      className="studio-website-page pointer-events-auto absolute inset-0 overflow-hidden bg-black data-interactive:overscroll-y-contain"
-      data-interactive={interactive ? "" : undefined}
+      className="studio-website-page pointer-events-auto absolute inset-0 overflow-hidden overscroll-y-contain bg-black"
       inert={!active}
       aria-hidden={!active}
       data-slide={slide}
@@ -319,12 +318,14 @@ function WebsitePage({
 }
 
 export function LaptopScreen({
+  onDisplayEnter,
   projects,
   visited,
   active,
   previous,
   direction,
 }: {
+  onDisplayEnter: () => void;
   projects: readonly PortfolioProject[];
   visited: readonly number[];
   active: number;
@@ -346,20 +347,35 @@ export function LaptopScreen({
   return (
     <>
       {preview && nearby && (
-        <canvas
-          key={preview.poster}
-          ref={ambient}
+        <div
           aria-hidden="true"
-          width={32}
-          height={20}
-          className="studio-website-ambient absolute -z-10 bg-cover"
-          style={{
-            ...displayBounds,
-            backgroundImage: `url("${preview.poster}")`,
-          }}
-        />
+          className="studio-website-ambient absolute -z-10"
+          style={displayBounds}
+        >
+          {[previous, active].map((index, layer) => {
+            const source = projects[index].preview;
+            if (!source || (layer === 0 && previous === active)) return null;
+            return (
+              <canvas
+                key={source.poster}
+                ref={index === active ? ambient : undefined}
+                width={32}
+                height={20}
+                className="absolute inset-0 size-full bg-cover"
+                style={{ backgroundImage: `url("${source.poster}")` }}
+              />
+            );
+          })}
+        </div>
       )}
-      <div ref={screen} className="absolute isolate" style={displayBounds}>
+      <div
+        ref={screen}
+        className="absolute isolate"
+        style={displayBounds}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") onDisplayEnter();
+        }}
+      >
         {/* Cover the original wallpaper behind the antialiased screen edge. */}
         <div className="absolute -inset-px bg-black" />
         <div className="absolute inset-0 overflow-hidden rounded-[2%/3.2%]">
