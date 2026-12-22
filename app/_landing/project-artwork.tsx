@@ -241,7 +241,8 @@ function WebsitePage({
   const { ui } = useCopy();
   return (
     <div
-      className="studio-website-page pointer-events-auto absolute inset-0 overflow-hidden overscroll-y-contain bg-black"
+      className="studio-website-page pointer-events-auto absolute inset-0 overflow-hidden bg-black data-interactive:overscroll-y-contain"
+      data-interactive={interactive ? "" : undefined}
       inert={!active}
       aria-hidden={!active}
       data-slide={slide}
@@ -272,7 +273,6 @@ function WebsitePage({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${title} — ${ui.openProjectWebsite}`}
-          title={ui.openProjectWebsite}
           className="studio-website-link absolute inset-0"
         >
           {nearby && (

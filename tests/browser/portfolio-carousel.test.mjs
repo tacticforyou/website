@@ -67,7 +67,7 @@ test("the loading screenshot contains wheel scrolling and only pulses until load
   assert.equal(await poster.count(), 0);
 });
 
-test("Joseph Law shows the poster until ready and scrubs without scrolling the page", async (t) => {
+test("Joseph Law keeps the poster until ready and lets the page scroll over the video", async (t) => {
   const { page, work } = await portfolio(t, { web: true });
   const loading = Promise.withResolvers();
   await page.route("**/forthetimes-preview.mp4", async (route) => {
@@ -85,29 +85,17 @@ test("Joseph Law shows the poster until ready and scrubs without scrolling the p
     () => document.querySelector("#work video").currentTime > 0,
   );
   await video.hover();
+  const link = screen.getByRole("link", { name: /Joseph Law/ });
+  assert.equal(await link.getAttribute("title"), null);
+  assert.equal(await link.getAttribute("target"), "_blank");
+  assert.equal(await link.locator("svg").isVisible(), true);
+  assert.equal(await screen.locator(".studio-walkthrough-scroll").count(), 0);
   const y = await page.evaluate(() => scrollY);
-  await page.mouse.wheel(0, 720);
-  await page.waitForFunction(() => {
-    const video = document.querySelector("#work video");
-    return video.paused && video.currentTime >= 4;
+  await page.mouse.wheel(0, 100);
+  await page.waitForFunction((before) => scrollY > before, y, {
+    timeout: 4000,
   });
-  const time = await video.evaluate((el) => el.currentTime);
-  const thumb = screen.locator(".studio-walkthrough-scroll > span");
-  const top = await thumb.evaluate((el) => parseFloat(el.style.top));
-  assert.ok(top > 0 && top < 100);
-  assert.ok(await thumb.evaluate((el) => el.hasAttribute("data-scrolling")));
-  await page.mouse.wheel(0, -360);
-  await page.waitForFunction(
-    (time) => document.querySelector("#work video").currentTime < time,
-    time,
-  );
-  assert.equal(await page.evaluate(() => scrollY), y);
-  assert.ok((await thumb.evaluate((el) => parseFloat(el.style.top))) < top);
-  await screen.locator("[data-scrolling]").waitFor({ state: "detached" });
-  await work.locator("#work-title").hover();
-  await page.waitForFunction(
-    () => !document.querySelector("#work video").paused,
-  );
+  assert.equal(await video.evaluate((el) => el.paused), false);
 });
 
 test("Joseph Law plays the return once and only loops the idle Hero", async (t) => {
@@ -117,19 +105,6 @@ test("Joseph Law plays the return once and only loops the idle Hero", async (t) 
   const tour = screen.locator("video").first();
   const hero = screen.locator("video").last();
   await tour.hover();
-  await page.mouse.wheel(0, 4800);
-  await page.waitForFunction(() => {
-    const tour = document.querySelector("#work video");
-    return tour.paused && tour.currentTime > tour.duration - 0.1;
-  });
-  await page.mouse.wheel(0, 180);
-  await screen.locator("[data-scrolling]").waitFor({ state: "detached" });
-  assert.ok(
-    await tour.evaluate(
-      (el) => el.paused && el.currentTime > el.duration - 0.1,
-    ),
-  );
-  await work.locator("#work-title").hover();
   await work.locator(".studio-walkthrough[data-hero]").waitFor();
   assert.ok(await hero.evaluate((el) => el.currentTime < 1.25));
   await page.waitForFunction(
@@ -147,13 +122,13 @@ test("Joseph Law plays the return once and only loops the idle Hero", async (t) 
   );
   assert.ok(await tour.evaluate((el) => el.ended));
   await hero.hover();
-  await page.mouse.wheel(0, 360);
-  await page.waitForFunction(() => {
-    const tour = document.querySelector("#work video");
-    return tour.paused && tour.currentTime > 0 && tour.currentTime < 3;
+  const y = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, -100);
+  await page.waitForFunction((before) => scrollY < before, y, {
+    timeout: 4000,
   });
-  assert.equal(await screen.getAttribute("data-hero"), null);
-  assert.ok(await hero.evaluate((el) => el.paused));
+  assert.ok(await tour.evaluate((el) => el.ended));
+  assert.equal(await hero.evaluate((el) => el.paused), false);
 });
 
 async function swipeUp(page, target) {
