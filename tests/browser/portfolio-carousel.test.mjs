@@ -68,7 +68,7 @@ test("the loading screenshot contains wheel scrolling and only pulses until load
   assert.equal(await poster.count(), 0);
 });
 
-test("only the display starts dimming and the full laptop row keeps it active", async (t) => {
+test("only the display starts the ambient glow and the full laptop row keeps it active", async (t) => {
   const { page, work, selection } = await portfolio(t, { web: true });
   const stage = work.locator(".studio-laptop-stage");
   const artwork = stage.locator('[data-preview="true"]');
@@ -88,29 +88,25 @@ test("only the display starts dimming and the full laptop row keeps it active", 
     await page.mouse.up();
   };
   await hover(left);
-  assert.equal(await stage.getAttribute("data-dimmed"), null);
+  assert.equal(await stage.getAttribute("data-ambient"), null);
   const fades = [];
-  await page.exposeFunction("trackShade", (state) => fades.push(state));
-  await artwork.evaluate((el) => {
+  await page.exposeFunction("trackGlow", (state) => fades.push(state));
+  await stage.locator(".studio-website-ambient").evaluate((el) => {
     for (const type of ["transitionrun", "transitioncancel"]) {
       el.addEventListener(type, (event) => {
-        if (
-          event.target === el &&
-          event.pseudoElement === "::before" &&
-          event.propertyName === "opacity"
-        ) {
-          window.trackShade(type);
+        if (event.target === el && event.propertyName === "opacity") {
+          window.trackGlow(type);
         }
       });
     }
   });
   await hover(frame);
-  await work.locator("[data-dimmed]").waitFor();
+  await work.locator("[data-ambient]").waitFor();
   const display = await frame.boundingBox();
   const arrow = await left.boundingBox();
   const gap = (display.x + arrow.x + arrow.width) / 2;
   await page.mouse.move(gap, arrow.y + arrow.height / 2, { steps: 8 });
-  assert.ok(await stage.getAttribute("data-dimmed"));
+  assert.ok(await stage.getAttribute("data-ambient"));
   await click(left);
   await selection
     .filter({ hasText: "Joseph Law" })
@@ -118,7 +114,7 @@ test("only the display starts dimming and the full laptop row keeps it active", 
   // The incoming slide starts outside the display. Follow the stationary laptop.
   await hover(artwork);
   await hover(right);
-  assert.ok(await stage.getAttribute("data-dimmed"));
+  assert.ok(await stage.getAttribute("data-ambient"));
   await click(right);
   await selection
     .filter({ hasText: "Social Puppy" })
@@ -126,12 +122,14 @@ test("only the display starts dimming and the full laptop row keeps it active", 
   await hover(artwork);
   await page.waitForFunction(
     () =>
-      getComputedStyle(
-        document.querySelector('#work [data-preview="true"]'),
-        "::before",
-      ).opacity === "1",
+      getComputedStyle(document.querySelector("#work .studio-website-ambient"))
+        .opacity === "0.6",
     null,
     { timeout: 6500 },
+  );
+  assert.equal(
+    await artwork.evaluate((el) => getComputedStyle(el, "::before").content),
+    "none",
   );
   await hover(left);
   await page.waitForFunction(
@@ -143,19 +141,17 @@ test("only the display starts dimming and the full laptop row keeps it active", 
   );
   assert.deepEqual(fades, ["transitionrun"]);
   await page.mouse.move(10, 10);
-  assert.equal(await stage.getAttribute("data-dimmed"), null);
+  assert.equal(await stage.getAttribute("data-ambient"), null);
   await page.waitForFunction(
     () =>
-      getComputedStyle(
-        document.querySelector('#work [data-preview="true"]'),
-        "::before",
-      ).opacity === "0",
+      getComputedStyle(document.querySelector("#work .studio-website-ambient"))
+        .opacity === "0",
     null,
     { timeout: 3500 },
   );
 });
 
-test("a narrow desktop window keeps the gap above the lower arrows dimmed", async (t) => {
+test("a narrow desktop window keeps the ambient glow active across the gap above the lower arrows", async (t) => {
   const { page, work } = await portfolio(t, { web: true });
   await page.setViewportSize({ width: 500, height: 800 });
   await work.evaluate((el) =>
@@ -169,7 +165,7 @@ test("a narrow desktop window keeps the gap above the lower arrows dimmed", asyn
   await page.mouse.move(arrow.x + arrow.width / 2, arrow.y + arrow.height / 2, {
     steps: 10,
   });
-  assert.ok(await stage.getAttribute("data-dimmed"));
+  assert.ok(await stage.getAttribute("data-ambient"));
 });
 
 test("Joseph Law keeps the poster until ready and locks page scrolling without scrubbing", async (t) => {

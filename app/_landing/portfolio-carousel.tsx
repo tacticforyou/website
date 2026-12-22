@@ -41,7 +41,7 @@ export function PortfolioCarousel({
   const inView = useInView(artwork, { amount: 0.5 });
   const reducedMotion = useReducedMotion();
   const [autoplayStopped, setAutoplayStopped] = useState(false);
-  const [dimmed, setDimmed] = useState(false);
+  const [ambientActive, setAmbientActive] = useState(false);
   const [{ position, previous, visited }, setNavigation] = useState({
     position: 0,
     previous: 0,
@@ -188,8 +188,8 @@ export function PortfolioCarousel({
       >
         <div
           className={project.preview ? "studio-laptop-stage" : "contents"}
-          data-dimmed={dimmed || undefined}
-          onPointerLeave={() => setDimmed(false)}
+          data-ambient={ambientActive || undefined}
+          onPointerLeave={() => setAmbientActive(false)}
         >
           <PortfolioArrow
             direction="right"
@@ -211,7 +211,7 @@ export function PortfolioCarousel({
                 widestAspect={widestFrameAspect}
               >
                 <LaptopScreen
-                  onDisplayEnter={() => setDimmed(true)}
+                  onDisplayEnter={() => setAmbientActive(true)}
                   projects={projects}
                   visited={visited}
                   active={active}

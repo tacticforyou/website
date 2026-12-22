@@ -9,15 +9,6 @@
   }
 
   @media (hover: hover) and (forced-colors: none) {
-    /* Keep the laptop and its navigation above the full-page shade. */
-    .studio-portfolio:has([data-preview="true"]) {
-      isolation: auto;
-    }
-
-    .studio-portfolio [data-preview="true"] {
-      z-index: 11;
-    }
-
     .studio-laptop-stage {
       display: grid;
       grid-column: 1 / -1;
@@ -42,40 +33,13 @@
       }
     }
 
-    .studio-laptop-stage > .studio-project-arrow-slot,
-    .studio-laptop-stage + .studio-project-logos {
-      z-index: 12;
-    }
-
     .studio-website-ambient {
       scale: 1.24;
-      filter: blur(clamp(36px, 6vw, 110px)) saturate(1.7);
+      filter: blur(clamp(36px, 6vw, 110px));
     }
 
-    .studio-portfolio [data-preview="true"]::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: rgb(0 0 0 / 45%);
-      opacity: 0;
-    }
-
-    .studio-laptop-stage[data-dimmed] {
-      --shade-duration: 2.5s;
-
-      & [data-preview="true"]::before {
-        opacity: 1;
-        backdrop-filter: blur(6px);
-      }
-
-      & .studio-website-ambient {
-        opacity: 0.6;
-      }
-
-      & .studio-project-arrow {
-        background-color: rgb(255 255 255 / 90%);
-      }
+    .studio-laptop-stage[data-ambient] .studio-website-ambient {
+      opacity: 0.6;
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -89,16 +53,12 @@
         }
       }
 
-      .studio-portfolio [data-preview="true"]::before,
       .studio-website-ambient {
-        transition-property: opacity, backdrop-filter;
-        transition-duration: var(--shade-duration, 1.33s);
-        transition-timing-function: cubic-bezier(0.25, 0.6, 0.6, 1);
+        transition: opacity 1.33s cubic-bezier(0.25, 0.6, 0.6, 1);
       }
 
-      [data-laptop="true"] .studio-project-arrow {
-        transition: background-color var(--shade-duration, 1.33s)
-          cubic-bezier(0.25, 0.6, 0.6, 1);
+      .studio-laptop-stage[data-ambient] .studio-website-ambient {
+        transition-duration: 2.5s;
       }
     }
   }
