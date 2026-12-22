@@ -59,6 +59,7 @@ function PortfolioLogoItem({
   position,
   progress,
   visibleCount,
+  fixed,
   centerPair,
   onSelect,
   onPrepare,
@@ -69,6 +70,7 @@ function PortfolioLogoItem({
   position: number;
   progress: MotionValue<number>;
   visibleCount: number;
+  fixed: boolean;
   centerPair: boolean;
   onSelect: (index: number) => void;
   onPrepare?: (index: number) => void;
@@ -80,15 +82,14 @@ function PortfolioLogoItem({
   );
   const x = useTransform(offset, (value) => `${value * 100 - 50}%`);
   const scale = useTransform(offset, [-1, 0, 1], [0.8, 1.2, 0.8]);
-  // Keep short rows in place so every project is directly selectable.
-  const fixed = count <= visibleCount;
   const opacity = useTransform(offset, (value) => {
     const distance = Math.abs(value);
     if (visibleCount === 1) return Math.max(0, 1 - distance);
     if (distance <= 1) return 1 - 0.34 * distance;
     if (fixed) return 0.66;
     const half = count / 2;
-    const fadeStart = Math.min(2, half - 1);
+    // Keep the outer logos legible at rest and fade them only as they wrap.
+    const fadeStart = Math.min(2, Math.floor((count - 1) / 2));
     return 0.66 * Math.min(1, (half - distance) / (half - fadeStart));
   });
   const targetOffset = cyclicOffset(index, position, count);
@@ -102,7 +103,7 @@ function PortfolioLogoItem({
       className="absolute top-0 left-1/2 flex h-full w-1/5 items-center justify-center px-[min(1rem,1vw)] max-[600px]:w-5/6 studio-tablet:studio-mobile:w-1/3"
       style={
         {
-          x: fixed && !centerPair ? `${(index - count / 2) * 100}%` : x,
+          x: fixed ? `${(index - count / 2) * 100}%` : x,
           scale,
           "--project-logo-opacity": opacity,
         } as MotionStyle
@@ -143,12 +144,14 @@ export function PortfolioLogos({
   projects,
   position,
   compact = false,
+  fixedLogosWhenFit = false,
   onSelect,
   onPrepare,
 }: {
   projects: readonly LogoProject[];
   position: number;
   compact?: boolean;
+  fixedLogosWhenFit?: boolean;
   onSelect: (index: number) => void;
   onPrepare?: (index: number) => void;
 }) {
@@ -161,6 +164,7 @@ export function PortfolioLogos({
     getServerLogoCount,
   );
   const visibleCount = compact ? Math.max(3, viewportCount) : viewportCount;
+  const fixed = fixedLogosWhenFit && projects.length <= visibleCount;
   const rowAspect = Math.min(
     5.3,
     Math.max(...projects.map(({ logo }) => logo.width / logo.height)),
@@ -195,7 +199,8 @@ export function PortfolioLogos({
             position={position}
             progress={progress}
             visibleCount={visibleCount}
-            centerPair={compact && projects.length === 2}
+            fixed={fixed}
+            centerPair={!fixed && compact && projects.length === 2}
             onSelect={onSelect}
             onPrepare={onPrepare}
           />

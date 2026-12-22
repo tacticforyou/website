@@ -27,10 +27,12 @@ function projectIndex(position: number, count: number) {
 
 export function PortfolioCarousel({
   projects,
+  fixedLogosWhenFit = false,
   heading,
   wave,
 }: {
   projects: readonly [PortfolioProject, ...PortfolioProject[]];
+  fixedLogosWhenFit?: boolean;
   heading: ReactNode;
   wave: ReactNode;
 }) {
@@ -233,6 +235,7 @@ export function PortfolioCarousel({
         />
         <PortfolioLogos
           projects={projects}
+          fixedLogosWhenFit={fixedLogosWhenFit}
           position={position}
           onSelect={selectProject}
           onPrepare={prepare}
