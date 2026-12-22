@@ -10,7 +10,7 @@
   }
 
   [data-telegram-fullscreen] .studio-hero {
-    --hero-telegram-fullscreen-gap: 0.75rem;
+    --hero-telegram-fullscreen-gap: 1.5rem;
   }
 
   [data-telegram-fullscreen-inset-fallback] .studio-hero {
