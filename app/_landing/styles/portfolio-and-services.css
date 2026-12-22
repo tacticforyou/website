@@ -42,7 +42,8 @@
       }
     }
 
-    .studio-laptop-stage > .studio-project-arrow-slot {
+    .studio-laptop-stage > .studio-project-arrow-slot,
+    .studio-laptop-stage + .studio-project-logos {
       z-index: 12;
     }
 
@@ -65,7 +66,7 @@
 
       & [data-preview="true"]::before {
         opacity: 1;
-        backdrop-filter: saturate(0.4);
+        backdrop-filter: blur(6px);
       }
 
       & .studio-website-ambient {
