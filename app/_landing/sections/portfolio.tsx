@@ -16,7 +16,7 @@ import {
 const contentProjects: readonly ContentProject[] = [
   {
     ...inshopa,
-    color: "#BCCD70",
+    color: "#DDEA99",
     slug: "inshopa",
     captions:
       siteLocale === "fa"

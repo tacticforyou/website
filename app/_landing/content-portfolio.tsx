@@ -45,7 +45,7 @@ export function ContentPortfolio({
   );
   // Keep the track keys continuous even when wrapping from the last project.
   const [position, setPosition] = useState({ project: 0, card: 0, track: 0 });
-  const { name, captions } = projects[position.project];
+  const { name, slug, captions } = projects[position.project];
   const count = captions.length;
   const start = firstCard(position.card, count, mobile);
   const visible = mobile ? 1 : 3;
@@ -124,7 +124,7 @@ export function ContentPortfolio({
             start === 0 ? undefined : fa ? "بازگشت در پست" : "Previous cards"
           }
         />
-        <div className="content-brand">
+        <div className="content-brand" data-project={slug}>
           <PortfolioLogos
             compact
             projects={projects}

@@ -163,6 +163,10 @@
     grid-column: 1 / -1;
     margin-top: calc(40 * var(--u));
     gap: 0.65rem;
+    color: var(--color-studio-white);
+  }
+  .content-brand[data-project="inshopa"] {
+    color: #000;
   }
   .content-brand .studio-project-logos {
     grid-area: 1 / 1;
@@ -190,7 +194,7 @@
     width: var(--mark);
     height: 4px;
     border-radius: 4px;
-    background: var(--color-studio-white);
+    background: currentColor;
   }
   .content-progress > span {
     opacity: 0.4;
@@ -203,6 +207,9 @@
     inset: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .content-brand {
+      transition: color 420ms var(--ease-studio);
+    }
     .content-track,
     .content-progress-active {
       transition: transform 420ms var(--ease-studio);

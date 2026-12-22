@@ -60,6 +60,7 @@ function PortfolioLogoItem({
   progress,
   visibleCount,
   fixed,
+  monochrome,
   centerPair,
   onSelect,
   onPrepare,
@@ -71,6 +72,7 @@ function PortfolioLogoItem({
   progress: MotionValue<number>;
   visibleCount: number;
   fixed: boolean;
+  monochrome: boolean;
   centerPair: boolean;
   onSelect: (index: number) => void;
   onPrepare?: (index: number) => void;
@@ -129,11 +131,20 @@ function PortfolioLogoItem({
             } as CSSProperties
           }
         >
-          <Art
-            className="absolute inset-0 size-full"
-            name={project.logo.asset}
-            sizes="(max-width: 760px) 50vw, 280px"
-          />
+          {monochrome ? (
+            <span
+              className="absolute inset-0 bg-current"
+              style={{
+                mask: `url("/images/landing/${project.logo.asset}") center / contain no-repeat`,
+              }}
+            />
+          ) : (
+            <Art
+              className="absolute inset-0 size-full"
+              name={project.logo.asset}
+              sizes="(max-width: 760px) 50vw, 280px"
+            />
+          )}
         </span>
       </button>
     </m.li>
@@ -200,6 +211,7 @@ export function PortfolioLogos({
             progress={progress}
             visibleCount={visibleCount}
             fixed={fixed}
+            monochrome={compact}
             centerPair={!fixed && compact && projects.length === 2}
             onSelect={onSelect}
             onPrepare={onPrepare}
