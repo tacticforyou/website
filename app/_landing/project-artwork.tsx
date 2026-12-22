@@ -13,10 +13,12 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type RefObject,
   type ReactNode,
 } from "react";
 import { imageQuality } from "@/lib/image-quality";
 import { useCopy } from "./use-copy";
+import { WebsiteWalkthrough } from "./website-walkthrough";
 import {
   artworkDelays,
   artworkMovement,
@@ -195,6 +197,8 @@ function ArtworkPiece({
 }
 
 const desktopWidth = 1440;
+// Display opening in the 1160 × 653 laptop artwork.
+const displayBounds = position([180, 48, 800, 494], 1160, 653);
 const touchQuery = "(any-pointer: coarse)";
 
 function subscribeToTouch(change: () => void) {
@@ -216,6 +220,7 @@ function fitDesktopPreview(frame: HTMLIFrameElement | null) {
 
 function WebsitePage({
   preview,
+  ambient,
   title,
   active,
   slide,
@@ -223,6 +228,7 @@ function WebsitePage({
   onActivate,
 }: {
   preview: NonNullable<PortfolioProject["preview"]>;
+  ambient: RefObject<HTMLCanvasElement | null>;
   title: string;
   active: boolean;
   slide?: "next" | "previous";
@@ -230,12 +236,12 @@ function WebsitePage({
   onActivate?: () => void;
 }) {
   const [loaded, setLoaded] = useState(false);
-  const interactive = preview.mode === "iframe";
+  const interactive = !preview.video;
   const showPoster = !loaded || (interactive && !!onActivate);
   const { ui } = useCopy();
   return (
     <div
-      className={`studio-website-page pointer-events-auto absolute inset-0 overflow-hidden bg-black ${interactive ? "overscroll-y-contain" : ""}`}
+      className="studio-website-page pointer-events-auto absolute inset-0 overflow-hidden overscroll-y-contain bg-black"
       inert={!active}
       aria-hidden={!active}
       data-slide={slide}
@@ -260,7 +266,7 @@ function WebsitePage({
           className="absolute inset-0 cursor-pointer touch-pinch-zoom focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
         />
       )}
-      {preview.mode === "link" ? (
+      {preview.video ? (
         <a
           href={preview.url}
           target="_blank"
@@ -269,6 +275,14 @@ function WebsitePage({
           title={ui.openProjectWebsite}
           className="studio-website-link absolute inset-0"
         >
+          {nearby && (
+            <WebsiteWalkthrough
+              src={preview.video}
+              active={active}
+              ambient={ambient}
+              onReady={setLoaded}
+            />
+          )}
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -318,6 +332,8 @@ export function LaptopScreen({
   direction: "next" | "previous";
 }) {
   const screen = useRef<HTMLDivElement>(null);
+  const ambient = useRef<HTMLCanvasElement>(null);
+  const preview = projects[active].preview;
   const nearby = useInView(screen, { once: true, margin: "500px 0px" });
   // A swipe inside a cross-origin frame can't stop the parent carousel.
   // Keep the first tap on the poster, then allow direct input on all previews.
@@ -328,37 +344,50 @@ export function LaptopScreen({
   );
   const [activated, setActivated] = useState(false);
   return (
-    <div
-      ref={screen}
-      className="absolute isolate"
-      // Display opening in the 1160 × 653 laptop artwork.
-      style={position([180, 48, 800, 494], 1160, 653)}
-    >
-      {/* Cover the original wallpaper behind the antialiased screen edge. */}
-      <div className="absolute -inset-px bg-black" />
-      <div className="absolute inset-0 overflow-hidden rounded-[2%/3.2%]">
-        {projects.map(({ name, preview }, index) =>
-          preview && visited.includes(index) ? (
-            <WebsitePage
-              key={name}
-              title={name}
-              preview={preview}
-              nearby={nearby}
-              onActivate={
-                touch && !activated ? () => setActivated(true) : undefined
-              }
-              active={index === active}
-              slide={
-                previous !== active && (index === previous || index === active)
-                  ? direction
-                  : undefined
-              }
-            />
-          ) : null,
-        )}
-        <div className="absolute top-0 left-1/2 z-10 h-[3.2%] w-[10.6%] -translate-x-1/2 rounded-b-[10%_40%] bg-black" />
+    <>
+      {preview && nearby && (
+        <canvas
+          key={preview.poster}
+          ref={ambient}
+          aria-hidden="true"
+          width={32}
+          height={20}
+          className="studio-website-ambient absolute -z-10 bg-cover"
+          style={{
+            ...displayBounds,
+            backgroundImage: `url("${preview.poster}")`,
+          }}
+        />
+      )}
+      <div ref={screen} className="absolute isolate" style={displayBounds}>
+        {/* Cover the original wallpaper behind the antialiased screen edge. */}
+        <div className="absolute -inset-px bg-black" />
+        <div className="absolute inset-0 overflow-hidden rounded-[2%/3.2%]">
+          {projects.map(({ name, preview }, index) =>
+            preview && visited.includes(index) ? (
+              <WebsitePage
+                key={name}
+                title={name}
+                preview={preview}
+                ambient={ambient}
+                nearby={nearby}
+                onActivate={
+                  touch && !activated ? () => setActivated(true) : undefined
+                }
+                active={index === active}
+                slide={
+                  previous !== active &&
+                  (index === previous || index === active)
+                    ? direction
+                    : undefined
+                }
+              />
+            ) : null,
+          )}
+          <div className="absolute top-0 left-1/2 z-10 h-[3.2%] w-[10.6%] -translate-x-1/2 rounded-b-[10%_40%] bg-black" />
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

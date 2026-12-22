@@ -67,6 +67,43 @@ test("the loading screenshot contains wheel scrolling and only pulses until load
   assert.equal(await poster.count(), 0);
 });
 
+test("Joseph Law shows the poster until ready and scrubs without scrolling the page", async (t) => {
+  const { page, work } = await portfolio(t, { web: true });
+  const loading = Promise.withResolvers();
+  await page.route("**/forthetimes-preview.mp4", async (route) => {
+    await loading.promise;
+    await route.continue();
+  });
+  await work.getByRole("button", { name: /Joseph Law/ }).click();
+  const screen = work.locator('.studio-website-page[aria-hidden="false"]');
+  const video = screen.locator("video");
+  await video.waitFor();
+  assert.equal(await screen.locator("img").isVisible(), true);
+  loading.resolve();
+  await screen.locator("img").waitFor({ state: "detached", timeout: 8000 });
+  await page.waitForFunction(
+    () => document.querySelector("#work video").currentTime > 0,
+  );
+  await video.hover();
+  const y = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 720);
+  await page.waitForFunction(() => {
+    const video = document.querySelector("#work video");
+    return video.paused && video.currentTime >= 4;
+  });
+  const time = await video.evaluate((el) => el.currentTime);
+  await page.mouse.wheel(0, -360);
+  await page.waitForFunction(
+    (time) => document.querySelector("#work video").currentTime < time,
+    time,
+  );
+  assert.equal(await page.evaluate(() => scrollY), y);
+  await work.locator("#work-title").hover();
+  await page.waitForFunction(
+    () => !document.querySelector("#work video").paused,
+  );
+});
+
 async function swipeUp(page, target) {
   const client = await page.context().newCDPSession(page);
   const { x, y, width, height } = await target.boundingBox();

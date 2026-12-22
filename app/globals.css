@@ -252,7 +252,7 @@ body > .overlay-scrollbar {
   width: calc(var(--grip-size) * 0.38);
 }
 @media (hover: hover) {
-  body:has(.studio-website-page[aria-hidden="false"] > iframe:hover)
+  body:has(.studio-website-page[aria-hidden="false"]:hover)
     > .overlay-scrollbar {
     opacity: 1;
     pointer-events: none;

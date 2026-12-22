@@ -1,12 +1,26 @@
 @layer components {
+  .studio-website-ambient {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   @media (hover: hover) and (forced-colors: none) {
-    /* Only the laptop and its shade should sit above the floating menu. */
+    /* Keep the laptop and its navigation above the full-page shade. */
     .studio-portfolio:has([data-preview="true"]) {
       isolation: auto;
     }
 
     .studio-portfolio [data-preview="true"] {
       z-index: 11;
+    }
+
+    [data-laptop="true"] > .studio-project-arrow-slot {
+      z-index: 12;
+    }
+
+    .studio-website-ambient {
+      scale: 1.24;
+      filter: blur(clamp(36px, 6vw, 110px)) saturate(1.7);
     }
 
     .studio-portfolio [data-preview="true"]::before {
@@ -18,20 +32,34 @@
       opacity: 0;
     }
 
-    .studio-portfolio
-      [data-preview="true"]:has(
-        .studio-website-page[aria-hidden="false"] > iframe:hover
-      )::before {
-      opacity: 1;
-      backdrop-filter: saturate(0.4);
+    [data-laptop="true"]:has(.studio-website-page[aria-hidden="false"]:hover) {
       --shade-duration: 3.8s;
+
+      & [data-preview="true"]::before {
+        opacity: 1;
+        backdrop-filter: saturate(0.4);
+      }
+
+      & .studio-website-ambient {
+        opacity: 0.6;
+      }
+
+      & .studio-project-arrow {
+        background-color: rgb(255 255 255 / 90%);
+      }
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .studio-portfolio [data-preview="true"]::before {
+      .studio-portfolio [data-preview="true"]::before,
+      .studio-website-ambient {
         transition-property: opacity, backdrop-filter;
         transition-duration: var(--shade-duration, 1.33s);
         transition-timing-function: cubic-bezier(0.25, 0.6, 0.6, 1);
+      }
+
+      [data-laptop="true"] .studio-project-arrow {
+        transition: background-color var(--shade-duration, 1.33s)
+          cubic-bezier(0.25, 0.6, 0.6, 1);
       }
     }
   }
@@ -45,7 +73,12 @@
     outline-offset: -4px;
   }
 
+  .studio-website-page > img + .studio-website-link video {
+    opacity: 0;
+  }
+
   .studio-website-link > svg {
+    pointer-events: none;
     position: absolute;
     right: 4%;
     bottom: 13%;

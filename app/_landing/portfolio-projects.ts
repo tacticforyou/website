@@ -127,14 +127,14 @@ function website(
   {
     background = "black",
     leftColor,
-    mode = "iframe",
-  }: { background?: string; leftColor?: string; mode?: "iframe" | "link" } = {},
+    video,
+  }: { background?: string; leftColor?: string; video?: string } = {},
 ): PortfolioProject {
   return {
     name,
     alt: name,
     image: laptopImage,
-    preview: { url, poster: `/images/projects/${poster}`, background, mode },
+    preview: { url, poster: `/images/projects/${poster}`, background, video },
     logo,
     color,
     leftColor,
@@ -211,6 +211,6 @@ export const webPortfolioProjects = [
     },
     "#7D8989",
     // The site only permits framing from its own origin.
-    { mode: "link" },
+    { video: "/images/projects/forthetimes-preview.mp4" },
   ),
 ] as const;

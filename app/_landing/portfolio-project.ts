@@ -41,7 +41,7 @@ export type PortfolioProject = {
     url: string;
     poster: string;
     background: string;
-    mode: "iframe" | "link";
+    video?: string;
   };
   logo: PortfolioLogo;
   image: {
