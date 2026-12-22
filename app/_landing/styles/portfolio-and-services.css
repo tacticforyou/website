@@ -32,9 +32,9 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .studio-portfolio [data-preview="true"]::before {
-        /* One curve reaches about 18% at 1s and 45% at 3s at the outer edge. */
-        transition: opacity var(--shade-duration, 420ms)
-          cubic-bezier(0.333, 0.531, 0.667, 0.736);
+        /* The outer edge reaches about 32% at 1s and 64% at 3s. */
+        transition: opacity var(--shade-duration, 860ms)
+          cubic-bezier(0.22, 0.7, 0.5, 1);
       }
     }
   }
