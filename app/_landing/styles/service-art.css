@@ -41,9 +41,10 @@
   :is(.part-post, .social-post) {
     border-radius: 8% / 6%;
     overflow: clip;
-    background: var(--glass, #fff);
   }
   .post-frame {
+    /* Filter the narrow gaps around the contained image with the frame. */
+    background: var(--color-studio-white);
     filter: var(--ink-filter, none);
   }
   .post-content {
@@ -83,9 +84,7 @@
     filter: var(--face-filter, none);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .story-phone::before,
-    .part-post,
-    .social-post {
+    .story-phone::before {
       transition: background-color var(--studio-fade);
     }
     .story-notification,
