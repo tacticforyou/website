@@ -1,4 +1,42 @@
 @layer components {
+  @media (hover: hover) and (forced-colors: none) {
+    /* Only the laptop and its shade should sit above the floating menu. */
+    .studio-portfolio:has([data-preview="true"]) {
+      isolation: auto;
+    }
+
+    .studio-portfolio [data-preview="true"] {
+      z-index: 11;
+    }
+
+    .studio-portfolio [data-preview="true"]::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse,
+        rgb(15 19 14 / 28%),
+        rgb(15 19 14 / 54%)
+      );
+      opacity: 0;
+    }
+
+    .studio-portfolio
+      [data-preview="true"]:has(
+        .studio-website-page[aria-hidden="false"] > iframe:hover
+      )::before {
+      opacity: 1;
+      --shade-duration: 850ms;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .studio-portfolio [data-preview="true"]::before {
+        transition: opacity var(--shade-duration, 420ms) ease-out;
+      }
+    }
+  }
+
   .studio-website-page[aria-hidden="true"] {
     visibility: hidden;
   }

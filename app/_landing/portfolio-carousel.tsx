@@ -193,6 +193,7 @@ export function PortfolioCarousel({
         />
         <div
           ref={artwork}
+          data-preview={!!project.preview}
           className="relative w-full max-[600px]:col-span-full max-[600px]:col-start-1 max-[600px]:row-start-1"
           style={{ aspectRatio: widestFrameAspect }}
         >

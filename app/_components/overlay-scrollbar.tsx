@@ -554,6 +554,19 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
             strokeLinejoin="round"
           />
         </svg>
+        <svg
+          className="scrollbar-lock"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        >
+          <rect x="4.5" y="10" width="15" height="11" rx="3" />
+          <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2" />
+        </svg>
       </span>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { followLogo } from "../logo-motion";
 import { Art } from "./art";
 
 const clientLogos = [
@@ -36,32 +37,14 @@ export function LogoRow({ featuredProject }: { featuredProject?: string }) {
     observer.observe(hero);
     observer.observe(list);
 
-    let previousTime = performance.now();
-    let follow = 0;
-    let position = 0;
-    const tick = (now: number) => {
-      const elapsed = Math.min(50, Math.max(0, now - previousTime));
-      previousTime = now;
-      const active = activeLogo.current;
-      const target = active === null ? 0 : offsets[active];
-
-      // Smooth the target as well as the position so retargeting keeps momentum.
-      if (position !== target || follow !== target) {
-        follow += (target - follow) * (1 - Math.exp(-elapsed / 80));
-        position += (follow - position) * (1 - Math.exp(-elapsed / 135));
-        if (
-          Math.abs(target - follow) < 0.05 &&
-          Math.abs(target - position) < 0.05
-        ) {
-          position = follow = target;
-        }
-        wave.style.setProperty("--logo-offset", `${position}px`);
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    let frame = requestAnimationFrame(tick);
+    const stop = followLogo(
+      0,
+      () => (activeLogo.current === null ? 0 : offsets[activeLogo.current]),
+      (position) => wave.style.setProperty("--logo-offset", `${position}px`),
+      0.05,
+    );
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       observer.disconnect();
       wave.style.removeProperty("--logo-offset");
     };

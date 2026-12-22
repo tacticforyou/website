@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  animate,
   domAnimation,
   LazyMotion,
   useMotionValue,
@@ -11,7 +10,13 @@ import {
   type MotionStyle,
 } from "motion/react";
 import * as m from "motion/react-m";
-import { useEffect, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
+import { followLogo } from "./logo-motion";
 import { useCopy } from "./use-copy";
 import { Art } from "./components/art";
 
@@ -168,6 +173,7 @@ export function PortfolioLogos({
 }) {
   const { ui } = useCopy();
   const progress = useMotionValue(position);
+  const target = useRef(position);
   const reduceMotion = useReducedMotion();
   const viewportCount = useSyncExternalStore(
     subscribeToLogoViewport,
@@ -182,12 +188,19 @@ export function PortfolioLogos({
   );
 
   useEffect(() => {
-    const animation = animate(progress, position, {
-      duration: reduceMotion ? 0 : 0.4,
-      ease: [0.22, 1, 0.36, 1],
-    });
-    return () => animation.stop();
+    target.current = position;
+    if (reduceMotion) progress.set(position);
   }, [position, progress, reduceMotion]);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    return followLogo(
+      progress.get(),
+      () => target.current,
+      (value) => progress.set(value),
+      0.0001, // Logo positions are measured in slots, not pixels.
+    );
+  }, [progress, reduceMotion]);
 
   return (
     <LazyMotion features={domAnimation} strict>
