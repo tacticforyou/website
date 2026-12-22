@@ -76,7 +76,7 @@ test("Joseph Law shows the poster until ready and scrubs without scrolling the p
   });
   await work.getByRole("button", { name: /Joseph Law/ }).click();
   const screen = work.locator('.studio-website-page[aria-hidden="false"]');
-  const video = screen.locator("video");
+  const video = screen.locator("video").first();
   await video.waitFor();
   assert.equal(await screen.locator("img").isVisible(), true);
   loading.resolve();
@@ -92,16 +92,68 @@ test("Joseph Law shows the poster until ready and scrubs without scrolling the p
     return video.paused && video.currentTime >= 4;
   });
   const time = await video.evaluate((el) => el.currentTime);
+  const thumb = screen.locator(".studio-walkthrough-scroll > span");
+  const top = await thumb.evaluate((el) => parseFloat(el.style.top));
+  assert.ok(top > 0 && top < 100);
+  assert.ok(await thumb.evaluate((el) => el.hasAttribute("data-scrolling")));
   await page.mouse.wheel(0, -360);
   await page.waitForFunction(
     (time) => document.querySelector("#work video").currentTime < time,
     time,
   );
   assert.equal(await page.evaluate(() => scrollY), y);
+  assert.ok((await thumb.evaluate((el) => parseFloat(el.style.top))) < top);
+  await screen.locator("[data-scrolling]").waitFor({ state: "detached" });
   await work.locator("#work-title").hover();
   await page.waitForFunction(
     () => !document.querySelector("#work video").paused,
   );
+});
+
+test("Joseph Law plays the return once and only loops the idle Hero", async (t) => {
+  const { page, work } = await portfolio(t, { web: true });
+  await work.getByRole("button", { name: /Joseph Law/ }).click();
+  const screen = work.locator(".studio-walkthrough");
+  const tour = screen.locator("video").first();
+  const hero = screen.locator("video").last();
+  await tour.hover();
+  await page.mouse.wheel(0, 4800);
+  await page.waitForFunction(() => {
+    const tour = document.querySelector("#work video");
+    return tour.paused && tour.currentTime > tour.duration - 0.1;
+  });
+  await page.mouse.wheel(0, 180);
+  await screen.locator("[data-scrolling]").waitFor({ state: "detached" });
+  assert.ok(
+    await tour.evaluate(
+      (el) => el.paused && el.currentTime > el.duration - 0.1,
+    ),
+  );
+  await work.locator("#work-title").hover();
+  await work.locator(".studio-walkthrough[data-hero]").waitFor();
+  assert.ok(await hero.evaluate((el) => el.currentTime < 1.25));
+  await page.waitForFunction(
+    () => document.querySelector("#work video + video").currentTime > 5,
+    null,
+    { timeout: 10000 },
+  );
+  await page.waitForFunction(
+    () => document.querySelector("#work video + video").currentTime < 2,
+    null,
+    { timeout: 5000 },
+  );
+  assert.ok(
+    await hero.evaluate((el) => el.currentTime >= 1.25 && el.currentTime < 2),
+  );
+  assert.ok(await tour.evaluate((el) => el.ended));
+  await hero.hover();
+  await page.mouse.wheel(0, 360);
+  await page.waitForFunction(() => {
+    const tour = document.querySelector("#work video");
+    return tour.paused && tour.currentTime > 0 && tour.currentTime < 3;
+  });
+  assert.equal(await screen.getAttribute("data-hero"), null);
+  assert.ok(await hero.evaluate((el) => el.paused));
 });
 
 async function swipeUp(page, target) {

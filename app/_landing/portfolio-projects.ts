@@ -1,6 +1,6 @@
 import { featured } from "./server-copy";
 import { projectArtwork } from "./project-artwork-data";
-import type { PortfolioProject } from "./portfolio-project";
+import type { PortfolioProject, Walkthrough } from "./portfolio-project";
 
 const artwork = {
   prevaisor: {
@@ -128,7 +128,7 @@ function website(
     background = "black",
     leftColor,
     video,
-  }: { background?: string; leftColor?: string; video?: string } = {},
+  }: { background?: string; leftColor?: string; video?: Walkthrough } = {},
 ): PortfolioProject {
   return {
     name,
@@ -211,6 +211,12 @@ export const webPortfolioProjects = [
     },
     "#7D8989",
     // The site only permits framing from its own origin.
-    { video: "/images/projects/forthetimes-preview.mp4" },
+    {
+      video: {
+        src: "/images/projects/forthetimes-preview.mp4",
+        hero: "/images/projects/forthetimes-hero.mp4",
+        loopStart: 1.25,
+      },
+    },
   ),
 ] as const;

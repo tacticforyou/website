@@ -35,13 +35,19 @@ export type ArtworkScene = {
   layers: readonly ArtworkLayer[];
 };
 
+export type Walkthrough = {
+  src: string;
+  hero: string;
+  loopStart: number;
+};
+
 export type PortfolioProject = {
   name: string;
   preview?: {
     url: string;
     poster: string;
     background: string;
-    video?: string;
+    video?: Walkthrough;
   };
   logo: PortfolioLogo;
   image: {

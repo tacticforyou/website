@@ -277,7 +277,7 @@ function WebsitePage({
         >
           {nearby && (
             <WebsiteWalkthrough
-              src={preview.video}
+              video={preview.video}
               active={active}
               ambient={ambient}
               onReady={setLoaded}
