@@ -16,8 +16,8 @@
       pointer-events: none;
       background: radial-gradient(
         ellipse,
-        rgb(15 19 14 / 39%),
-        rgb(15 19 14 / 75%)
+        rgb(10 12 10 / 65%),
+        rgb(10 12 10 / 90%)
       );
       opacity: 0;
     }
@@ -27,14 +27,15 @@
         .studio-website-page[aria-hidden="false"] > iframe:hover
       )::before {
       opacity: 1;
-      --shade-duration: 6s;
+      backdrop-filter: saturate(0.4);
+      --shade-duration: 5s;
     }
 
     @media (prefers-reduced-motion: no-preference) {
       .studio-portfolio [data-preview="true"]::before {
-        /* The outer edge reaches about 32% at 1s and 64% at 3s. */
-        transition: opacity var(--shade-duration, 860ms)
-          cubic-bezier(0.22, 0.7, 0.5, 1);
+        transition-property: opacity, backdrop-filter;
+        transition-duration: var(--shade-duration, 1.33s);
+        transition-timing-function: cubic-bezier(0.22, 0.7, 0.5, 1);
       }
     }
   }
