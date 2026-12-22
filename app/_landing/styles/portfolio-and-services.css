@@ -14,11 +14,7 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(
-        ellipse,
-        rgb(10 12 10 / 65%),
-        rgb(10 12 10 / 90%)
-      );
+      background: rgb(0 0 0 / 90%);
       opacity: 0;
     }
 
@@ -28,14 +24,14 @@
       )::before {
       opacity: 1;
       backdrop-filter: saturate(0.4);
-      --shade-duration: 5s;
+      --shade-duration: 3.8s;
     }
 
     @media (prefers-reduced-motion: no-preference) {
       .studio-portfolio [data-preview="true"]::before {
         transition-property: opacity, backdrop-filter;
         transition-duration: var(--shade-duration, 1.33s);
-        transition-timing-function: cubic-bezier(0.22, 0.7, 0.5, 1);
+        transition-timing-function: cubic-bezier(0.25, 0.6, 0.6, 1);
       }
     }
   }
