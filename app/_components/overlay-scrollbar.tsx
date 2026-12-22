@@ -11,6 +11,10 @@ const inset = 12;
 const minimumSize = 42;
 const normalTravel = 0.76;
 const edgeHoldMs = 180;
+const gripGap = 6; // --grip-gap on the expanded scrollbar
+const controlSelector =
+  'button, a[href], input, select, textarea, summary, label[for], [role="button"], [role="link"]';
+
 // Invert t / 5 = .15s + .85s², then evaluate the displacement 2s − s².
 function pullProgress(milliseconds: number) {
   const t = Math.min(1, milliseconds / 5000);
@@ -27,7 +31,7 @@ function edgeZones() {
     ?.getBoundingClientRect();
   if (ball?.width) {
     const enter = width - ball.right - 4;
-    return { enter, stay: enter * 2.5, ball };
+    return { enter, stay: enter * 2.5 };
   }
   return {
     enter: Math.min(60, width * 0.1),
@@ -63,6 +67,8 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
     let returning: number | undefined;
     let range = 0;
     let zones = edgeZones();
+    let gripRadius = 0;
+    let edgeControls: Element[] = [];
     let followFrame = 0;
     let followTime = 0;
     let x = 0;
@@ -111,6 +117,12 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
       // scrollTop can be fractional even when the dimensions are rounded.
       const top = scroller.scrollTop;
       const fraction = top <= 0.5 ? 0 : range - top <= 0.5 ? 1 : top / range;
+      if (
+        !drag &&
+        thumb.hasAttribute("data-near") &&
+        overlapsControl(targetX, targetY)
+      )
+        leave();
       thumb.style.setProperty("--thumb-size", size + "px");
       thumb.style.setProperty(
         "--thumb-top",
@@ -224,8 +236,50 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
       position(rect.left + rect.width / 2, rect.top + rect.height / 2);
     }
 
+    // Collect candidates on entry and layout changes, not on every frame.
+    // Keep offscreen rows so scrolling can bring them under a stationary grip.
+    function findEdgeControls() {
+      const left = window.innerWidth - zones.stay - zones.enter;
+      edgeControls = Array.from(
+        scroller.querySelectorAll(controlSelector),
+      ).filter((el) => el.getBoundingClientRect().right >= left);
+    }
+
+    // Include the transparent grab area between the circle and the right edge.
+    function overlapsControl(cx: number, cy: number) {
+      const limit = gripRadius + gripGap;
+      const left = Math.min(cx, window.innerWidth - limit) - gripRadius;
+      const top = Math.min(cy, window.innerHeight - limit) - gripRadius;
+      const bottom = Math.max(cy, limit) + gripRadius;
+      for (const control of edgeControls) {
+        const rect = control.getBoundingClientRect();
+        if (
+          !rect.width ||
+          !rect.height ||
+          rect.right < left ||
+          rect.left >= window.innerWidth ||
+          rect.bottom < top ||
+          rect.top > bottom ||
+          control.closest("[inert]")
+        )
+          continue;
+        const style = getComputedStyle(control);
+        if (style.visibility === "visible" && style.pointerEvents !== "none")
+          return true;
+      }
+      return false;
+    }
+
     // Smooth the target first so entry and reversals don't start at full speed.
     function follow(now: number) {
+      // Remember the expanded size while the handle morphs back into the rail.
+      gripRadius = Math.max(gripRadius, (grip?.offsetWidth ?? 0) / 2);
+      // The collapsed indicator may start beside a different row. Only the
+      // destination should decide whether the grip can open here.
+      if (overlapsControl(targetX, targetY)) {
+        leave();
+        return;
+      }
       const dt = Math.min(20, Math.max(0, now - followTime));
       followTime = now;
       const alpha = 1 - Math.exp(-dt / 95);
@@ -260,17 +314,8 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
     function hoverTrack(event: PointerEvent) {
       if (!thumb || !grip) return;
       const open = thumb.hasAttribute("data-near");
-      // The wider stay-open area crosses the Quick Ball on the way back in.
-      const ball = page && zones.ball;
-      const overBall =
-        ball &&
-        event.clientX >= ball.left &&
-        event.clientX <= ball.right &&
-        event.clientY >= ball.top &&
-        event.clientY <= ball.bottom;
       if (
         event.pointerType === "touch" ||
-        overBall ||
         !nearEdge(event.clientX, open) ||
         inactive()
       ) {
@@ -278,6 +323,11 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
         return;
       }
 
+      if (!open) findEdgeControls();
+      if (overlapsControl(event.clientX, event.clientY)) {
+        leave();
+        return;
+      }
       if (!open) {
         readPosition();
         thumb.dataset.near = "";
@@ -340,6 +390,7 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
     function leave() {
       if (!thumb?.hasAttribute("data-near")) return;
       resetPreview();
+      edgeControls = [];
       delete thumb.dataset.near;
       if (!thumb.hidden) showSlider();
       thumb.dataset.returning = "";
@@ -450,6 +501,7 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
       "resize",
       () => {
         leave();
+        gripRadius = 0;
         zones = edgeZones();
         update();
       },
@@ -458,6 +510,7 @@ export function OverlayScrollbar({ controls, label }: ScrollbarProps) {
 
     const observer = new ResizeObserver(() => {
       zones = edgeZones();
+      if (thumb.hasAttribute("data-near")) findEdgeControls();
       update();
     });
     observer.observe(scroller);
