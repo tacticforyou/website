@@ -1,5 +1,16 @@
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
+    .studio-hero > .studio-wave {
+      --logo-offset: 0px;
+      translate: var(--logo-offset) 0;
+      max-width: calc(
+        100% - 2 * max(var(--logo-offset), -1 * var(--logo-offset))
+      );
+      transition:
+        translate var(--studio-feedback),
+        max-width var(--studio-feedback);
+    }
+
     .studio-orb {
       animation: studio-hero-orb-drift 950ms var(--ease-studio) 160ms both;
     }

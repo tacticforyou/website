@@ -1,3 +1,6 @@
+"use client";
+
+import { useLayoutEffect, useState } from "react";
 import { Art } from "./art";
 
 const clientLogos = [
@@ -9,6 +12,31 @@ const clientLogos = [
 ];
 
 export function LogoRow({ featuredProject }: { featuredProject?: string }) {
+  const [hovered, setHovered] = useState<HTMLLIElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!hovered) return;
+    const hero = hovered.closest(".studio-hero");
+    const wave = hero?.querySelector<HTMLElement>(":scope > .studio-wave");
+    if (!hero || !wave) return;
+
+    const align = () => {
+      const logo = hovered.getBoundingClientRect();
+      const band = hero.getBoundingClientRect();
+      const offset = logo.left + logo.width / 2 - (band.left + band.width / 2);
+      wave.style.setProperty("--logo-offset", `${offset}px`);
+    };
+
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(hero);
+    observer.observe(hovered);
+    return () => {
+      observer.disconnect();
+      wave.style.removeProperty("--logo-offset");
+    };
+  }, [hovered]);
+
   return (
     <ul
       className={
@@ -38,6 +66,11 @@ export function LogoRow({ featuredProject }: { featuredProject?: string }) {
         ) : (
           <li
             key={word}
+            onPointerEnter={(event) => {
+              if (!featuredProject && event.pointerType === "mouse")
+                setHovered(event.currentTarget);
+            }}
+            onPointerLeave={() => setHovered(null)}
             className={
               featuredProject
                 ? "w-[min(90%,calc(139*var(--u)))] opacity-66"
