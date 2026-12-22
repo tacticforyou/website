@@ -59,6 +59,7 @@ function PortfolioLogoItem({
   position,
   progress,
   visibleCount,
+  centerPair,
   onSelect,
   onPrepare,
 }: {
@@ -68,13 +69,14 @@ function PortfolioLogoItem({
   position: number;
   progress: MotionValue<number>;
   visibleCount: number;
+  centerPair: boolean;
   onSelect: (index: number) => void;
   onPrepare?: (index: number) => void;
 }) {
   const { ui } = useCopy();
-  // Recycle only beyond the visible slots, where the logo has faded out.
+  // With two logos, keep the other one on its own side of the active logo.
   const offset = useTransform(progress, (value) =>
-    cyclicOffset(index, value, count),
+    centerPair ? index - value : cyclicOffset(index, value, count),
   );
   const x = useTransform(offset, (value) => `${value * 100 - 50}%`);
   const scale = useTransform(offset, [-1, 0, 1], [0.8, 1.2, 0.8]);
@@ -100,7 +102,7 @@ function PortfolioLogoItem({
       className="absolute top-0 left-1/2 flex h-full w-1/5 items-center justify-center px-[min(1rem,1vw)] max-[600px]:w-5/6 studio-tablet:studio-mobile:w-1/3"
       style={
         {
-          x: fixed ? `${(index - count / 2) * 100}%` : x,
+          x: fixed && !centerPair ? `${(index - count / 2) * 100}%` : x,
           scale,
           "--project-logo-opacity": opacity,
         } as MotionStyle
@@ -140,22 +142,25 @@ function PortfolioLogoItem({
 export function PortfolioLogos({
   projects,
   position,
+  compact = false,
   onSelect,
   onPrepare,
 }: {
   projects: readonly LogoProject[];
   position: number;
+  compact?: boolean;
   onSelect: (index: number) => void;
   onPrepare?: (index: number) => void;
 }) {
   const { ui } = useCopy();
   const progress = useMotionValue(position);
   const reduceMotion = useReducedMotion();
-  const visibleCount = useSyncExternalStore(
+  const viewportCount = useSyncExternalStore(
     subscribeToLogoViewport,
     getVisibleLogoCount,
     getServerLogoCount,
   );
+  const visibleCount = compact ? Math.max(3, viewportCount) : viewportCount;
   const rowAspect = Math.min(
     5.3,
     Math.max(...projects.map(({ logo }) => logo.width / logo.height)),
@@ -173,7 +178,11 @@ export function PortfolioLogos({
     <LazyMotion features={domAnimation} strict>
       <ul
         aria-label={ui.projectLogos}
-        className="studio-project-logos relative col-span-full mx-auto mt-[calc(94*var(--u))] h-[calc(70*var(--u))] w-full overflow-hidden max-[600px]:col-span-1 max-[600px]:col-start-2 max-[600px]:row-start-2 max-[600px]:mt-0 studio-mobile:h-12 studio-compact:h-10 studio-tablet:studio-mobile:mt-8"
+        className={
+          compact
+            ? "studio-project-logos relative w-full overflow-hidden"
+            : "studio-project-logos relative col-span-full mx-auto mt-[calc(94*var(--u))] h-[calc(70*var(--u))] w-full overflow-hidden max-[600px]:col-span-1 max-[600px]:col-start-2 max-[600px]:row-start-2 max-[600px]:mt-0 studio-mobile:h-12 studio-compact:h-10 studio-tablet:studio-mobile:mt-8"
+        }
         dir="ltr"
         style={{ "--row-logo-aspect": rowAspect } as CSSProperties}
       >
@@ -186,6 +195,7 @@ export function PortfolioLogos({
             position={position}
             progress={progress}
             visibleCount={visibleCount}
+            centerPair={compact && projects.length === 2}
             onSelect={onSelect}
             onPrepare={onPrepare}
           />

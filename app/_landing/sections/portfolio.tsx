@@ -1,66 +1,63 @@
-import Image from "next/image";
 import Link from "next/link";
 import { siteLocale } from "@/lib/i18n/server";
-import { imageQuality } from "@/lib/image-quality";
 import type { ServiceKey } from "@/lib/services";
 import { sections, ui } from "../server-copy";
 import { Wave } from "../components/art";
 import { SectionHeading } from "../components/section-heading";
-import { PortfolioBand, PortfolioCarousel } from "../portfolio-carousel";
+import { ContentPortfolio, type ContentProject } from "../content-portfolio";
+import { PortfolioCarousel } from "../portfolio-carousel";
 import {
   inshopa,
+  socialPuppy,
   portfolioProjects,
   webPortfolioProjects,
 } from "../portfolio-projects";
 
-const postPages = [
+const contentProjects: readonly ContentProject[] = [
   {
-    src: "/images/projects/inshopa/post-1-1.webp",
-    fa: "آنلاین‌شاپ داری؟ مدیریت فروشگاه در دایرکت با اینشاپ",
-    en: "Inshopa introduces an alternative to managing a shop through direct messages.",
+    ...inshopa,
+    color: "#DDEA99",
+    slug: "inshopa",
+    captions:
+      siteLocale === "fa"
+        ? [
+            "آنلاین‌شاپ داری؟ راهی برای مدیریت فروشگاه بدون دایرکت",
+            "پیام‌های بی‌پایان، سفارش‌های فراموش‌شده و موجودی نامشخص",
+            "مشتری‌ها محصولات را ببینند، سفارش ثبت کنند و پرداخت را انجام دهند.",
+            "اینجا اینشاپ است، راهی برای ساخت فروشگاه و مدیریت سفارش‌های آنلاین",
+            "با اینشاپ فروشگاه بساز، محصولات را مدیریت کن و سفارش‌ها را یکجا ببین.",
+            "فروش حرفه‌ای‌تر و مدیریت ساده‌تر با راه‌اندازی فروشگاه در اینشاپ",
+          ]
+        : [
+            "Inshopa introduces an alternative to managing a shop through direct messages.",
+            "A shop owner weighed down by unanswered messages, missed orders and uncertain stock.",
+            "Customers can browse products, order and pay without waiting for a reply.",
+            "Meet Inshopa, a tool for creating an online store and managing orders.",
+            "Build a shop, manage products and track orders in one place.",
+            "Start an online shop at inshopa.ir.",
+          ],
   },
   {
-    src: "/images/projects/inshopa/post-1-2.webp",
-    fa: "پیام‌های بی‌پایان، سفارش‌های فراموش‌شده و موجودی نامشخص",
-    en: "A shop owner weighed down by unanswered messages, missed orders and uncertain stock.",
-  },
-  {
-    src: "/images/projects/inshopa/post-1-3.webp",
-    fa: "مشتری‌ها محصولات را ببینند، سفارش ثبت کنند و پرداخت را انجام دهند.",
-    en: "Customers can browse products, order and pay without waiting for a reply.",
+    ...socialPuppy,
+    slug: "social-puppy",
+    captions:
+      siteLocale === "fa"
+        ? [
+            "لوگو را بپوشان. باز هم کسی برندت را می‌شناسد؟",
+            "یک رنگ ثابت انتخاب کن، از سبز نعنایی روی کاپشن تا دکمه سایت.",
+            "یک طرح تکرارشونده مثل رد پنجه روی آستین و ماگ داشته باش.",
+            "به متن پیام ارسال سفارش، لحن مخصوص برندت را بده.",
+            "لوگوی سه پست را بپوشان. هنوز رنگ، شکل و لحن برندت مشخص است؟",
+          ]
+        : [
+            "Hide your logo. Would anyone still know it’s you?",
+            "Pick a color. Stick with it. Match the mint on your jacket to the button on your site.",
+            "Put a paw on it. A paw on a sleeve. A paw on a mug. Same shape, different places.",
+            "Give your copy a voice. Turn “Your order has shipped” into “Paws up! Your parcel’s on its way.”",
+            "Run the test. Cover your logo on three posts. Can you spot your color, shape and voice?",
+          ],
   },
 ];
-
-function InshopaPost() {
-  const { name, logo } = inshopa;
-  return (
-    <figure className="studio-content-post">
-      <div dir="rtl" className="grid">
-        {postPages.map((page) => (
-          <Image
-            key={page.src}
-            src={page.src}
-            width={1240}
-            height={1550}
-            quality={imageQuality}
-            sizes="(max-width: 760px) min(100vw, 420px), (max-width: 1306px) 276px, (max-width: 1920px) 21vw, 405px"
-            alt={page[siteLocale]}
-            className="h-auto w-full"
-          />
-        ))}
-      </div>
-      <figcaption>
-        <Image
-          src={"/images/landing/" + logo.asset}
-          alt={name}
-          width={logo.width}
-          height={logo.height}
-          className="mx-auto h-auto"
-        />
-      </figcaption>
-    </figure>
-  );
-}
 
 export function Portfolio({ service }: { service?: ServiceKey }) {
   const heading = (
@@ -76,13 +73,11 @@ export function Portfolio({ service }: { service?: ServiceKey }) {
   );
   if (service === "content") {
     return (
-      <PortfolioBand
-        projects={[{ name: inshopa.name, color: "#DDEA99" }]}
+      <ContentPortfolio
+        projects={contentProjects}
         heading={heading}
         wave={<Wave />}
-      >
-        <InshopaPost />
-      </PortfolioBand>
+      />
     );
   }
   const [first, ...rest] = portfolioProjects;

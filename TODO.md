@@ -2,7 +2,7 @@
 
 ## Content portfolio
 
-- [x] Show the first three pages of Inshopa’s post on desktop and only the cover on mobile at `/services/content#work`. Keep the web portfolio logo and frameless layout without a post reader or single-brand navigation.
+- [x] Connect all six Inshopa cards and five Social Puppy cards at `/services/content#work` in one frameless carousel. Center the active logo over its progress marks, keep both logos selectable and shift in the same direction across posts, with three cards on desktop and one on mobile.
 
 ## Web portfolio
 

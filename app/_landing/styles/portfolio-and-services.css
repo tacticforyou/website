@@ -75,7 +75,8 @@
       translate: 0 calc(-19 * var(--u));
     }
   }
-  .studio-project-gradient:first-child:where(:not(:only-child)) {
+  :where(.studio-portfolio:not(:has(.studio-content-post)))
+    .studio-project-gradient:first-child {
     background: linear-gradient(
       180deg,
       rgb(255 255 255 / 0%) 0%,
@@ -119,32 +120,134 @@
   }
 
   .studio-content-post {
+    --slot: calc(138 * var(--u));
+    --gutter: calc(30 * var(--u));
+    display: grid;
+    grid-template-columns: var(--slot) minmax(0, 1fr) var(--slot);
+    align-items: center;
+    column-gap: var(--gutter);
+    --rail-width: min(
+      calc(100% + 2 * (var(--slot) + var(--gutter))),
+      calc(100vw - 6rem)
+    );
+    width: var(--rail-width);
+    margin-inline: calc((100% - var(--rail-width)) / 2);
     margin-top: calc(60 * var(--u));
   }
-  .studio-content-post > div {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: calc(30 * var(--u));
+  .studio-portfolio .studio-content-post .studio-project-arrow-slot {
+    width: 100%;
+    translate: none;
   }
-  .studio-content-post > div img {
+  .content-window {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: clip;
+    margin-inline: calc(-0.5 * var(--gutter));
+  }
+  .content-track {
+    --card-width: calc(100% / 3);
+    grid-area: 1 / 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--card-width);
+  }
+  .content-track > div {
+    padding-inline: calc(0.5 * var(--gutter));
+  }
+  .content-track img {
     border-radius: 6% / 4.8%;
-    box-shadow: var(--studio-shadow);
   }
-  .studio-content-post figcaption img {
-    margin-top: calc(66 * var(--u));
-    width: clamp(132px, 10vw, 192px);
+  .content-brand {
+    display: grid;
+    justify-items: center;
+    grid-column: 1 / -1;
+    margin-top: calc(40 * var(--u));
+    gap: 0.65rem;
+  }
+  .content-brand .studio-project-logos {
+    grid-area: 1 / 1;
+    height: max(44px, calc(70 * var(--u)));
     filter: brightness(0);
     opacity: 0.85;
   }
+  .content-brand .studio-project-logo {
+    --project-logo-height: min(
+      calc(44 * var(--u)),
+      calc(15cqw / var(--project-logo-max-aspect))
+    );
+  }
+  .content-progress {
+    --mark: 14px;
+    --gap: 5px;
+    --step: calc(var(--mark) + var(--gap));
+    position: relative;
+  }
+  .content-progress,
+  .content-progress-active {
+    display: flex;
+    gap: var(--gap);
+  }
+  .content-progress span {
+    flex: none;
+    width: var(--mark);
+    height: 4px;
+    border-radius: 4px;
+    background: var(--color-studio-ink);
+  }
+  .content-progress > span {
+    opacity: 0.18;
+  }
+  .content-progress > span[data-unused="true"] {
+    opacity: 0;
+  }
+  .content-progress-active {
+    position: absolute;
+    inset: 0;
+    opacity: 0.78;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .content-track,
+    .content-progress-active {
+      transition: transform 420ms var(--ease-studio);
+    }
+    .content-progress {
+      transition: width 420ms var(--ease-studio);
+    }
+    .content-progress > span {
+      transition: opacity 280ms var(--ease-studio);
+    }
+  }
   @media (max-width: 760px) {
     .studio-content-post {
-      max-width: 420px;
-      margin: 2rem auto 0;
+      --slot: clamp(44px, 13vw, 60px);
+      --gutter: 0.75rem;
+      --rail-width: min(100%, 420px);
+      margin-top: 2rem;
+      row-gap: 1.6rem;
     }
-    .studio-content-post > div {
-      grid-template-columns: 1fr;
+    .content-window {
+      grid-area: 1/1/2/-1;
     }
-    .studio-content-post > div img ~ img {
-      display: none;
+    .content-track {
+      --card-width: 100%;
+    }
+    .content-brand {
+      grid-area: 2/2;
+      margin-top: 0;
+      gap: 0.65rem;
+    }
+    .content-brand .studio-project-logos li {
+      min-width: calc(100% / 3);
+      max-width: calc(100% / 3);
+    }
+    .content-brand .studio-project-logo {
+      --project-logo-height: min(
+        2rem,
+        calc(31cqw / var(--project-logo-max-aspect))
+      );
+    }
+    .content-progress {
+      --mark: 10px;
     }
   }
 
@@ -179,7 +282,7 @@
       translate: 0;
     }
 
-    .studio-project-logo[data-active="false"] {
+    .studio-project-logo[data-active="false"]:where(:not(.content-brand *)) {
       --symbol-end: calc(
         var(--project-logo-symbol-left) + var(--project-logo-symbol-width)
       );

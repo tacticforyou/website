@@ -151,14 +151,26 @@ export const inshopa = {
   },
 };
 
+export const socialPuppy = {
+  name: "Social Puppy",
+  logo: {
+    asset: "logo-social-puppy.svg",
+    width: 161,
+    height: 43,
+    symbolWidth: 36,
+  },
+  color: "#8CD9CB",
+  leftColor: "#FDA7A6",
+};
+
 export const webPortfolioProjects = [
   website(
-    "Social Puppy",
+    socialPuppy.name,
     "https://social-puppy.com/",
     "social-puppy-preview.jpg",
-    { asset: "logo-social-puppy.svg", width: 161, height: 43, symbolWidth: 36 },
-    "#8CD9CB",
-    { background: "white", leftColor: "#FDA7A6" },
+    socialPuppy.logo,
+    socialPuppy.color,
+    { background: "white", leftColor: socialPuppy.leftColor },
   ),
   website(
     "Milan",
