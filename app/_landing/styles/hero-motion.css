@@ -6,9 +6,6 @@
       max-width: calc(
         100% - 2 * max(var(--logo-offset), -1 * var(--logo-offset))
       );
-      transition:
-        translate var(--studio-feedback),
-        max-width var(--studio-feedback);
     }
 
     .studio-orb {
