@@ -167,8 +167,6 @@
   .content-brand .studio-project-logos {
     grid-area: 1 / 1;
     height: max(44px, calc(70 * var(--u)));
-    filter: brightness(0);
-    opacity: 0.85;
   }
   .content-brand .studio-project-logo {
     --project-logo-height: min(
@@ -192,10 +190,10 @@
     width: var(--mark);
     height: 4px;
     border-radius: 4px;
-    background: var(--color-studio-ink);
+    background: var(--color-studio-white);
   }
   .content-progress > span {
-    opacity: 0.18;
+    opacity: 0.4;
   }
   .content-progress > span[data-unused="true"] {
     opacity: 0;
@@ -203,7 +201,6 @@
   .content-progress-active {
     position: absolute;
     inset: 0;
-    opacity: 0.78;
   }
   @media (prefers-reduced-motion: no-preference) {
     .content-track,
