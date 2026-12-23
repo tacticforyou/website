@@ -6,7 +6,6 @@ heading:
 slug: social-puppy
 description: برای آژانس خلاق سوشال پاپی (Social Puppy) وب‌سایتی طراحی کردیم که بازدیدکننده بتواند از میان شش خدمت، گزینهٔ مناسبش را پیدا کند و نمونه‌کارهای مرتبط را ببیند.
 status: published
-services: [web]
 coverImage:
   src: /images/projects/social-puppy-home.webp
   alt: صفحهٔ اصلی سوشال پاپی با چهار کارت خدمات دور یک پرتره روی زمینهٔ مرجانی و فیروزه‌ای

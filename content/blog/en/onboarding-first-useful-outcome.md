@@ -4,6 +4,7 @@ slug: onboarding-first-useful-outcome
 description: "A completed setup checklist is not the same as a customer getting value. Start with the smallest useful result and work backward."
 services: [web]
 category: "Product design"
+sites: [en]
 status: published
 publishedAt: "2026-11-27"
 coverImage:

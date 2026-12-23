@@ -43,38 +43,23 @@ testimonials:
 featured:
   - art: prevaisor
     name: Prevaisor
-    alt: هویت بصری و طراحی اپلیکیشن Prevaisor، همراه با نمونه لوگو، پوستر و رابط کاربری
-    categories:
-      - brand
-      - web
+    alt: هویت بصری Prevaisor با نمونه‌های لوگو، بیلبورد و تقویم
   - art: doshi
     name: Doshi
     alt: هویت بصری Doshi، همراه با لوگو، کارت برند و نمونه کیف‌های دستی و دوشی
-    categories:
-      - brand
   - art: radian
     name: Radian Robots
     alt: هویت بصری Radian Robots، همراه با لوگو، ربات و نمونه نمایش برند روی دستگاه‌ها
-    categories:
-      - brand
   - art: uninect
     name: Uninect
     alt: هویت بصری Uninect، همراه با نشان برند، پرتره، تابلو و ارتباط دانشجویان با دانشگاه‌ها
-    categories:
-      - brand
   - art: north
     name: Collision Centers
     alt: هویت بصری Collision Centers، همراه با لوگو، تابلو، خودرو و نمونه نمایش روی گوشی
-    categories:
-      - brand
   - art: milan
     name: Milan
     alt: هویت بصری Milan، همراه با لوگو و نمونه نمایش برند روی گوشی، ساعت و کارت
-    categories:
-      - brand
   - art: puressis
     name: Puressis
     alt: هویت بصری Puressis، همراه با لوگوی محصولات مراقبت از حیوانات و نمونه بسته بندی شامپو
-    categories:
-      - brand
 ---

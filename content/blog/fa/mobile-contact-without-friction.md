@@ -4,6 +4,7 @@ slug: mobile-contact-without-friction
 description: "یک فرم کوتاه، پیام تایید روشن و مسیر جایگزین می‌تواند درخواست همکاری را از میان فیلدهای اضافی و ابهام نجات دهد."
 services: [web]
 category: "طراحی وب"
+sites: [fa]
 status: published
 publishedAt: "2026-11-27"
 coverImage:

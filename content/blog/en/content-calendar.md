@@ -4,6 +4,7 @@ slug: content-calendar
 description: "A pizza shop plans a shoot, a size guide and a follow-up story around one recurring question from people ordering for a group."
 services: [content]
 category: "Content strategy"
+sites: [en]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

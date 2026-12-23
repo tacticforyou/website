@@ -4,6 +4,7 @@ slug: writing-social-captions
 description: "یک کپشن سفارش غذا را مرحله‌به‌مرحله بازنویسی می‌کنیم تا خواننده بداند چه چیزی، چه زمانی و چطور می‌تواند سفارش بدهد."
 services: [content, brand]
 category: "نوشتن برای برند"
+sites: [fa]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

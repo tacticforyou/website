@@ -4,6 +4,7 @@ slug: social-posts-and-stories
 description: "چطور از یک عکس افقی، هم یک پست خوانا بسازیم و هم روایتی عمودی که به فضای استوری می‌خورد؟"
 services: [content]
 category: "طراحی برای شبکه‌های اجتماعی"
+sites: [fa]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

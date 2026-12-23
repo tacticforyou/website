@@ -4,6 +4,7 @@ slug: content-calendar
 description: "با مثال یک پیتزافروشی، پرسش‌های مشتری را به برنامه‌ای برای عکاسی، نوشتن و انتشار تبدیل می‌کنیم."
 services: [content]
 category: "استراتژی محتوا"
+sites: [fa]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

@@ -6,7 +6,6 @@ heading:
 slug: social-puppy
 description: We designed a website for creative agency Social Puppy that helps visitors choose among six services and explore relevant projects before booking a call.
 status: published
-services: [web]
 coverImage:
   src: /images/projects/social-puppy-home.webp
   alt: Social Puppy homepage with four service cards framing a portrait against a coral and teal background

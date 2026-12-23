@@ -17,10 +17,21 @@ test("Both locales cover all service routes and reuse the featured artwork", () 
     for (const { image } of copy.testimonials)
       assert.ok(existsSync("public/images/landing/" + image));
   }
-  assert.deepEqual(
-    fa.featured.map(({ art, categories }) => [art, categories]),
-    en.featured.map(({ art, categories }) => [art, categories]),
-  );
+  const selected = [
+    "prevaisor",
+    "doshi",
+    "radian",
+    "uninect",
+    "north",
+    "milan",
+    "puressis",
+  ];
+  for (const copy of [fa, en]) {
+    assert.deepEqual(
+      copy.featured.map(({ art }) => art),
+      selected,
+    );
+  }
 });
 test("Invalid or duplicate artwork, missing copy and unrendered prose fail validation", () => {
   const content = source("en");

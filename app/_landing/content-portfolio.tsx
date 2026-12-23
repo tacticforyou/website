@@ -3,6 +3,7 @@
 import { useInView } from "motion/react";
 import Image from "next/image";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { PortfolioSlug } from "@/content/portfolio";
 import { imageQuality } from "@/lib/image-quality";
 import { useLocale } from "../_components/locale-provider";
 import { firstCard, moveCards } from "./content-navigation";
@@ -15,7 +16,7 @@ export type ContentProject = Pick<
   PortfolioProject,
   "name" | "color" | "leftColor" | "logo"
 > & {
-  slug: string;
+  slug: PortfolioSlug;
   captions: readonly [string, string, string, ...string[]];
 };
 
@@ -60,11 +61,12 @@ export function ContentPortfolio({
   function move(direction: 1 | -1) {
     setPosition((current) => {
       const next = moveCards(current, counts, mobile, direction);
-      return {
-        ...next,
-        track:
-          current.track + (next.project === current.project ? 0 : direction),
-      };
+      // Crossing the boundary also advances the track for a single post.
+      const wrapped =
+        direction === 1
+          ? next.card === 0
+          : next.card === counts[next.project] - visible;
+      return { ...next, track: current.track + (wrapped ? direction : 0) };
     });
   }
 

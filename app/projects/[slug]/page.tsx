@@ -55,8 +55,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const publishedLocales = await getPublishedProjectLocales(slug);
 
   const fa = siteLocale === "fa";
-  const related = projectCards(
-    (await getPublishedProjects()).filter((item) => item.slug !== slug),
+  const related = projectCards(await getPublishedProjects()).filter(
+    (item) => item.key !== slug,
   );
   const study = project.caseStudy;
   const title = fa ? "گالری تصاویر پروژه" : "Project gallery";

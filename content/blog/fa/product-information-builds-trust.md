@@ -4,6 +4,7 @@ slug: product-information-builds-trust
 description: "برای فروشگاهی که هنوز نام شناخته‌شده‌ای ندارد، توضیح دقیق محصول و پاسخ روشن به پرسش‌های خرید از شعارهای بزرگ کاربردی‌تر است."
 services: [web, content]
 category: "محتوا و اعتماد"
+sites: [fa]
 status: published
 publishedAt: "2026-11-27"
 coverImage:

@@ -4,6 +4,7 @@ slug: writing-social-captions
 description: "Rewrite a pizza shop’s pickup announcement one line at a time, from the first customer question to the exact words on the order screen."
 services: [content, brand]
 category: "Brand writing"
+sites: [en]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

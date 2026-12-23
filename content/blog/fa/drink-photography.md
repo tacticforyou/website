@@ -4,6 +4,7 @@ slug: drink-photography
 description: "از انتخاب پس‌زمینه تا تنظیم بازتاب شیشه، هر تصمیم روی حس تازگی تصویر اثر می‌گذارد."
 services: [content]
 category: "تولید محتوا"
+sites: [fa]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

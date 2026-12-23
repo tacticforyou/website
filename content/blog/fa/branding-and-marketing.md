@@ -4,6 +4,7 @@ slug: branding-and-marketing
 description: "از روی بسته‌بندی تا صفحه سفارش، چطور به مشتری کمک کنیم محصولی را که یک بار پسندیده دوباره پیدا کند؟"
 services: [brand]
 category: "هویت بصری و برندینگ"
+sites: [fa]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

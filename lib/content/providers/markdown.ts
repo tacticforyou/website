@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { VFile } from "vfile";
 import { matter } from "vfile-matter";
 import { z } from "zod";
+import type { ServiceKey } from "../../services";
 import type { Locale } from "../../i18n/locales";
 import type { Project, ProjectRepository } from "../types";
 
@@ -40,7 +41,6 @@ const projectFrontMatter = z.strictObject({
         .optional(),
     })
     .optional(),
-  services: z.array(z.enum(["web", "brand", "ai", "content"])).optional(),
 });
 
 function isMissingFile(error: unknown) {
@@ -50,6 +50,7 @@ function isMissingFile(error: unknown) {
 export function createMarkdownProjectRepository(
   root: string,
   locales: readonly Locale[],
+  projectServices: (slug: string, locale: Locale) => ServiceKey[] | null,
 ): ProjectRepository {
   function directory(locale: Locale) {
     return locale === "fa" ? root : join(root, locale);
@@ -84,12 +85,14 @@ export function createMarkdownProjectRepository(
     if (`${project.slug}.md` !== filename) {
       throw new Error(`The slug must match the filename in ${path}`);
     }
-    return status === "published"
-      ? {
-          ...project,
-          body: { format: "markdown", value: file.toString().trim() },
-        }
-      : null;
+    if (status !== "published") return null;
+    const services = projectServices(project.slug, locale);
+    if (!services) return null;
+    return {
+      ...project,
+      services,
+      body: { format: "markdown", value: file.toString().trim() },
+    };
   }
 
   async function getProjectBySlug(slug: string, locale: Locale) {

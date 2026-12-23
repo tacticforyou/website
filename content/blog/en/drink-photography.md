@@ -4,6 +4,7 @@ slug: drink-photography
 description: "Framing, light and a few carefully placed reflections give a photograph a sense of summer."
 services: [content]
 category: "Content creation"
+sites: [en]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

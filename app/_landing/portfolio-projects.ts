@@ -1,3 +1,5 @@
+import { projectsForSite, type PortfolioSlug } from "@/content/portfolio";
+import { siteLocale } from "@/lib/i18n/server";
 import { featured } from "./server-copy";
 import { projectArtwork } from "./project-artwork-data";
 import type { PortfolioProject, Walkthrough } from "./portfolio-project";
@@ -104,10 +106,14 @@ const artwork = {
   (typeof featured)[number]["art"],
   Omit<PortfolioProject, "name" | "alt">
 >;
-export const portfolioProjects = featured.map(({ art, ...project }) => ({
-  ...project,
-  ...artwork[art],
-}));
+export const portfolioProjects = projectsForSite(
+  featured.map(({ art, ...project }) => ({
+    slug: art,
+    ...project,
+    ...artwork[art],
+  })),
+  siteLocale,
+);
 
 const laptopImage = {
   src: "/images/landing/laptop.webp",
@@ -119,6 +125,7 @@ const laptopImage = {
 } as const;
 
 function website(
+  slug: PortfolioSlug,
   name: string,
   url: string,
   poster: string,
@@ -129,8 +136,9 @@ function website(
     leftColor,
     video,
   }: { background?: string; leftColor?: string; video?: Walkthrough } = {},
-): PortfolioProject {
+) {
   return {
+    slug,
     name,
     alt: name,
     image: laptopImage,
@@ -138,10 +146,11 @@ function website(
     logo,
     color,
     leftColor,
-  };
+  } satisfies PortfolioProject & { slug: PortfolioSlug };
 }
 
 export const inshopa = {
+  slug: "inshopa" as const,
   name: "Inshopa",
   logo: {
     asset: "logo-inshopa.svg",
@@ -152,6 +161,7 @@ export const inshopa = {
 };
 
 export const socialPuppy = {
+  slug: "social-puppy" as const,
   name: "Social Puppy",
   logo: {
     asset: "logo-social-puppy.svg",
@@ -163,60 +173,112 @@ export const socialPuppy = {
   leftColor: "#FDA7A6",
 };
 
-export const webPortfolioProjects = [
-  website(
-    socialPuppy.name,
-    "https://social-puppy.com/",
-    "social-puppy-preview.jpg",
-    socialPuppy.logo,
-    socialPuppy.color,
-    { background: "white", leftColor: socialPuppy.leftColor },
-  ),
-  website(
-    "Milan",
-    "https://milanco.ca/",
-    "milan-preview.jpg",
-    artwork.milan.logo,
-    artwork.milan.color,
-  ),
-  website(
-    "Feronex",
-    "https://www.feronexsteel.com/",
-    "feronex-preview.jpg",
-    {
-      asset: "logo-feronex.svg",
-      width: 1036,
-      height: 122,
-      symbolLeft: 874,
-      symbolWidth: 162,
+const feronex = {
+  slug: "feronex" as const,
+  name: "Feronex",
+  logo: {
+    asset: "logo-feronex.svg",
+    width: 1036,
+    height: 122,
+    symbolLeft: 874,
+    symbolWidth: 162,
+  },
+  color: "#C99191",
+};
+
+// Center wide brand applications in the illustrated projects’ frame.
+const brandImages = [
+  {
+    ...socialPuppy,
+    alt:
+      siteLocale === "fa"
+        ? "هویت بصری سوشال پاپی روی گوشی و ماگ"
+        : "Social Puppy’s paw print on a phone and mug",
+    image: {
+      src: "/images/projects/social-puppy-branding.webp",
+      width: 1600,
+      height: 798,
+      cardBounds: [0, -230, 1600, 1028],
     },
-    "#C99191",
-  ),
-  website(
-    inshopa.name,
-    "https://inshopa.ir/",
-    "inshopa-preview.jpg",
-    inshopa.logo,
-    "#91C9A0",
-  ),
-  website(
-    "Joseph Law",
-    "https://forthetimes.law/",
-    "forthetimes-preview.jpg",
-    {
-      asset: "logo-forthetimes.svg",
-      width: 185,
-      height: 53,
-      symbolWidth: 47.24,
+  },
+  {
+    ...feronex,
+    alt:
+      siteLocale === "fa"
+        ? "نشان و رنگ‌های هویت بصری فرونکس در صفحه اصلی وب‌سایت"
+        : "Feronex wordmark and red and black identity on its homepage",
+    image: {
+      src: "/images/projects/feronex-preview.jpg",
+      width: 1440,
+      height: 900,
+      cardBounds: [0, -116, 1440, 1016],
     },
-    "#7D8989",
-    // The site only permits framing from its own origin.
-    {
-      video: {
-        src: "/images/projects/forthetimes-preview.mp4",
-        hero: "/images/projects/forthetimes-hero.mp4",
-        loopStart: 1.25,
+  },
+] satisfies (PortfolioProject & { slug: PortfolioSlug })[];
+
+export const brandPortfolioProjects = projectsForSite(
+  [...portfolioProjects, ...brandImages],
+  siteLocale,
+  "brand",
+);
+
+export const webPortfolioProjects = projectsForSite(
+  [
+    website(
+      socialPuppy.slug,
+      socialPuppy.name,
+      "https://social-puppy.com/",
+      "social-puppy-preview.jpg",
+      socialPuppy.logo,
+      socialPuppy.color,
+      { background: "white", leftColor: socialPuppy.leftColor },
+    ),
+    website(
+      "milan",
+      "Milan",
+      "https://milanco.ca/",
+      "milan-preview.jpg",
+      artwork.milan.logo,
+      artwork.milan.color,
+    ),
+    website(
+      feronex.slug,
+      feronex.name,
+      "https://www.feronexsteel.com/",
+      "feronex-preview.jpg",
+      feronex.logo,
+      feronex.color,
+    ),
+    website(
+      inshopa.slug,
+      inshopa.name,
+      "https://inshopa.ir/",
+      "inshopa-preview.jpg",
+      inshopa.logo,
+      "#91C9A0",
+    ),
+    website(
+      "joseph-law",
+      "Joseph Law",
+      "https://forthetimes.law/",
+      "forthetimes-preview.jpg",
+      {
+        asset: "logo-forthetimes.svg",
+        width: 185,
+        height: 53,
+        symbolWidth: 47.24,
       },
-    },
-  ),
-] as const;
+      "#7D8989",
+      // The site only permits framing from its own origin.
+      {
+        video: {
+          src: "/images/projects/forthetimes-preview.mp4",
+          hero: "/images/projects/forthetimes-hero.mp4",
+          loopStart: 1.25,
+        },
+      },
+    ),
+  ],
+  siteLocale,
+  "web",
+);

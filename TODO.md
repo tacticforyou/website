@@ -1,5 +1,10 @@
 # Tactic Studio TODO
 
+## Shared website and content
+
+- [ ] Website developer — implement both hostnames in one Vercel project. Verify alternating domain requests return the correct language, metadata, feeds and projects without cache leakage. Check matching optimized image variants for reuse across the two hosts.
+- [ ] CMS developer and editors — connect both sites to Payload on Hetzner after the schema is approved. Enter non-blog content manually and verify the blog transfer separately. Check site selection, service tags, drafts, publishing and removal against both sites. Keep the Hub on Asiatech and verify domestic contact access independently of the CMS.
+
 ## Content portfolio
 
 - [x] Connect all six Inshopa cards and five Social Puppy cards at `/services/content#work` in one frameless carousel. Center the active logo over its progress marks, keep both logos selectable and shift in the same direction across posts, with three cards on desktop and one on mobile.

@@ -4,6 +4,7 @@ slug: branding-and-marketing
 description: "A coffee bag, a half-remembered flower and a second purchase show how a brand can help people find their way back."
 services: [brand]
 category: "Brand identity"
+sites: [en]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

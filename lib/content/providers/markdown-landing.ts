@@ -55,10 +55,6 @@ const landing = z.strictObject({
         ]),
         name: text,
         alt: text,
-        categories: z
-          .array(z.strictObject(services).keyof())
-          .min(1)
-          .refine(unique),
       }),
     )
     .min(1)

@@ -4,6 +4,7 @@ slug: small-logo-test
 description: "از آیکون مرورگر تا تصویر پروفایل، چطور جزئیاتی را پیدا کنیم که در ابعاد کوچک گم می‌شوند؟"
 services: [brand]
 category: "هویت بصری و برندینگ"
+sites: [fa]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

@@ -4,6 +4,7 @@ slug: ai-support-human-handoff
 description: "An AI support workflow needs a deliberate way to recognize uncertainty, preserve context, and transfer responsibility to a person."
 services: [ai]
 category: "AI workflows"
+sites: [en]
 status: published
 publishedAt: "2026-11-27"
 coverImage:

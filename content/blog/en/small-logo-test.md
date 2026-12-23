@@ -4,6 +4,7 @@ slug: small-logo-test
 description: "A few quick tests reveal which details disappear in a browser tab or profile picture."
 services: [brand]
 category: "Brand identity"
+sites: [en]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

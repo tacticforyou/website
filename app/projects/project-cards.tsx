@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { portfolioProjects } from "../_landing/portfolio-projects";
+import {
+  portfolioProjects,
+  webPortfolioProjects,
+} from "../_landing/portfolio-projects";
 import { Gallery } from "../_landing/components/gallery";
 import { siteLocale } from "@/lib/i18n/server";
 import { services } from "../_landing/server-copy";
@@ -9,6 +12,19 @@ import type { Project } from "@/lib/content/types";
 import type { ServiceKey } from "@/lib/services";
 
 export function projectCards(projects: Project[], eager = false) {
+  // Prefer a linked case study, then artwork, then the website poster.
+  const seen = new Set(projects.map((project) => project.slug));
+  const visuals = [
+    ...portfolioProjects,
+    ...webPortfolioProjects.map((project) => ({
+      ...project,
+      image: { src: project.preview.poster, width: 1440, height: 900 },
+    })),
+  ].filter(({ slug }) => {
+    if (seen.has(slug)) return false;
+    seen.add(slug);
+    return true;
+  });
   return [
     ...projects.map((p, i) => ({
       key: p.slug,
@@ -28,8 +44,8 @@ export function projectCards(projects: Project[], eager = false) {
         </Link>
       ),
     })),
-    ...portfolioProjects.map((p, i) => ({
-      key: p.name,
+    ...visuals.map((p, i) => ({
+      key: p.slug,
       categories: p.categories,
       card: (
         <figure className="project-tile" style={{ backgroundColor: p.color }}>

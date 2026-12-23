@@ -23,6 +23,7 @@ async function fixture(context) {
         title = `${locale} independent article`,
         slug = filename,
         status = "published",
+        sites = [locale],
         date = "2026-11-27",
         extra = "",
         body = `## ${locale} topic\n\nOriginal ${locale} body.`,
@@ -34,6 +35,7 @@ title: ${JSON.stringify(title)}
 slug: ${slug}
 description: An independent article description.
 category: Design
+sites: ${JSON.stringify(sites)}
 status: ${status}
 publishedAt: "${date}"
 ${extra}---
@@ -162,4 +164,34 @@ test("canonical, structured data, sitemap and feed never invent translation link
     /<guid isPermaLink="true">https:\/\/tacticforyou.com\/blog\/same-slug<\/guid>/,
   );
   assert.doesNotMatch(feed, /tacticstudio\.ir|hreflang|translationOf/);
+});
+
+test("article site selection applies to direct links, lists and discovery", async (context) => {
+  const { repository, write } = await fixture(context);
+  await write("fa", "excluded", { sites: ["en"] });
+  await write("fa", "included", { sites: ["fa", "en"] });
+  assert.equal(await repository.getArticleBySlug("excluded", "fa"), null);
+  const articles = await repository.getPublishedArticles("fa");
+  assert.deepEqual(
+    articles.map((a) => a.slug),
+    ["included"],
+  );
+  assert.equal("sites" in articles[0], false);
+  assert.deepEqual(await repository.getPublishedArticles("en"), []);
+  const origin = new URL("https://tacticstudio.ir");
+  assert.doesNotMatch(
+    articleFeed(articles, origin, "Journal", "Summary", "fa"),
+    /excluded/,
+  );
+  assert.deepEqual(
+    articleSitemapEntries(articles, origin).map((a) => a.url),
+    ["https://tacticstudio.ir/blog/included"],
+  );
+  for (const sites of [[], ["fr"], ["fa", "fa"]]) {
+    await write("fa", "invalid", { sites });
+    await assert.rejects(
+      repository.getPublishedArticles("fa"),
+      /Invalid article front matter/,
+    );
+  }
 });

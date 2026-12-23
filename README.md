@@ -15,7 +15,17 @@ Visit [Social Puppy in Persian](http://localhost:3100/projects/social-puppy) or 
 
 Edit the services, questions, testimonials and featured projects in [Persian](content/landing/fa.md) and [English](content/landing/en.md). Use YAML front matter. Each featured project points to one shared illustration by its stable `art` key. The server adapter in `lib/content/landing.ts` validates the selected language. Run `npm run test:content` to check both files and restart local previews after editing Markdown.
 
-## Languages and deployments
+## Portfolio publishing
+
+Edit [the portfolio catalog](content/portfolio.ts) once per project. The slug joins localized case studies, artwork, website previews and content posts. Use `sites` (محل انتشار) for the allowed sites and `services` (برچسب‌ها) for the work delivered. Select `["fa"]`, `["en"]` or `both` for the sites. Service keys are `web`, `brand`, `content` and `ai`. A project can appear under multiple filters while keeping one tile. A linked case study takes priority over artwork and a website poster.
+
+Only a published case study with a matching site and local Markdown file gets a detail URL. Register its slug in the catalog before publishing. The homepage retains its featured selection. Each service carousel needs media for its format, such as a website preview or a set of post cards. Adding a service tag alone does not create that media.
+
+## Hosting direction
+
+The target is one Vercel project for both domains, a shared Payload service on Hetzner, and the Hub on Asiatech. This checkout still selects a locale per build. One shared build needs host-aware routing, separate page cache keys and verification of canonical URLs, language links, sitemaps and feeds for both domains. Vercel can reuse [optimized image variants](https://vercel.com/docs/image-optimization#local-images-cache-key) within one project when the width, quality, normalized Accept header and local content hash or remote source URL match.
+
+## Current per-language configuration
 
 One codebase is built and deployed independently for each language:
 
@@ -34,7 +44,7 @@ In production, the language switch uses a normal link to the other production do
 
 UI translations live in `lib/i18n/messages/fa.ts` and `lib/i18n/messages/en.ts`. The English dictionary is type-checked against the Persian fields. The root server layout provides the configured locale to interactive components; server-only environment variables are not exposed to the browser.
 
-Persian project content stays at `content/projects/<slug>.md`; English translations go in `content/projects/en/<slug>.md`. Use the same slug and front-matter structure for both. Titles, descriptions, cover alt text, body, and publication status are independent per language. A missing translation does not fall back to the other language. Each deployment lists only its published Markdown entries in its sitemap; only published translations receive alternate-language metadata. Deploy both builds when changing translation availability, so their reciprocal annotations agree. The visual portfolio grid remains backed by `app/_landing/portfolio-projects.ts`.
+Persian project content stays at `content/projects/<slug>.md`; English translations go in `content/projects/en/<slug>.md`. Use the same slug and front-matter structure for both. Titles, descriptions, cover alt text, body, and publication status are independent per language. A missing translation does not fall back to the other language. Each deployment lists only its published Markdown entries in its sitemap; only published translations receive alternate-language metadata. Deploy both builds when changing translation availability, so their reciprocal annotations agree. The visual portfolio uses the same catalog as the detail pages.
 
 The original Persian logo artwork and social image are intentionally shared across both versions until original English assets are supplied. The existing font includes Latin glyphs. Before production, replace the published sample content and review the English copy and translated testimonials.
 
@@ -57,15 +67,16 @@ title: A descriptive article title
 slug: a-descriptive-article-title
 description: A short standalone summary.
 category: Product design
+sites: [en]
 status: draft
 publishedAt: "2026-11-27"
 # Optional, on or after publishedAt:
 # updatedAt: "2026-11-27"
 ```
 
-Write a nonempty plain Markdown body below the front matter, starting body headings at level 2. Set `status: published` to expose an article in that deployment's list, detail routes, sitemap, and `/blog/feed.xml`. Publication is controlled explicitly by status; `publishedAt` is a date, not a scheduling mechanism. The list sorts newest first, then by slug for equal dates. Reading time is an estimate derived from word count. No author identities or translation relationships are inferred from content files.
+Write a nonempty plain Markdown body below the front matter, starting body headings at level 2. Set `status: published` and include the site's code in `sites` to expose an article in its list, detail route, sitemap and `/blog/feed.xml`. Use `[fa]`, `[en]` or `[fa, en]`. Each site still requires its own local copy. The publication date does not schedule publication. The list sorts newest first, then by slug for equal dates. Reading time is an estimate derived from word count. No author identities or translation relationships are inferred from content files.
 
-Read articles through `lib/content/articles.ts`. `ArticleRepository` in `lib/content/types.ts` is the page-facing boundary; the Markdown adapter validates and normalizes source records. Future Payload (Persian) and Sanity (English) adapters belong behind that boundary, with publication filtering preserved. Neither CMS is connected now. Markdown edits require redeployment in production; restart local previews if a cached read retains old content.
+Read articles through `lib/content/articles.ts`. `ArticleRepository` in `lib/content/types.ts` is the page-facing boundary; the Markdown adapter validates and normalizes source records. The planned Payload adapter will enforce the same site and status rules for both languages. Markdown edits require redeployment in production; restart local previews if a cached read retains old content.
 
 Production canonicals, article structured data, and feed URLs use `SITE_URL`. Local feeds use their corresponding localhost port while previews remain `noindex` with no canonical URL and an empty sitemap. A production preview without `SITE_URL` does not expose a feed. The existing branded share image is used for blog social metadata; articles currently have no cover-image requirement. The six initial articles are original editorial content prepared for review, dated on their authoring day. No external research, customer statistics, or case-study claims are presented as evidence.
 
@@ -114,21 +125,17 @@ Clarity and Sentry are optional per deployment. Configure `NEXT_PUBLIC_CLARITY_P
 
 ## Content providers
 
-The active data source is `CONTENT_SOURCE=markdown` on both deployments. The website is independent of either CMS runtime and does not need CMS credentials or a database. Selecting `sanity` or `payload` currently fails explicitly; those adapters are future work, not enabled integrations.
+The active data source is `CONTENT_SOURCE=markdown` on both deployments. The website is independent of either CMS runtime and does not need CMS credentials or a database. Selecting `sanity` or `payload` currently fails explicitly; neither adapter is connected.
 
 `lib/content/projects.ts` is the server-only page-facing facade. `lib/content/types.ts` defines the small shared `Project` model and `ProjectRepository` interface. The Markdown adapter in `lib/content/providers/markdown.ts` owns filesystem access, front-matter validation, and publication filtering. `lib/content/provider.ts` is the single binding point for the active adapter. Pages, metadata, and the sitemap do not import a CMS SDK.
 
-Project bodies carry a format and value. `app/_components/project-body.tsx` renders Markdown today. When activating the CMSes, add native Portable Text and Payload rich-text body variants and their renderers together. Do not flatten rich text to Markdown or HTML as an implicit conversion: that can lose embeds, marks, relationships, and asset metadata.
+Project bodies carry a format and value. `app/_components/project-body.tsx` renders Markdown today. When adding Payload, implement its rich-text renderer alongside the adapter to retain embeds, marks, relationships and asset metadata.
 
-The future English adapter will read the existing standalone Sanity Studio's published `contentPage` documents with `kind=project` and approval `status=published`. Its current paths are `/portfolio/<slug>`; normalize these to stable website `/projects/<slug>` URLs without changing or migrating the stored documents. Preserve the Studio's existing articles, services, main pages, and publication workflow; they are not replaced by the website's smaller current project model.
-
-The future Persian adapter will call the separate Payload service over its documented API. Website and Payload will be separate services on Hamravesh. Sanity Studio stays in the sibling `../sanity-studio` repository. The sibling `../payload-cms` repository is a foundation only; it does not run a CMS or database yet.
-
-`getPublishedProjectLocales` returns publication metadata separately from project bodies. A future adapter should obtain verified translation availability from its own publication metadata or a coordinated release manifest, rather than making Persian page rendering depend on a live Sanity request, or English rendering depend on a live Payload request. Only advertise translated URLs that are actually published on the target deployment.
+The website will call the separate Payload service over its documented API. The sibling `../payload-cms` repository is a foundation only. Keep the existing Sanity Studio and its data intact. Map site selection and service tags separately. Keep manual portfolio entries and blog imports distinct. Verify status, allowed sites and localized content before returning a record. Use published translation availability for `getPublishedProjectLocales` so alternate links only point to accessible pages.
 
 The current shared caches use `cacheLife("max")` because Markdown ships with each build. Collection tags (`projects` and `projects:<locale>`) are present. Before enabling runtime CMS changes, choose CMS cache lifetimes, add bounded item/slug tags, and implement authenticated publish/unpublish invalidation on each affected deployment. Unpublishing must immediately invalidate the item, lists, and translation availability. CMS failures must not silently serve Markdown or another language.
 
-Markdown detail entries live in `content/projects/`; landing copy and the visual portfolio grid remain checked-in TypeScript. This change prepares the content boundary; it does not move that existing copy into a CMS or add the archived website's routes.
+Markdown detail entries live in `content/projects/`; landing copy lives in `content/landing/` and the portfolio catalog is checked-in TypeScript. This change prepares the content boundary; it does not move that existing copy into a CMS or add the archived website's routes.
 
 Run `npm run test:content` for focused provider-contract tests, in addition to lint, typecheck, and format checks. The test command uses Node's TypeScript stripping, as supported by the current Node 22 development runtime.
 

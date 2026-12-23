@@ -23,6 +23,13 @@ const frontMatterSchema = z
         height: z.number().int().positive(),
       })
       .optional(),
+    sites: z
+      .array(z.enum(["fa", "en"]))
+      .min(1)
+      .refine(
+        (sites) => new Set(sites).size === sites.length,
+        "Repeated publication site",
+      ),
     status: z.enum(["draft", "published"]),
     publishedAt: z.iso.date(),
     updatedAt: z.iso.date().optional(),
@@ -65,11 +72,11 @@ export function createMarkdownArticleRepository(
         `Invalid article front matter in ${path}\n${z.prettifyError(result.error)}`,
       );
     }
-    const { status, ...article } = result.data;
+    const { status, sites, ...article } = result.data;
     if (`${article.slug}.md` !== filename) {
       throw new Error(`The slug must match the filename in ${path}`);
     }
-    if (status !== "published") return null;
+    if (status !== "published" || !sites.includes(locale)) return null;
     const body = file.toString().trim();
     if (!body) {
       throw new Error(`Published articles need a nonempty body: ${path}`);

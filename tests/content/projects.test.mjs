@@ -6,11 +6,11 @@ import { test } from "node:test";
 import { createMarkdownProjectRepository } from "../../lib/content/providers/markdown.ts";
 import { readContentSource } from "../../lib/content/config.ts";
 
-async function fixture(context) {
+async function fixture(context, services = () => ["brand"]) {
   const root = await mkdtemp(join(tmpdir(), "tactic-content-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   return {
-    repository: createMarkdownProjectRepository(root, ["fa", "en"]),
+    repository: createMarkdownProjectRepository(root, ["fa", "en"], services),
     async write(locale, filename, options = {}) {
       const directory = locale === "fa" ? root : join(root, locale);
       await mkdir(directory, { recursive: true });
@@ -104,4 +104,20 @@ test("does not silently fall back when an unimplemented CMS is selected", () => 
   for (const source of ["sanity", "payload", "other"]) {
     assert.throws(() => readContentSource(source), /not connected/);
   }
+});
+
+test("site selection limits public URLs, listings and translated alternates", async (context) => {
+  const { repository, write } = await fixture(context, (_, locale) =>
+    locale === "en" ? ["web", "content"] : null,
+  );
+  for (const locale of ["fa", "en"]) await write(locale, "example");
+  assert.equal(await repository.getProjectBySlug("example", "fa"), null);
+  assert.deepEqual(await repository.getPublishedProjects("fa"), []);
+  assert.deepEqual(await repository.getPublishedProjectLocales("example"), [
+    "en",
+  ]);
+  assert.deepEqual(
+    (await repository.getProjectBySlug("example", "en")).services,
+    ["web", "content"],
+  );
 });

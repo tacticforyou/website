@@ -4,6 +4,7 @@ slug: social-posts-and-stories
 description: "Use the path your eye follows through a photograph to decide what to crop, what to keep and when to reveal the whole scene."
 services: [content]
 category: "Social design"
+sites: [en]
 status: published
 publishedAt: "2026-12-20"
 coverImage:

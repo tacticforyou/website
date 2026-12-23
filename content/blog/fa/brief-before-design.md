@@ -4,6 +4,7 @@ slug: brief-before-design
 description: "چطور خواسته‌های پراکنده، پیام‌های صوتی و نمونه‌های مورد علاقه را به یک توضیح روشن برای شروع پروژه تبدیل کنیم."
 services: [web, brand]
 category: "همکاری و اجرا"
+sites: [fa]
 status: published
 publishedAt: "2026-11-27"
 coverImage:

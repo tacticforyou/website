@@ -49,3 +49,12 @@ test("Widening the viewport keeps the viewed card in a full row", () => {
     }
   }
 });
+
+test("the English post wraps without a second project on phone and desktop", () => {
+  for (const mobile of [false, true]) {
+    const first = { project: 0, card: 0 };
+    const last = { project: 0, card: mobile ? 4 : 2 };
+    assert.deepEqual(moveCards(last, [5], mobile, 1), first);
+    assert.deepEqual(moveCards(first, [5], mobile, -1), last);
+  }
+});

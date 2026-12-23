@@ -4,6 +4,7 @@ slug: brand-guidelines-for-real-decisions
 description: "A useful identity system explains how to choose between reasonable options, especially when the original designer is not in the room."
 services: [brand]
 category: "Brand systems"
+sites: [en]
 status: published
 publishedAt: "2026-11-27"
 coverImage:

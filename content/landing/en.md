@@ -43,38 +43,23 @@ testimonials:
 featured:
   - art: prevaisor
     name: Prevaisor
-    alt: Prevaisor brand identity and app design, with a logo, poster, and interface examples
-    categories:
-      - brand
-      - web
+    alt: Prevaisor brand identity shown on a logo panel, billboard and calendar
   - art: doshi
     name: Doshi
     alt: Doshi brand identity, with a logo, brand card, and handbag and shoulder bag examples
-    categories:
-      - brand
   - art: radian
     name: Radian Robots
     alt: Radian Robots brand identity, with a logo, robot, and branding on devices
-    categories:
-      - brand
   - art: uninect
     name: Uninect
     alt: Uninect brand identity, with a symbol, portrait, signage, and connections between students and universities
-    categories:
-      - brand
   - art: north
     name: Collision Centers
     alt: Collision Centers brand identity, with a logo, signage, car, and mobile examples
-    categories:
-      - brand
   - art: milan
     name: Milan
     alt: Milan brand identity, with a logo and branding on a phone, watch, and card
-    categories:
-      - brand
   - art: puressis
     name: Puressis
     alt: Puressis pet-care brand identity, with a logo and shampoo packaging examples
-    categories:
-      - brand
 ---
