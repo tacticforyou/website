@@ -199,7 +199,7 @@ function ArtworkPiece({
 const desktopWidth = 1440;
 // Display opening in the 1160 × 653 laptop artwork.
 const displayBounds = position([180, 48, 800, 494], 1160, 653);
-const touchQuery = "(any-pointer: coarse)";
+const touchQuery = "(max-width: 760px) and (pointer: coarse)";
 
 function subscribeToTouch(change: () => void) {
   const media = window.matchMedia(touchQuery);
@@ -225,7 +225,7 @@ function WebsitePage({
   active,
   slide,
   nearby,
-  onActivate,
+  awaitingTap,
 }: {
   preview: NonNullable<PortfolioProject["preview"]>;
   ambient: RefObject<HTMLCanvasElement | null>;
@@ -233,16 +233,16 @@ function WebsitePage({
   active: boolean;
   slide?: "next" | "previous";
   nearby: boolean;
-  onActivate?: () => void;
+  awaitingTap: boolean;
 }) {
   const [loaded, setLoaded] = useState(false);
   const interactive = !preview.video;
-  const showPoster = !interactive || !loaded || !!onActivate;
+  const showPoster = !interactive || !loaded;
   const { ui } = useCopy();
   return (
     <div
       className="studio-website-page pointer-events-auto absolute inset-0 overflow-hidden overscroll-y-contain bg-black"
-      inert={!active}
+      inert={!active || awaitingTap}
       aria-hidden={!active}
       data-slide={slide}
     >
@@ -256,14 +256,6 @@ function WebsitePage({
           draggable={false}
           data-loading={interactive && !loaded}
           className="block h-auto w-full touch-pinch-zoom"
-        />
-      )}
-      {interactive && onActivate && (
-        <button
-          type="button"
-          aria-label={`${title} — ${ui.activateProjectWebsite}`}
-          onClick={onActivate}
-          className="absolute inset-0 cursor-pointer touch-pinch-zoom focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
         />
       )}
       {preview.video ? (
@@ -333,10 +325,10 @@ export function LaptopScreen({
 }) {
   const screen = useRef<HTMLDivElement>(null);
   const ambient = useRef<HTMLCanvasElement>(null);
+  const { ui } = useCopy();
   const preview = projects[active].preview;
   const nearby = useInView(screen, { once: true, margin: "500px 0px" });
-  // A swipe inside a cross-origin frame can't stop the parent carousel.
-  // Keep the first tap on the poster, then allow direct input on all previews.
+  // Keep swipes on the page until the first tap unlocks the live iframes.
   const touch = useSyncExternalStore(
     subscribeToTouch,
     () => window.matchMedia(touchQuery).matches,
@@ -386,9 +378,7 @@ export function LaptopScreen({
                 preview={preview}
                 ambient={ambient}
                 nearby={nearby}
-                onActivate={
-                  touch && !activated ? () => setActivated(true) : undefined
-                }
+                awaitingTap={touch && !activated && !preview.video}
                 active={index === active}
                 slide={
                   previous !== active &&
@@ -398,6 +388,27 @@ export function LaptopScreen({
                 }
               />
             ) : null,
+          )}
+          {touch && preview && !preview.video && (
+            <button
+              type="button"
+              aria-label={`${projects[active].name} — ${ui.activateProjectWebsite}`}
+              disabled={activated}
+              onClick={() => setActivated(true)}
+              className="studio-preview-tap pointer-events-auto absolute inset-0 z-10 grid touch-manipulation place-items-center bg-black/30 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-0 motion-safe:transition-opacity motion-safe:duration-300"
+            >
+              <span className="relative size-[calc(3.5rem/var(--studio-wide-scale,1))]">
+                <Image
+                  src="/images/landing/tap-glove.webp"
+                  alt=""
+                  width={192}
+                  height={192}
+                  unoptimized
+                  draggable={false}
+                  className="size-full drop-shadow-md"
+                />
+              </span>
+            </button>
           )}
           <div className="absolute top-0 left-1/2 z-10 h-[3.2%] w-[10.6%] -translate-x-1/2 rounded-b-[10%_40%] bg-black" />
         </div>

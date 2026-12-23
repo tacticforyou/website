@@ -1337,7 +1337,8 @@
   }
   @media (max-width: 960px) {
     .studio-portfolio [data-wide="true"] {
-      scale: 0.62;
+      --studio-wide-scale: 0.62;
+      scale: var(--studio-wide-scale);
     }
     .main-intro {
       grid-template-columns: 10% 1fr;

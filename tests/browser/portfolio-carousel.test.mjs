@@ -50,6 +50,7 @@ test("the loading screenshot contains wheel scrolling and only pulses until load
   const { page, work } = await portfolio(t, { web: true, loading: promise });
   const poster = work.locator(".studio-website-page img");
   await poster.hover();
+  assert.equal(await work.locator(".studio-preview-tap").count(), 0);
   const animation = () =>
     poster.evaluate((el) => getComputedStyle(el).animationName);
   assert.equal(await animation(), "studio-preview-pulse");
@@ -324,31 +325,51 @@ async function swipeUp(page, target) {
   await client.detach();
 }
 
-test("touch stops autoplay and a tap activates the preview", async (t) => {
+test("the mobile tap cue lets swipes pass through until the live preview is activated", async (t) => {
   const { page, work, selection } = await portfolio(t, {
     mobile: true,
     web: true,
   });
   const screen = work.locator(".studio-website-page");
-  const poster = screen.locator('img[data-loading="false"]');
-  await poster.waitFor();
+  const frame = screen.locator("iframe");
+  const cue = work.locator(".studio-preview-tap");
+  await frame.waitFor();
+  await cue.waitFor();
+  assert.equal(await screen.locator("img").count(), 0);
+  assert.ok(await screen.evaluate((el) => el.inert));
+  const glove = cue.locator("img");
+  await glove.evaluate((el) => el.decode());
   assert.equal(
-    await poster.evaluate((el) => getComputedStyle(el).animationName),
+    await glove.evaluate((el) => getComputedStyle(el).animationName),
+    "studio-tap-press",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(Math.round((await glove.boundingBox()).width), 56);
+  assert.equal(
+    await glove.evaluate((el) => getComputedStyle(el).animationName),
     "none",
   );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const before = await page.evaluate(() => scrollY);
   const chosen = await selection.textContent();
-  await swipeUp(page, poster);
-  const frame = screen.locator("iframe");
+  await swipeUp(page, cue);
   await page.waitForTimeout(9000);
   assert.equal(await selection.textContent(), chosen);
-  assert.equal(await page.evaluate(() => scrollY), before);
-  assert.equal(await frame.isVisible(), false);
-  await screen.locator("button").tap();
-  await frame.waitFor();
+  assert.ok((await page.evaluate(() => scrollY)) > before);
+  await work.evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await cue.tap();
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".studio-preview-tap"))
+        .opacity === "0",
+  );
+  assert.equal(await screen.evaluate((el) => el.inert), false);
+  const activatedY = await page.evaluate(() => scrollY);
   await swipeUp(page, frame);
   await page.waitForTimeout(350);
-  assert.equal(await page.evaluate(() => scrollY), before);
+  assert.equal(await page.evaluate(() => scrollY), activatedY);
   assert.ok(
     await frame
       .contentFrame()

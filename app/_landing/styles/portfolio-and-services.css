@@ -97,6 +97,54 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .studio-preview-tap:enabled {
+      /* Align the pulse with the fingertip in tap-glove.webp. */
+      & img {
+        transform-origin: 28% 23%;
+        animation: studio-tap-press 2.8s ease-in-out infinite;
+      }
+
+      & span::before {
+        content: "";
+        position: absolute;
+        left: 28%;
+        top: 23%;
+        translate: -50% -50%;
+        width: 25%;
+        aspect-ratio: 1;
+        border: 1.5px solid white;
+        border-radius: 50%;
+        animation: studio-tap-ripple 2.8s ease-out infinite;
+      }
+    }
+
+    @keyframes studio-tap-press {
+      0%,
+      30%,
+      100% {
+        transform: none;
+      }
+      15% {
+        transform: scale(0.86);
+      }
+    }
+
+    @keyframes studio-tap-ripple {
+      0%,
+      12%,
+      100% {
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+        scale: 1;
+      }
+      42% {
+        opacity: 0;
+        scale: 2.9;
+      }
+    }
+
     .studio-website-page[aria-hidden="false"] > img[data-loading="true"] {
       animation: studio-preview-pulse 2.4s ease-in-out infinite;
     }
