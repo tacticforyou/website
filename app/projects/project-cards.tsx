@@ -40,7 +40,7 @@ export function projectCards(projects: Project[], eager = false) {
             {...p.coverImage}
             sizes="(max-width:640px) 90vw, 42vw"
           />
-          <span>{p.title}</span>
+          <span>{p.heading?.name ?? p.title}</span>
         </Link>
       ),
     })),

@@ -81,7 +81,13 @@ export function ContentPortfolio({
         <PortfolioArrow
           direction="right"
           onSelect={() => move(1)}
-          label={end === count ? undefined : fa ? "ادامه پست" : "Next cards"}
+          label={
+            projects.length > 1 && end === count
+              ? undefined
+              : fa
+                ? "ادامه پست"
+                : "Next cards"
+          }
         />
         <div className="content-window" dir="ltr" key={visible}>
           {[-1, 0, 1].map((offset) => {
@@ -123,7 +129,11 @@ export function ContentPortfolio({
           direction="left"
           onSelect={() => move(-1)}
           label={
-            start === 0 ? undefined : fa ? "بازگشت در پست" : "Previous cards"
+            projects.length > 1 && start === 0
+              ? undefined
+              : fa
+                ? "بازگشت در پست"
+                : "Previous cards"
           }
         />
         <div className="content-brand" data-project={slug}>
