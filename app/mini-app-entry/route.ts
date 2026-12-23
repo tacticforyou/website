@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { localeSettings } from "@/lib/i18n/locales";
-import { siteLocale } from "@/lib/i18n/server";
+import { getRequestSite } from "@/lib/site";
+import type { Locale } from "@/lib/i18n/locales";
 import {
   accountCheck,
   readRoutingCookie,
@@ -14,7 +15,7 @@ const headers = {
   "Referrer-Policy": "no-referrer",
 };
 
-function loadingPage() {
+function loadingPage(siteLocale: Locale) {
   const label =
     siteLocale === "fa" ? "در حال باز کردن تاکتیک" : "Opening Tactic";
   return new Response(
@@ -40,6 +41,7 @@ function loadingPage() {
 }
 
 export async function GET(request: NextRequest) {
+  const { siteLocale, siteUrl } = await getRequestSite();
   const params = request.nextUrl.searchParams;
   const platform = params.get("platform");
   if (platform !== "telegram" && platform !== "bale")
@@ -51,7 +53,7 @@ export async function GET(request: NextRequest) {
     Date.now(),
   );
   if (params.get("launch") === "verify" || !subject?.startsWith(platform + ":"))
-    return loadingPage();
+    return loadingPage(siteLocale);
   try {
     const endpoint = new URL(
       "/api/v1/consultation/" + platform + "-routing",
@@ -61,7 +63,7 @@ export async function GET(request: NextRequest) {
       endpoint.protocol !== "https:" &&
       !["localhost", "127.0.0.1"].includes(endpoint.hostname)
     )
-      return loadingPage();
+      return loadingPage(siteLocale);
     const res = await fetch(endpoint, {
       method: "POST",
       cache: "no-store",
@@ -73,11 +75,11 @@ export async function GET(request: NextRequest) {
       },
       body: JSON.stringify({ subject }),
     });
-    if (!res.ok) return loadingPage();
+    if (!res.ok) return loadingPage(siteLocale);
     const { locale }: { locale?: unknown } = await res.json();
-    if (locale !== "fa" && locale !== "en") return loadingPage();
+    if (locale !== "fa" && locale !== "en") return loadingPage(siteLocale);
     const origin =
-      process.env.NODE_ENV === "development"
+      !siteUrl && process.env.NODE_ENV === "development"
         ? "http://localhost:" + (locale === "fa" ? 3100 : 3101)
         : localeSettings[locale].origin;
     const destination = new URL("/", origin);
@@ -90,6 +92,6 @@ export async function GET(request: NextRequest) {
     // An HTTP redirect without a fragment inherits the original Mini App fragment.
     return NextResponse.redirect(destination, { status: 307, headers });
   } catch {
-    return loadingPage();
+    return loadingPage(siteLocale);
   }
 }

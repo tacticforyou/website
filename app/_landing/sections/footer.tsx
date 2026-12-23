@@ -1,3 +1,4 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Actions } from "../components/actions";
@@ -7,9 +8,6 @@ import { Tagline } from "../components/tagline";
 import { StudioLockup } from "../components/studio-wordmark";
 import { FooterWaterBackground } from "../components/footer-water-background";
 import { servicePath, serviceKeys } from "@/lib/services";
-import { siteLocale } from "@/lib/i18n/server";
-import { blogFeedUrl } from "@/lib/content/blog-site";
-import { services, blog, contact, ui } from "../server-copy";
 
 function FooterColumn({
   title,
@@ -30,7 +28,9 @@ function FooterColumn({
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const { blog, blogFeedUrl, contact, services, siteLocale, ui } =
+    await getServerCopy();
   const fa = siteLocale === "fa";
   const footerServices = fa
     ? (["brand", "web", "ai", "content"] as const)

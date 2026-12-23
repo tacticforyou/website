@@ -1,20 +1,20 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import Link from "next/link";
 import Image from "next/image";
 import type { Article } from "@/lib/content/types";
 import { articlePath } from "@/lib/content/article-publication";
-import { siteLocale } from "@/lib/i18n/server";
 import { ArticleDate } from "./article-meta";
 import { CollectionGrid } from "@/app/_landing/components/collection-grid";
 import { Gallery } from "@/app/_landing/components/gallery";
-import { blog, serviceTitles } from "@/app/_landing/server-copy";
 
-export function ArticleList({
+export async function ArticleList({
   articles,
   compact = false,
 }: {
   articles: Article[];
   compact?: boolean;
 }) {
+  const { siteLocale, blog, serviceTitles } = await getServerCopy();
   const Heading = compact ? "h3" : "h2";
   const cards = articles.map((article, index) => (
     <Link

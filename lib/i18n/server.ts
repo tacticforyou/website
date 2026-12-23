@@ -1,4 +1,13 @@
 import "server-only";
-import { parseLocale } from "./locales";
+import { site } from "next/root-params";
+import { notFound } from "next/navigation";
+import { sites, siteSettings } from "./locales";
 
-export const siteLocale = parseLocale(process.env.SITE_LOCALE);
+export function routeSite(segment: string) {
+  if (!sites.some((value) => value === segment)) notFound();
+  return siteSettings(segment);
+}
+
+export async function getSite() {
+  return routeSite(await site());
+}

@@ -1,5 +1,5 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { studioMotion } from "./motion-timing";
-import { siteLocale } from "@/lib/i18n/server";
 import { localeSettings } from "@/lib/i18n/locales";
 import { LandingClickSounds } from "./landing-click-sounds";
 import { QuickAccessMenu } from "./quick-access-menu";
@@ -19,7 +19,7 @@ import "./landing.css";
 import type { ServiceKey } from "@/lib/services";
 import type { ReactNode } from "react";
 import { NextStep, Team, Difference } from "./sections/studio";
-export function StudioPage({
+export async function StudioPage({
   children,
   showServices = false,
   questions,
@@ -30,6 +30,7 @@ export function StudioPage({
   questions?: Questions;
   service?: ServiceKey;
 }) {
+  const { siteLocale } = await getServerCopy();
   return (
     <PortfolioThemeProvider>
       <div

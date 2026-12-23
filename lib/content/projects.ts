@@ -1,22 +1,18 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { siteLocale } from "../i18n/server";
 import type { Locale } from "../i18n/locales";
 import { projectRepository } from "./provider";
 
 export type { Project } from "./types";
 
-export async function getPublishedProjects(locale: Locale = siteLocale) {
+export async function getPublishedProjects(locale: Locale) {
   "use cache";
   cacheLife("max");
   cacheTag("projects", `projects:${locale}`);
   return projectRepository.getPublishedProjects(locale);
 }
 
-export async function getProjectBySlug(
-  slug: string,
-  locale: Locale = siteLocale,
-) {
+export async function getProjectBySlug(slug: string, locale: Locale) {
   "use cache";
   cacheLife("max");
   cacheTag("projects", `projects:${locale}`);

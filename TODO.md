@@ -2,7 +2,9 @@
 
 ## Shared website and content
 
-- [ ] Website developer — implement both hostnames in one Vercel project. Verify alternating domain requests return the correct language, metadata, feeds and projects without cache leakage. Check matching optimized image variants for reuse across the two hosts.
+- [x] Route both hostnames through one build. Verified all 17 sitemap pages per site, metadata, feeds and interleaved project requests against one local standalone process.
+- [ ] Site owner — attach both domains and their www aliases to the same Vercel project. Confirm DNS and TLS for all four hosts.
+- [ ] Website developer — once the domains are attached, verify both public sites against the same build and check optimized image reuse for a matching image, width, quality and Accept header in the same Vercel region.
 - [ ] CMS developer and editors — connect both sites to Payload on Hetzner after the schema is approved. Enter non-blog content manually and verify the blog transfer separately. Check site selection, service tags, drafts, publishing and removal against both sites. Keep the Hub on Asiatech and verify domestic contact access independently of the CMS.
 
 ## Content portfolio

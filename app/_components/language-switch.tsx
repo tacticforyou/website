@@ -1,18 +1,19 @@
 import { developmentPorts } from "@/lib/i18n/development.mjs";
-import { siteLocale } from "@/lib/i18n/server";
+import { getSite } from "@/lib/i18n/server";
 import { localizedUrl, localeSettings, otherLocale } from "@/lib/i18n/locales";
 
-export function LanguageSwitch({
+export async function LanguageSwitch({
   path = "/",
   className = "",
 }: {
   path?: string;
   className?: string;
 }) {
+  const { siteLocale, siteUrl } = await getSite();
   const target = otherLocale(siteLocale);
   const productionUrl = localizedUrl(target, path);
   const targetUrl =
-    process.env.NODE_ENV === "development"
+    !siteUrl && process.env.NODE_ENV === "development"
       ? new URL(path, `http://localhost:${developmentPorts[target]}`).href
       : productionUrl;
   return (

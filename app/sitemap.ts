@@ -4,17 +4,18 @@ import {
   getPublishedProjects,
   getPublishedProjectLocales,
 } from "@/lib/content/projects";
-import { projectPath, siteUrl } from "@/lib/site";
+import { projectPath, getRequestSite } from "@/lib/site";
 import { languageAlternates } from "@/lib/metadata";
 import { getPublishedArticles } from "@/lib/content/articles";
 import { articleSitemapEntries } from "@/lib/content/article-publication";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { siteUrl, siteLocale } = await getRequestSite();
   if (!siteUrl) return [];
 
   const [projects, articles] = await Promise.all([
-    getPublishedProjects(),
-    getPublishedArticles(),
+    getPublishedProjects(siteLocale),
+    getPublishedArticles(siteLocale),
   ]);
   const projectEntries = await Promise.all(
     projects.map(async ({ slug }) => ({

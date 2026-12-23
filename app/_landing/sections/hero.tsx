@@ -1,6 +1,6 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { TacticMark } from "../components/tactic-mark";
 import { Faces, SiteHeader } from "../site-header";
-import { ui } from "../server-copy";
 import { Actions } from "../components/actions";
 import { StoryPhone } from "../components/service-art";
 import { Art, Wave } from "../components/art";
@@ -11,8 +11,8 @@ import { Tagline } from "../components/tagline";
 import { StudioWordmark } from "../components/studio-wordmark";
 import { WebServiceCard } from "../components/web-service-card";
 
-import { siteLocale } from "@/lib/i18n/server";
-export function Hero() {
+export async function Hero() {
+  const { ui, siteLocale } = await getServerCopy();
   return (
     <div
       id="top"

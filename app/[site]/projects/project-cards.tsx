@@ -1,17 +1,14 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  portfolioProjects,
-  webPortfolioProjects,
-} from "../_landing/portfolio-projects";
-import { Gallery } from "../_landing/components/gallery";
-import { siteLocale } from "@/lib/i18n/server";
-import { services } from "../_landing/server-copy";
+import { getPortfolio } from "@/app/_landing/portfolio-projects";
+import { Gallery } from "@/app/_landing/components/gallery";
 import { projectPath } from "@/lib/site";
 import type { Project } from "@/lib/content/types";
 import type { ServiceKey } from "@/lib/services";
 
-export function projectCards(projects: Project[], eager = false) {
+export async function projectCards(projects: Project[], eager = false) {
+  const { portfolioProjects, webPortfolioProjects } = await getPortfolio();
   // Prefer a linked case study, then artwork, then the website poster.
   const seen = new Set(projects.map((project) => project.slug));
   const visuals = [
@@ -63,13 +60,14 @@ export function projectCards(projects: Project[], eager = false) {
     })),
   ];
 }
-export function ProjectRails({
+export async function ProjectRails({
   items,
   related = false,
 }: {
-  items: ReturnType<typeof projectCards>;
+  items: Awaited<ReturnType<typeof projectCards>>;
   related?: boolean;
 }) {
+  const { siteLocale, services } = await getServerCopy();
   const fa = siteLocale === "fa";
   const title = related
     ? fa

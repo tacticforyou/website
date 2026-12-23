@@ -1,27 +1,32 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import type { Metadata } from "next";
 import { getPublishedProjects } from "@/lib/content/projects";
-import { siteLocale } from "@/lib/i18n/server";
-import { seo, serviceTitles } from "../_landing/server-copy";
 import { pageMetadata } from "@/lib/metadata";
-import { CollectionHero } from "../_landing/components/collection";
-import { ConsultationLink } from "../_landing/components/actions";
-import { CollectionGrid } from "../_landing/components/collection-grid";
+import { CollectionHero } from "@/app/_landing/components/collection";
+import { ConsultationLink } from "@/app/_landing/components/actions";
+import { CollectionGrid } from "@/app/_landing/components/collection-grid";
 import { projectCards, ProjectRails } from "./project-cards";
-export const metadata: Metadata = pageMetadata({
-  title: seo.projectsTitle,
-  description: seo.projectsDescription,
-  path: "/projects",
-  image: {
-    url: "/images/social/tactic-studio.png",
-    width: 1200,
-    height: 630,
-    alt: seo.socialAlt,
-  },
-});
-
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getServerCopy();
+  return pageMetadata({
+    title: seo.projectsTitle,
+    description: seo.projectsDescription,
+    path: "/projects",
+    image: {
+      url: "/images/social/tactic-studio.png",
+      width: 1200,
+      height: 630,
+      alt: seo.socialAlt,
+    },
+  });
+}
 export default async function ProjectsPage() {
+  const { siteLocale, serviceTitles } = await getServerCopy();
   const fa = siteLocale === "fa";
-  const items = projectCards(await getPublishedProjects(), true);
+  const items = await projectCards(
+    await getPublishedProjects(siteLocale),
+    true,
+  );
   return (
     <>
       <CollectionHero

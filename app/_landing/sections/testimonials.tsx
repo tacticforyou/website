@@ -1,8 +1,9 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { Art, Wave } from "../components/art";
 import { SectionHeading } from "../components/section-heading";
-import { testimonials, sections } from "../server-copy";
 
-export function Testimonials() {
+export async function Testimonials() {
+  const { testimonials, sections } = await getServerCopy();
   return (
     <section
       aria-labelledby="testimonials-title"

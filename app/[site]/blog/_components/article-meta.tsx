@@ -1,9 +1,9 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import type { Article } from "@/lib/content/types";
-import { siteLocale } from "@/lib/i18n/server";
 import { localeSettings } from "@/lib/i18n/locales";
-import { blog } from "@/app/_landing/server-copy";
 
-export function ArticleDate({ date }: { date: string }) {
+export async function ArticleDate({ date }: { date: string }) {
+  const { siteLocale } = await getServerCopy();
   return (
     <time dateTime={date}>
       {new Intl.DateTimeFormat(localeSettings[siteLocale].numberLocale, {
@@ -14,7 +14,8 @@ export function ArticleDate({ date }: { date: string }) {
   );
 }
 
-export function ArticleMeta({ article }: { article: Article }) {
+export async function ArticleMeta({ article }: { article: Article }) {
+  const { siteLocale, blog } = await getServerCopy();
   const minutes = Math.max(
     1,
     Math.ceil(article.body.value.split(/\s+/u).length / 200),

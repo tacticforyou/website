@@ -1,8 +1,9 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import Link from "next/link";
-import { ui } from "./_landing/server-copy";
-import { LanguageSwitch } from "./_components/language-switch";
+import { LanguageSwitch } from "@/app/_components/language-switch";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { ui } = await getServerCopy();
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 px-6 py-12 font-studio-body">
       <p className="text-sm text-muted">404</p>

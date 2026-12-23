@@ -1,36 +1,40 @@
+import { siteSettings } from "@/lib/i18n/locales";
+import { getServerCopy } from "@/app/_landing/server-copy";
 import Image from "next/image";
-import { siteLocale } from "@/lib/i18n/server";
 import { DetailHero } from "@/app/_landing/components/collection";
 import { StudioLockup } from "@/app/_landing/components/studio-wordmark";
 import { ServiceCards } from "@/app/_landing/sections/services";
 import { ConsultationLink } from "@/app/_landing/components/actions";
 import { Art } from "@/app/_landing/components/art";
 import { Contents } from "../_components/contents";
-import { portfolioProjects } from "@/app/_landing/portfolio-projects";
+import { getPortfolio } from "@/app/_landing/portfolio-projects";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContentBody } from "@/app/_components/content-body";
-import { blog, sections, ui } from "@/app/_landing/server-copy";
 import { getArticleBySlug, getPublishedArticles } from "@/lib/content/articles";
 import {
   articleMetadata,
   articleStructuredData,
 } from "@/lib/content/article-publication";
-import { blogFeedUrl } from "@/lib/content/blog-site";
-import { siteName, siteUrl } from "@/lib/site";
 import type { Article } from "@/lib/content/types";
 import { ArticleDate, ArticleMeta } from "../_components/article-meta";
 import { ArticleList } from "../_components/article-list";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  return (await getPublishedArticles()).map(({ slug }) => ({ slug }));
+export async function generateStaticParams({
+  params,
+}: {
+  params: { site: string };
+}) {
+  const { siteLocale } = siteSettings(params.site);
+  return (await getPublishedArticles(siteLocale)).map(({ slug }) => ({ slug }));
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { siteLocale, siteUrl, blogFeedUrl, ui } = await getServerCopy();
   const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const article = await getArticleBySlug(slug, siteLocale);
   if (!article) {
     return { title: ui.notFoundTitle, robots: { index: false, follow: false } };
   }
@@ -38,7 +42,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function ArticleDetails({ article }: { article: Article }) {
-  const others = (await getPublishedArticles()).filter(
+  const { siteLocale, blog, sections, ui, siteUrl, seo } =
+    await getServerCopy();
+  const { portfolioProjects } = await getPortfolio();
+  const others = (await getPublishedArticles(siteLocale)).filter(
     (item) => item.slug !== article.slug,
   );
   const fa = siteLocale === "fa";
@@ -150,7 +157,7 @@ async function ArticleDetails({ article }: { article: Article }) {
             type="application/ld+json"
             dangerouslySetInnerHTML={{
               __html: JSON.stringify(
-                articleStructuredData(article, siteUrl, siteName),
+                articleStructuredData(article, siteUrl, seo.siteName),
               ).replace(/</g, "\\u003c"),
             }}
           />
@@ -169,8 +176,9 @@ async function ArticleDetails({ article }: { article: Article }) {
 }
 // Keep the previous page visible until the complete prefetched detail is ready.
 export default async function ArticlePage({ params }: Props) {
+  const { siteLocale } = await getServerCopy();
   const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const article = await getArticleBySlug(slug, siteLocale);
   if (!article) notFound();
   return <ArticleDetails article={article} />;
 }

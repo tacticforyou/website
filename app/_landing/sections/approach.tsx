@@ -1,6 +1,6 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { Art, Portrait } from "../components/art";
 import { SectionHeading } from "../components/section-heading";
-import { approaches, sections } from "../server-copy";
 
 const processScenes = {
   strategy: [{ name: "process-strategy-mark.svg", layer: "mark" }],
@@ -10,7 +10,8 @@ const processScenes = {
   ],
   development: [{ name: "process-development-cube.webp", layer: "mark" }],
 };
-export function Approach() {
+export async function Approach() {
+  const { approaches, sections } = await getServerCopy();
   return (
     <section
       id="approach"

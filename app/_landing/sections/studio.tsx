@@ -1,10 +1,9 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { TacticMark } from "../components/tactic-mark";
 import { FloatingBadge } from "../components/hero-brand-card";
 import type { ServiceKey } from "@/lib/services";
-import { siteLocale } from "@/lib/i18n/server";
 import { Art, Wave } from "../components/art";
 import { ConsultationLink, StudioButton } from "../components/actions";
-const fa = siteLocale === "fa";
 
 const invitation = {
   web: "وب‌سایت یا اپلیکیشن",
@@ -12,7 +11,9 @@ const invitation = {
   content: "محتوای شبکه‌های اجتماعی‌تان",
   ai: "استفاده از هوش مصنوعی در محتوا، ویدیو یا فرآیند کسب‌وکارتان",
 };
-export function NextStep({ service }: { service?: ServiceKey }) {
+export async function NextStep({ service }: { service?: ServiceKey }) {
+  const { siteLocale } = await getServerCopy();
+  const fa = siteLocale === "fa";
   return (
     <section className="studio-shell studio-next" data-service={service}>
       <h2 className="studio-title flex items-center justify-center gap-3">
@@ -44,7 +45,9 @@ export function NextStep({ service }: { service?: ServiceKey }) {
   );
 }
 
-export function Team() {
+export async function Team() {
+  const { siteLocale } = await getServerCopy();
+  const fa = siteLocale === "fa";
   return (
     <section id="team" className="studio-band studio-team">
       <div className="studio-shell text-center">
@@ -79,13 +82,15 @@ function emphasize(text: string) {
     )
     .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 }
-export function Difference({
+export async function Difference({
   experience,
   focus,
 }: {
   experience?: string;
   focus?: string;
 }) {
+  const { siteLocale } = await getServerCopy();
+  const fa = siteLocale === "fa";
   return (
     <section className="studio-band studio-difference">
       <Wave className="studio-wave-top" />

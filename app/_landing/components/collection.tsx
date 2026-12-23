@@ -1,10 +1,10 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { EditorialWaterBackground } from "./water-background";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "../site-header";
 import { ConsultationLink } from "./actions";
 import { Wave, Art } from "./art";
-import { siteLocale } from "@/lib/i18n/server";
 
 export function CollectionHero({
   path,
@@ -41,7 +41,7 @@ export function CollectionHero({
     </div>
   );
 }
-export function DetailHero({
+export async function DetailHero({
   path,
   back,
   label,
@@ -60,6 +60,7 @@ export function DetailHero({
   children?: ReactNode;
   cover: ReactNode;
 }) {
+  const { siteLocale } = await getServerCopy();
   return (
     <div id="top" className="detail-hero" data-section={path}>
       <EditorialWaterBackground layout="detail" />

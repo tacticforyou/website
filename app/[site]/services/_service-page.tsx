@@ -1,8 +1,7 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { servicePath, type ServiceKey } from "@/lib/services";
 import { pageMetadata } from "@/lib/metadata";
-import { siteLocale } from "@/lib/i18n/server";
 import { StudioPage } from "@/app/_landing/landing";
-import { seo, services, ui } from "@/app/_landing/server-copy";
 import { HeroWaterBackground } from "@/app/_landing/components/hero-water-background";
 import { Faces, SiteHeader } from "@/app/_landing/site-header";
 import { Difference } from "@/app/_landing/sections/studio";
@@ -23,9 +22,10 @@ import {
 import { serviceFa } from "@/app/_landing/service-fa";
 import { serviceEn } from "@/app/_landing/service-en";
 
-const fa = siteLocale === "fa";
-const catalog = fa ? serviceFa : serviceEn;
-export function serviceMetadata(service: ServiceKey) {
+export async function serviceMetadata(service: ServiceKey) {
+  const { seo, services, siteLocale } = await getServerCopy();
+  const fa = siteLocale === "fa";
+  const catalog = fa ? serviceFa : serviceEn;
   return pageMetadata({
     title: services[service].title,
     absoluteTitle: false,
@@ -40,7 +40,10 @@ export function serviceMetadata(service: ServiceKey) {
   });
 }
 
-function ServiceHero({ service }: { service: ServiceKey }) {
+async function ServiceHero({ service }: { service: ServiceKey }) {
+  const { siteLocale } = await getServerCopy();
+  const fa = siteLocale === "fa";
+  const catalog = fa ? serviceFa : serviceEn;
   const { title, lead } = catalog[service];
   const emphasis = fa
     ? { web: "وب‌سایت", brand: "هویتی", content: "محتوای", ai: "هوش مصنوعی" }[
@@ -123,7 +126,10 @@ function ServiceHero({ service }: { service: ServiceKey }) {
   );
 }
 
-export function ServicePage({ service }: { service: ServiceKey }) {
+export async function ServicePage({ service }: { service: ServiceKey }) {
+  const { siteLocale, ui } = await getServerCopy();
+  const fa = siteLocale === "fa";
+  const catalog = fa ? serviceFa : serviceEn;
   const copy = catalog[service],
     scene = scenes[service];
   return (

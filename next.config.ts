@@ -5,7 +5,7 @@ import {
 } from "next/constants";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { imageQuality } from "./lib/image-quality";
-import { parseLocale } from "./lib/i18n/locales";
+import { parseLocale, locales, localeSettings } from "./lib/i18n/locales";
 
 export default function configure(phase: string): NextConfig {
   const nextConfig: NextConfig = {
@@ -15,6 +15,20 @@ export default function configure(phase: string): NextConfig {
         : ".next",
     output: "standalone",
     async rewrites() {
+      const domains = locales.map((locale) => ({
+        locale,
+        host: {
+          type: "host" as const,
+          value: new URL(localeSettings[locale].origin).hostname.replaceAll(
+            ".",
+            "\\.",
+          ),
+        },
+      }));
+      // These rules are mutually exclusive. Skip infrastructure, public assets,
+      // and the mini-app destination from the preceding rewrite.
+      const source =
+        "/:path((?!_next/|_vercel/|api/|images/|audio/|licenses/|icon\\.svg$|favicon\\.ico$|consultation-bootstrap\\.js$|robots\\.txt$|sitemap\\.xml$|mini-app-entry$).*)";
       return {
         beforeFiles: [
           {
@@ -28,6 +42,16 @@ export default function configure(phase: string): NextConfig {
               { type: "query", key: "section" },
             ],
             destination: "/mini-app-entry",
+          },
+          ...domains.map(({ locale, host }) => ({
+            source,
+            has: [host],
+            destination: `/${locale}/:path`,
+          })),
+          {
+            source,
+            missing: domains.map(({ host }) => host),
+            destination: `/preview-${parseLocale(process.env.SITE_LOCALE)}/:path`,
           },
         ],
         afterFiles: [],
@@ -61,13 +85,11 @@ export default function configure(phase: string): NextConfig {
       qualities: [75, imageQuality],
     },
     outputFileTracingIncludes: {
-      "/*": ["./content/landing/*.md"],
-      "/": ["./content/projects/**/*.md"],
-      "/projects": ["./content/projects/**/*.md"],
-      "/projects/*": ["./content/projects/**/*.md"],
-      "/blog": ["./content/blog/**/*.md"],
-      "/blog/*": ["./content/blog/**/*.md"],
-      "/sitemap.xml": ["./content/projects/**/*.md", "./content/blog/**/*.md"],
+      "/*": [
+        "./content/landing/*.md",
+        "./content/projects/**/*.md",
+        "./content/blog/**/*.md",
+      ],
     },
     turbopack: {
       rules: {

@@ -1,9 +1,8 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { TacticMark } from "./tactic-mark";
 import { FloatingBadge } from "./hero-brand-card";
-import { siteLocale } from "@/lib/i18n/server";
 import { Art, Portrait } from "./server-art";
 import { Billboard, SocialPost, StoryPhone } from "./service-art";
-const fa = siteLocale === "fa";
 // These layers fill an image mask. Free-standing artwork keeps its full silhouette.
 const framedLayers = new Set([
   "frames",
@@ -59,13 +58,15 @@ export const scenes = {
     detail: ["channel", "series", "channel-mark", "tactic-round.svg"],
   },
 };
-export function Illustration({
+export async function Illustration({
   layers,
   hero = false,
 }: {
   layers: string[];
   hero?: boolean;
 }) {
+  const { siteLocale } = await getServerCopy();
+  const fa = siteLocale === "fa";
   return (
     <div className="scene" data-scene={layers[0]} aria-hidden="true" dir="ltr">
       {layers.map((layer) => {

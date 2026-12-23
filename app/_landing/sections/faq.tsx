@@ -1,9 +1,9 @@
-import { sections, faq } from "../server-copy";
-import { siteLocale } from "@/lib/i18n/server";
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { SectionHeading } from "../components/section-heading";
 import { FaqGrid, type Questions } from "../faq-grid";
 
-export function Faq({ questions }: { questions?: Questions }) {
+export async function Faq({ questions }: { questions?: Questions }) {
+  const { faq, sections, siteLocale } = await getServerCopy();
   return (
     <section
       aria-labelledby="faq-title"

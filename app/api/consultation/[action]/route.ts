@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { siteLocale } from "@/lib/i18n/server";
+import { getRequestSite } from "@/lib/site";
+import { developmentPorts } from "@/lib/i18n/development.mjs";
 import {
   routingCookie,
   routingLifetime,
@@ -30,9 +31,17 @@ async function relay(
       { status: 404, headers: noStore },
     );
   const url = new URL(request.url);
+  const { siteLocale, siteUrl } = await getRequestSite();
   const origin =
-    process.env.SITE_URL?.trim() ||
-    (siteLocale === "fa" ? "http://localhost:3100" : "http://localhost:3101");
+    siteUrl?.origin ??
+    (process.env.NODE_ENV === "development"
+      ? `http://localhost:${developmentPorts[siteLocale]}`
+      : undefined);
+  if (!origin)
+    return Response.json(
+      { error: "invalid_origin" },
+      { status: 403, headers: noStore },
+    );
   const platform = url.searchParams.get("platform") ?? "website";
   if (!platforms.has(platform))
     return Response.json(

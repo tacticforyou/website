@@ -13,7 +13,7 @@ test("Both locales cover all service routes and reuse the featured artwork", () 
   for (const copy of [fa, en]) {
     assert.deepEqual(Object.keys(copy.services), serviceKeys);
     for (const key of serviceKeys)
-      assert.ok(existsSync("app/services/" + key + "/page.tsx"));
+      assert.ok(existsSync("app/[site]/services/" + key + "/page.tsx"));
     for (const { image } of copy.testimonials)
       assert.ok(existsSync("public/images/landing/" + image));
   }

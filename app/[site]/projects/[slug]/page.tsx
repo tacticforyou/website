@@ -1,3 +1,5 @@
+import { siteSettings } from "@/lib/i18n/locales";
+import { getServerCopy } from "@/app/_landing/server-copy";
 import type { Metadata } from "next";
 import Image from "next/image";
 
@@ -11,25 +13,29 @@ import { ProjectBody } from "@/app/_components/project-body";
 import { imageQuality } from "@/lib/image-quality";
 import { projectPath } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
-import { siteLocale } from "@/lib/i18n/server";
 import { otherLocale } from "@/lib/i18n/locales";
 import { Art } from "@/app/_landing/components/art";
-import { ui, services } from "@/app/_landing/server-copy";
 import { DetailHero } from "@/app/_landing/components/collection";
 import { Gallery } from "@/app/_landing/components/gallery";
 
 import { projectCards, ProjectRails } from "../project-cards";
 
-type ProjectPageProps = Pick<PageProps<"/projects/[slug]">, "params">;
+type ProjectPageProps = Pick<PageProps<"/[site]/projects/[slug]">, "params">;
 
-export async function generateStaticParams() {
-  return (await getPublishedProjects()).map(({ slug }) => ({ slug }));
+export async function generateStaticParams({
+  params,
+}: {
+  params: { site: string };
+}) {
+  const { siteLocale } = siteSettings(params.site);
+  return (await getPublishedProjects(siteLocale)).map(({ slug }) => ({ slug }));
 }
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
+  const { siteLocale } = await getServerCopy();
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug, siteLocale);
   if (!project) notFound();
 
   const { title, description, coverImage } = project;
@@ -49,15 +55,16 @@ export async function generateMetadata({
 
 // Keep the previous page visible until the complete prefetched detail is ready.
 export default async function ProjectPage({ params }: ProjectPageProps) {
+  const { siteLocale, ui, services } = await getServerCopy();
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug, siteLocale);
   if (!project) notFound();
   const publishedLocales = await getPublishedProjectLocales(slug);
 
   const fa = siteLocale === "fa";
-  const related = projectCards(await getPublishedProjects()).filter(
-    (item) => item.key !== slug,
-  );
+  const related = (
+    await projectCards(await getPublishedProjects(siteLocale))
+  ).filter((item) => item.key !== slug);
   const study = project.caseStudy;
   const title = fa ? "گالری تصاویر پروژه" : "Project gallery";
   return (

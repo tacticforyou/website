@@ -1,9 +1,8 @@
-import { ui } from "../server-copy";
+import { getServerCopy } from "@/app/_landing/server-copy";
 import type { ReactNode } from "react";
 import { AnimatedActionLink } from "./animated-action-link";
 import { Art } from "./art";
 import { ButtonShadow } from "./button-shadow";
-import { siteLocale } from "@/lib/i18n/server";
 
 const buttonTones = {
   outline: "studio-button-outline min-w-[calc(150*var(--u))]",
@@ -11,7 +10,7 @@ const buttonTones = {
   rose: "studio-button-rose min-w-[calc(193*var(--u))] text-white",
 };
 
-export function StudioButton({
+export async function StudioButton({
   tone,
   href,
   children,
@@ -20,6 +19,7 @@ export function StudioButton({
   href: string;
   children: ReactNode;
 }) {
+  const { siteLocale } = await getServerCopy();
   return (
     <AnimatedActionLink
       className={
@@ -44,7 +44,12 @@ export function StudioButton({
   );
 }
 
-export function ConsultationLink({ header = false }: { header?: boolean }) {
+export async function ConsultationLink({
+  header = false,
+}: {
+  header?: boolean;
+}) {
+  const { ui } = await getServerCopy();
   return (
     <StudioButton tone={header ? "outline" : "sage"} href="#consultation">
       {header ? ui.getStarted : ui.consultation}
@@ -52,7 +57,8 @@ export function ConsultationLink({ header = false }: { header?: boolean }) {
   );
 }
 
-export function Actions() {
+export async function Actions() {
+  const { ui } = await getServerCopy();
   return (
     <div className="flex flex-wrap items-center justify-center gap-[calc(16*var(--u))]">
       <ConsultationLink />

@@ -1,7 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
-import { siteName, siteUrl } from "./site";
-import { siteLocale } from "./i18n/server";
+import { getSite } from "./i18n/server";
+import { getCopy } from "./i18n/messages";
 import {
   locales,
   localizedUrl,
@@ -18,7 +18,7 @@ export function languageAlternates(
   );
 }
 
-export function pageMetadata({
+export async function pageMetadata({
   title,
   description,
   path,
@@ -32,7 +32,9 @@ export function pageMetadata({
   image: { url: string; alt: string; width: number; height: number };
   availableLocales?: readonly Locale[];
   absoluteTitle?: boolean;
-}): Metadata {
+}): Promise<Metadata> {
+  const { siteLocale, siteUrl } = await getSite();
+  const { siteName } = getCopy(siteLocale).seo;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,

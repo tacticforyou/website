@@ -1,7 +1,8 @@
+import { getServerCopy } from "@/app/_landing/server-copy";
 import Link from "next/link";
-import { blog, ui } from "@/app/_landing/server-copy";
 
-export default function ArticleNotFound() {
+export default async function ArticleNotFound() {
+  const { blog, ui } = await getServerCopy();
   return (
     <div className="mx-auto max-w-3xl px-6 py-20 md:py-28">
       <p className="text-sm text-muted">404</p>

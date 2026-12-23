@@ -1,7 +1,8 @@
-import { ui } from "../server-copy";
+import { getServerCopy } from "@/app/_landing/server-copy";
 import { Art } from "./art";
 
-export function Tagline() {
+export async function Tagline() {
+  const { ui } = await getServerCopy();
   return (
     <p className="text-[max(0.79rem,calc(17*var(--u)))] leading-[1.6] font-light studio-mobile:text-balance">
       {ui.taglinePrefix}{" "}
