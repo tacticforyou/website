@@ -325,6 +325,65 @@ async function swipeUp(page, target) {
   await client.detach();
 }
 
+test("Feronex fills the laptop after activation, rotation and a return visit", async (t) => {
+  const { page, work, selection } = await portfolio(t, {
+    mobile: true,
+    web: true,
+  });
+  await page.route(
+    /^https:\/\/(www\.feronexsteel\.com|milanco\.ca)\//,
+    (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: '<body style="margin:0;background:#179568">Feronex</body>',
+      }),
+  );
+  // Responsive iframe limits must apply to the desktop canvas before scaling.
+  await page.addStyleTag({
+    content: "iframe { max-width: 100%; max-height: 100% }",
+  });
+  const frame = work.locator('iframe[title="Feronex"]');
+  const checkFit = async () => {
+    await frame.waitFor();
+    await page.waitForFunction(
+      () => {
+        const el = document.querySelector('#work iframe[title="Feronex"]');
+        const opening = el
+          .closest(".studio-website-page")
+          .getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return (
+          opening.width > 0 &&
+          Math.abs(box.width - opening.width) < 1 &&
+          box.height >= opening.height - 1 &&
+          Math.abs(box.left - opening.left) < 1 &&
+          Math.abs(box.top - opening.top) < 1
+        );
+      },
+      null,
+      { timeout: 3000 },
+    );
+    assert.deepEqual(
+      await frame.evaluate((el) => [el.clientWidth, el.clientHeight]),
+      [1440, 900],
+    );
+  };
+  const next = work.locator('.studio-project-arrow[data-direction="right"]');
+  await next.tap();
+  await selection.filter({ hasText: "Milan" }).waitFor({ state: "attached" });
+  await next.tap();
+  await checkFit();
+  await work.locator(".studio-preview-tap").tap();
+  await checkFit();
+  await work.locator('.studio-project-arrow[data-direction="left"]').tap();
+  await frame.waitFor({ state: "hidden" });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await next.tap();
+  await checkFit();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await checkFit();
+});
+
 test("the mobile tap cue lets swipes pass through until the live preview is activated", async (t) => {
   const { page, work, selection } = await portfolio(t, {
     mobile: true,

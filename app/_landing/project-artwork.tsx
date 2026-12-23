@@ -207,12 +207,14 @@ function subscribeToTouch(change: () => void) {
   return () => media.removeEventListener("change", change);
 }
 
-function fitDesktopPreview(frame: HTMLIFrameElement | null) {
-  const screen = frame?.parentElement;
-  if (!frame || !screen) return;
+function fitDesktopPreview(screen: HTMLDivElement | null) {
+  if (!screen) return;
 
+  // All slides share one opening, including previews mounted while hidden.
   const observer = new ResizeObserver(([entry]) => {
-    frame.style.transform = `scale(${entry.contentRect.width / desktopWidth})`;
+    const width = entry.contentRect.width;
+    if (width > 0)
+      screen.style.setProperty("--preview-scale", String(width / desktopWidth));
   });
   observer.observe(screen);
   return () => observer.disconnect();
@@ -287,21 +289,24 @@ function WebsitePage({
         </a>
       ) : (
         nearby && (
-          <iframe
-            ref={fitDesktopPreview}
-            title={title}
-            src={preview.url}
-            width={desktopWidth}
-            height={900}
-            onLoad={() => setLoaded(true)}
-            referrerPolicy="no-referrer"
-            sandbox="allow-scripts allow-same-origin allow-forms"
+          <div
+            className="absolute top-0 left-0 origin-top-left [transform:scale(var(--preview-scale,0))]"
             style={{
+              width: desktopWidth,
+              height: 900,
               visibility: showPoster ? "hidden" : undefined,
               backgroundColor: preview.background,
             }}
-            className="absolute top-0 left-0 origin-top-left [transform:scale(0)] border-0"
-          />
+          >
+            <iframe
+              title={title}
+              src={preview.url}
+              onLoad={() => setLoaded(true)}
+              referrerPolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-forms"
+              className="block size-full border-0"
+            />
+          </div>
         )
       )}
     </div>
@@ -369,7 +374,10 @@ export function LaptopScreen({
       >
         {/* Cover the original wallpaper behind the antialiased screen edge. */}
         <div className="absolute -inset-px bg-black" />
-        <div className="absolute inset-0 overflow-hidden rounded-[2%/3.2%]">
+        <div
+          ref={fitDesktopPreview}
+          className="absolute inset-0 overflow-hidden rounded-[2%/3.2%]"
+        >
           {projects.map(({ name, preview }, index) =>
             preview && visited.includes(index) ? (
               <WebsitePage
