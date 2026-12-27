@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import sharp from "sharp";
+import { readMarkdownArticles } from "@/lib/content/providers/markdown-articles";
 import { ArticleSidebar } from "../../blog/_components/article-sidebar";
 import { getServerCopy } from "@/app/_landing/server-copy";
 import { SiteHeader } from "@/app/_landing/site-header";
@@ -51,12 +52,14 @@ export default async function EditorPage() {
 }
 
 async function EditorContent({ fa }: { fa: boolean }) {
-  const [images, related] = await Promise.all([
+  const [images, related, articles] = await Promise.all([
     blogImages(),
     getRelatedCards(),
+    readMarkdownArticles(join(process.cwd(), "content/blog"), fa ? "fa" : "en"),
   ]);
   return (
     <BlogEditor
+      articles={articles}
       images={images}
       articlePage={
         <BlogLayout>

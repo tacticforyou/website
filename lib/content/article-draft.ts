@@ -1,3 +1,5 @@
+import { fromMarkdown } from "mdast-util-from-markdown";
+import type { parseArticleMarkdown } from "./article-markdown.mjs";
 import type { Locale } from "../i18n/locales";
 import type { ProjectImage } from "./types";
 
@@ -9,13 +11,14 @@ export type Block = { id: string } & (
   | { kind: "divider" }
 );
 
-export type ArticleDraft = {
-  title: string;
-  description: string;
-  category: string;
-  slug: string;
-  publishedAt: string;
-  coverImage?: ProjectImage;
+export type MarkdownArticle = ReturnType<typeof parseArticleMarkdown>;
+
+export type ArticleDraft = Omit<
+  MarkdownArticle,
+  "markdown" | "sites" | "status"
+> & {
+  sites?: Locale[];
+  status?: "draft" | "published";
   blocks: Block[];
 };
 
@@ -60,6 +63,64 @@ export function blockMarkdown(block: Block): string {
   }
 }
 
+export function articleDraft(
+  { markdown, ...fields }: MarkdownArticle,
+  images: ProjectImage[],
+): ArticleDraft {
+  const source = markdown.replace(/\r\n?/g, "\n");
+  const blocks = fromMarkdown(source).children.map((node, i): Block => {
+    const id = "import-" + i;
+    const raw = source.slice(
+      node.position!.start.offset,
+      node.position!.end.offset,
+    );
+    let block: Block | undefined;
+    switch (node.type) {
+      case "heading":
+        if (node.depth === 2 || node.depth === 3)
+          block = {
+            id,
+            kind: node.depth === 2 ? "h2" : "h3",
+            text: raw.replace(/^#{2,3} /, ""),
+          };
+        break;
+      case "blockquote":
+        block = { id, kind: "quote", text: raw.replace(/^> /gm, "") };
+        break;
+      case "list":
+        block = {
+          id,
+          kind: node.ordered ? "numbered" : "bullets",
+          text: raw.replace(/^(?:- |\d+\. )/gm, ""),
+        };
+        break;
+      case "code":
+        block = { id, kind: "code", text: node.value };
+        break;
+      case "thematicBreak":
+        block = { id, kind: "divider" };
+        break;
+      case "paragraph": {
+        const [child] = node.children;
+        if (node.children.length === 1 && child.type === "image") {
+          const image = images.find((item) => item.src === child.url);
+          if (image)
+            block = {
+              id,
+              kind: "image",
+              image: { ...image, alt: child.alt ?? "" },
+            };
+        }
+      }
+    }
+    // Keep source syntax editable when a specialized field would drop formatting.
+    return block && blockMarkdown(block) === raw
+      ? block
+      : { id, kind: "paragraph", text: raw };
+  });
+  return { ...fields, blocks };
+}
+
 // Block renderers and the full-page contents list share Markdown line numbers.
 export function draftLayout(blocks: Block[]) {
   let offset = 0;
@@ -93,17 +154,21 @@ export function draftMarkdown(draft: ArticleDraft, locale: Locale) {
   const quote = (value: string) => JSON.stringify(value.trim());
   const fields = [
     "title: " + quote(title),
-    "slug: " + quote(slug),
+    "slug: " + (/^[a-z][a-z0-9]*-[a-z0-9-]+$/.test(slug) ? slug : quote(slug)),
     "description: " + quote(description),
+    ...(draft.services
+      ? ["services: [" + draft.services.join(", ") + "]"]
+      : []),
     "category: " + quote(category),
-    "sites: [" + locale + "]",
-    "status: draft",
+    "sites: [" + (draft.sites ?? [locale]).join(", ") + "]",
+    "status: " + (draft.status ?? "draft"),
     "publishedAt: " + quote(publishedAt),
   ];
+  if (draft.updatedAt) fields.push("updatedAt: " + quote(draft.updatedAt));
   if (coverImage)
     fields.push(
       "coverImage:",
-      "  src: " + quote(coverImage.src),
+      "  src: " + coverImage.src,
       "  alt: " + quote(coverImage.alt),
       "  width: " + coverImage.width,
       "  height: " + coverImage.height,

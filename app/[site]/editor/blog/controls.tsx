@@ -19,6 +19,7 @@ const icons = {
   preview: "M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
   edit: "M4 15 16 3l5 5L9 20l-6 1z M13 6l5 5",
   close: "m6 6 12 12M6 18 18 6",
+  open: "M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z",
   new: "M14 2H5v20h14V7l-5-5v5h5M9 14h6m-3-3v6",
 };
 

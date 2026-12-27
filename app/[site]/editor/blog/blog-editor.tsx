@@ -11,10 +11,12 @@ import {
 } from "react";
 import { useLocale } from "@/app/_components/locale-provider";
 import {
+  articleDraft,
   draftLayout,
   draftMarkdown,
   type ArticleDraft,
   type Block,
+  type MarkdownArticle,
 } from "@/lib/content/article-draft";
 import type { ProjectImage } from "@/lib/content/types";
 import { ArticleView } from "../../blog/_components/article-view";
@@ -22,6 +24,7 @@ import { ArticleDate } from "../../blog/_components/article-meta";
 import { Icon, Tool } from "./controls";
 import { BlockField, InsertBlock } from "./block-field";
 import { ImagePicker } from "./image-picker";
+import { ArticlePicker } from "./article-picker";
 
 function today() {
   return new Intl.DateTimeFormat("sv-SE").format(new Date());
@@ -38,6 +41,7 @@ function focusBlock(id: string) {
 }
 
 type EditorProps = {
+  articles: MarkdownArticle[];
   example: ArticleDraft;
   images: ProjectImage[];
   articlePage: ReactNode;
@@ -69,19 +73,22 @@ export function BlogEditor(props: EditorProps) {
   return ready ? <DraftEditor {...props} /> : null;
 }
 
-function DraftEditor({ example, images, articlePage }: EditorProps) {
+function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
   const locale = useLocale();
   const fa = locale === "fa";
   const storageKey = "tactic.blog.v1." + locale;
-  const [draft, setDraft] = useState<ArticleDraft>(() => {
-    try {
-      const saved = sessionStorage.getItem(storageKey);
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // Private browsing may disable storage. Editing still works in memory.
-    }
-    return { ...example, publishedAt: today() };
-  });
+  const [draft, setDraft] = useState<ArticleDraft & { edited?: boolean }>(
+    () => {
+      try {
+        const saved = sessionStorage.getItem(storageKey);
+        if (saved) return JSON.parse(saved);
+      } catch {
+        // Private browsing may disable storage. Editing still works in memory.
+      }
+      return { ...example, publishedAt: today(), edited: false };
+    },
+  );
+  const [showArticles, setShowArticles] = useState(false);
   const [preview, setPreview] = useState(false);
   const [picker, setPicker] = useState<{
     target: "cover" | "block";
@@ -96,8 +103,11 @@ function DraftEditor({ example, images, articlePage }: EditorProps) {
   const { value: body, parts } = draftLayout(blocks);
 
   function update(changes: Partial<ArticleDraft>) {
+    save({ ...draft, ...changes }, true);
+  }
+  function save(article: ArticleDraft, edited: boolean) {
     setError("");
-    const next = { ...draft, ...changes };
+    const next = { ...article, edited };
     setDraft(next);
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(next));
@@ -139,16 +149,23 @@ function DraftEditor({ example, images, articlePage }: EditorProps) {
     setPicker(undefined);
   }
 
-  function startNew() {
+  function replace(next: ArticleDraft) {
     if (
+      draft.edited !== false &&
       !window.confirm(
         fa
-          ? "پیش‌نویس این تب با مقالهٔ خالی جایگزین شود؟ اگر به متن نیاز دارید، اول خروجی بگیرید."
-          : "Replace this tab’s draft with a blank article? Export first to keep a copy.",
+          ? "تغییرات فعلی این تب جایگزین می‌شوند. اگر هنوز خروجی نگرفته‌اید، اول انصراف بدهید. ادامه می‌دهید؟"
+          : "Replace this tab’s changes? Cancel and export first to keep a copy.",
       )
     )
       return;
-    update({
+    save(next, false);
+    setShowArticles(false);
+    window.scrollTo({ top: 0 });
+    if (!next.title) document.getElementById("draft-title")?.focus();
+  }
+  function startNew() {
+    replace({
       title: "",
       description: "",
       category: "",
@@ -157,8 +174,6 @@ function DraftEditor({ example, images, articlePage }: EditorProps) {
       coverImage: undefined,
       blocks: [{ kind: "paragraph", text: "", id: "first" }],
     });
-    window.scrollTo({ top: 0 });
-    document.getElementById("draft-title")?.focus();
   }
 
   function download() {
@@ -184,6 +199,14 @@ function DraftEditor({ example, images, articlePage }: EditorProps) {
       );
       return;
     }
+    if (draft.updatedAt && draft.publishedAt > draft.updatedAt) {
+      setError(
+        fa
+          ? "تاریخ انتشار باید پیش از آخرین به‌روزرسانی یا هم‌زمان با آن باشد."
+          : "Publication cannot be later than the last update.",
+      );
+      return;
+    }
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
       new Blob([draftMarkdown(draft, locale)], {
@@ -192,9 +215,11 @@ function DraftEditor({ example, images, articlePage }: EditorProps) {
     );
     link.download = draft.slug + ".md";
     link.click();
+    save(draft, false);
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   const title = fa ? "عنوان مقاله" : "Article title";
+  const openLabel = fa ? "باز کردن مقاله" : "Open article";
   const description = fa ? "خلاصهٔ مقاله" : "Article summary";
   const category = fa ? "دسته‌بندی" : "Category";
   const coverLabel = coverImage
@@ -372,6 +397,15 @@ function DraftEditor({ example, images, articlePage }: EditorProps) {
               label={fa ? "مقالهٔ جدید" : "New article"}
               onClick={startNew}
             />
+            <button
+              type="button"
+              className="flex shrink-0 items-center gap-2 rounded-full p-2 text-sm font-semibold hover:bg-canvas"
+              title={openLabel}
+              onClick={() => setShowArticles(true)}
+            >
+              <Icon name="open" />
+              <span className="max-lg:sr-only">{openLabel}</span>
+            </button>
             <label
               dir="ltr"
               className="flex min-w-0 items-center gap-1 border-x border-border px-3 font-sans text-sm text-muted max-sm:px-2"
@@ -418,6 +452,13 @@ function DraftEditor({ example, images, articlePage }: EditorProps) {
               ? "ذخیرهٔ تب در دسترس نیست. قبل از خروج فایل را دانلود کنید."
               : "Tab storage unavailable. Download before leaving.")}
         </p>
+      )}
+      {showArticles && (
+        <ArticlePicker
+          articles={articles}
+          close={() => setShowArticles(false)}
+          choose={(record) => replace(articleDraft(record, images))}
+        />
       )}
       {picker && (
         <ImagePicker

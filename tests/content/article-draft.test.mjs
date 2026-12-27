@@ -1,14 +1,19 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { readdir, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  articleDraft,
   draftBody,
   draftMarkdown,
   draftLayout,
 } from "../../lib/content/article-draft.ts";
-import { createMarkdownArticleRepository } from "../../lib/content/providers/markdown-articles.ts";
+import { parseArticleMarkdown } from "../../lib/content/article-markdown.mjs";
+import {
+  createMarkdownArticleRepository,
+  readMarkdownArticles,
+} from "../../lib/content/providers/markdown-articles.ts";
 
 const image = {
   src: "/images/blog/glass.webp",
@@ -82,4 +87,75 @@ test("inline headings keep their contents anchors when blocks move or are empty"
   assert.equal(parts[2].lineOffset, 3);
   assert.equal(value.split("\n")[parts[2].lineOffset], "## نور");
   assert.equal(draftLayout([empty, title, list]).parts[1].lineOffset, 0);
+});
+
+test("the editor reopens both blog collections with their body and publication fields intact", async () => {
+  const images = (await readdir("public/images/blog")).map((name) => ({
+    ...image,
+    src: "/images/blog/" + name,
+  }));
+  for (const locale of ["fa", "en"]) {
+    const articles = await readMarkdownArticles("content/blog", locale);
+    assert.ok(articles.length);
+    for (const original of articles) {
+      const editable = articleDraft(original, images);
+      assert.ok(editable.sites.includes(locale));
+      const exported = draftMarkdown(editable, locale);
+      assert.deepEqual(parseArticleMarkdown(exported, original.slug), original);
+    }
+  }
+});
+
+test("reopening a file restores editable blocks, inline syntax and optional fields", () => {
+  const blocks = [
+    ...draft.blocks,
+    { kind: "h3", text: "A smaller heading" },
+    { kind: "bullets", text: "**First**\n[Second](/blog)" },
+    { kind: "numbered", text: "First\nSecond" },
+    { kind: "quote", text: "one\ntwo" },
+    { kind: "divider" },
+    { kind: "code", text: "example\n\n```\nend" },
+    { kind: "paragraph", text: "```js\nconst a = 1;\n```" },
+  ];
+  const source = draftMarkdown(
+    {
+      ...draft,
+      blocks,
+      updatedAt: "2026-12-28",
+      sites: ["fa", "en"],
+      services: ["web", "ai"],
+    },
+    "fa",
+  );
+  const editable = articleDraft(parseArticleMarkdown(source, "copy.md"), [
+    image,
+  ]);
+  assert.deepEqual(
+    editable.blocks.map((b) => b.kind),
+    blocks.map((b) => b.kind),
+  );
+  assert.equal(editable.blocks[2].image.alt, image.alt);
+  editable.blocks[0].text = "تیتر جدید";
+  assert.equal(
+    draftMarkdown(editable, "en"),
+    source.replace("## نور", "## تیتر جدید"),
+  );
+});
+
+test("editor lists local drafts without making them public", async (context) => {
+  const root = await mkdtemp(join(tmpdir(), "blog-library-"));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, "fa"));
+  await writeFile(
+    join(root, "fa", draft.slug + ".md"),
+    draftMarkdown(draft, "fa"),
+  );
+  const records = await readMarkdownArticles(root, "fa");
+  assert.equal(records.length, 1);
+  assert.equal(records[0].status, "draft");
+  assert.deepEqual(
+    await createMarkdownArticleRepository(root).getPublishedArticles("fa"),
+    [],
+  );
+  assert.deepEqual(await readMarkdownArticles(root, "en"), []);
 });
