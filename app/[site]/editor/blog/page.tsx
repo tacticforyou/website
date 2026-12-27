@@ -9,7 +9,7 @@ import { getServerCopy } from "@/app/_landing/server-copy";
 import { SiteHeader } from "@/app/_landing/site-header";
 import BlogLayout from "../../blog/layout";
 import { getRelatedCards } from "../../blog/_components/article-list";
-import { BlogEditor, PreviewArticle } from "./blog-editor";
+import { BlogEditor, EditorArticle } from "./blog-editor";
 import "./editor.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -58,9 +58,9 @@ async function EditorContent({ fa }: { fa: boolean }) {
   return (
     <BlogEditor
       images={images}
-      previewPage={
+      articlePage={
         <BlogLayout>
-          <PreviewArticle
+          <EditorArticle
             navigation={<SiteHeader path="/blog" />}
             sidebar={<ArticleSidebar />}
             related={related}

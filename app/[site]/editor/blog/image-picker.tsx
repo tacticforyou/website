@@ -26,7 +26,7 @@ export function ImagePicker({
       ref={ref}
       onClose={close}
       aria-labelledby="gallery-title"
-      className="fixed inset-0 m-auto max-h-[85dvh] w-[min(90%,38rem)] rounded-3xl bg-white p-6 text-studio-ink backdrop:bg-studio-ink/40"
+      className="blog-editor fixed inset-0 m-auto max-h-[85dvh] w-[min(90%,38rem)] rounded-3xl bg-white p-6 text-studio-ink backdrop:bg-studio-ink/40"
     >
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-xl font-bold" id="gallery-title">

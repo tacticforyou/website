@@ -1,4 +1,5 @@
-.blog-editor button:enabled {
+.blog-editor button:enabled,
+article[data-editing] button:enabled {
   cursor: pointer;
 }
 .blog-editor .editor-primary {
@@ -10,7 +11,12 @@
   color: white;
   font-size: 0.875rem;
   font-weight: 600;
-  padding: 0.75rem 1.15rem;
+  padding: 0.65rem 1rem;
+}
+@media (width < 640px) {
+  .blog-editor .editor-primary {
+    padding: 0.55rem;
+  }
 }
 .blog-editor .editor-primary:hover {
   background: var(--color-studio-focus);
@@ -18,46 +24,67 @@
 .blog-editor .editor-primary:disabled {
   opacity: 0.5;
 }
-.blog-editor .draft-edit .detail-hero {
-  padding-top: 0;
-}
-.blog-editor .draft-edit .detail-intro > *,
-.blog-editor .detail-meta > span {
+article[data-editing] .detail-intro > *,
+article[data-editing] .detail-meta > span {
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.blog-editor .detail-intro h1 {
-  overflow-wrap: anywhere;
-}
-.blog-editor .editor-input {
+.editor-input {
   display: block;
   field-sizing: content;
   max-width: 100%;
+  border-radius: 0.25rem;
   caret-color: var(--color-studio-focus);
 }
-.blog-editor textarea.editor-input {
+textarea.editor-input {
   width: 100%;
-  resize: none;
   min-height: 1lh;
-  border-radius: 0.25rem;
+  resize: none;
   text-wrap: wrap;
 }
-.blog-editor .editor-input:hover {
-  box-shadow: 0 1px var(--color-border);
+.editor-input:hover,
+.draft-date:hover,
+.draft-block > div:first-child:hover {
+  outline: 1px dashed var(--color-border);
+  outline-offset: 5px;
+  border-radius: 0.25rem;
 }
-.blog-editor .editor-input:focus {
+.editor-input:focus,
+.draft-date:focus-within {
   outline: 1px solid var(--color-studio-sage);
   outline-offset: 5px;
 }
-.blog-editor .detail-intro h1 textarea {
+.detail-intro h1 textarea.editor-input {
   -webkit-text-fill-color: currentColor;
   color: var(--color-studio-ink);
+  text-wrap: balance;
 }
-.blog-editor .draft-block :is(h2, h3) {
+.draft-date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.draft-date input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.draft-date:focus-within input {
+  opacity: 1;
+  background: white;
+  min-width: 9rem;
+  z-index: 1;
+}
+.draft-block :is(h2, h3) {
   margin: 0;
 }
-.blog-editor .draft-block[data-kind="code"] textarea {
+.draft-block[data-kind="code"] textarea {
   direction: ltr;
   overflow: auto;
   white-space: pre;
@@ -66,33 +93,66 @@
   padding: 1rem;
   font: 0.9rem/1.7 monospace;
 }
-.blog-editor .block-render:has(+ * textarea:focus) {
+.block-render {
+  min-height: 1lh;
+}
+.block-render:has(+ * textarea:focus) {
   display: none;
 }
-.blog-editor .block-render + * textarea:not(:focus) {
+.block-render + * textarea:not(:focus) {
   position: absolute;
   inset: 0;
   height: 100%;
   opacity: 0;
 }
-.blog-editor .draft-block:focus-within {
-  box-shadow: 0 -1px var(--color-border);
+.draft-gap::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--color-border);
+  opacity: 0;
 }
-.blog-editor .draft-block {
-  border-top: 1px solid var(--color-border);
+.draft-gap:hover::before,
+.draft-gap:focus-within::before {
+  opacity: 1;
+}
+.draft-plus {
+  opacity: 0.72;
+}
+.draft-plus:is(:hover, :focus-visible),
+.draft-gap:has(:popover-open) .draft-plus {
+  background: var(--color-studio-focus);
+  color: white;
+  opacity: 1;
+}
+.draft-menu {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.draft-menu h2 {
+  font-size: 1.125rem;
+  margin: 0 0 0.75rem;
+}
+@supports (position-area: bottom) {
+  @media (min-height: 760px) {
+    .draft-menu {
+      inset: auto;
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+      margin-block: 0.25rem;
+      max-height: min(85dvh, 23rem);
+    }
+  }
+}
+@media (hover: hover) {
+  .draft-block:not(:hover, :focus-within) .block-tools,
+  .detail-cover:not(:hover, :focus-within) .cover-action {
+    opacity: 0;
+  }
 }
 @supports not (field-sizing: content) {
-  .blog-editor textarea.editor-input {
-    min-height: 4lh;
+  textarea.editor-input {
+    min-height: 3lh;
     resize: vertical;
-  }
-}
-@media (max-width: 640px) {
-  .blog-editor .editor-primary {
-    padding: 0.65rem 0.8rem;
-    font-size: 0.8rem;
-  }
-  .blog-editor .studio-shell {
-    width: calc(100% - 2rem);
   }
 }

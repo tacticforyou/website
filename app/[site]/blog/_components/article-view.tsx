@@ -28,6 +28,7 @@ export function ArticleView({
   sidebar,
   related,
   maskDraft,
+  fields,
   children,
 }: {
   article: ArticleFields;
@@ -36,6 +37,14 @@ export function ArticleView({
   related: { slug: string; card: ReactNode }[];
   children?: ReactNode;
   maskDraft?: boolean;
+  fields?: {
+    title: ReactNode;
+    category: ReactNode;
+    description: ReactNode;
+    date: ReactNode;
+    cover: ReactNode;
+    body: ReactNode;
+  };
 }) {
   const { locale, body, coverImage } = article;
   const { blog } = getCopy(locale);
@@ -43,7 +52,10 @@ export function ArticleView({
   const others = related.filter((item) => item.slug !== article.slug);
   return (
     <>
-      <article data-clarity-mask={maskDraft || undefined}>
+      <article
+        data-editing={fields ? true : undefined}
+        data-clarity-mask={maskDraft || undefined}
+      >
         <DetailFrame
           path="/blog"
           navigation={navigation}
@@ -52,17 +64,22 @@ export function ArticleView({
               {fa ? "بازگشت" : "Back"}
             </Link>
           }
-          label={article.category}
-          title={article.title}
+          label={fields?.category ?? article.category}
+          title={fields?.title ?? article.title}
           meta={
             <ArticleMeta
               locale={locale}
               body={body.value}
-              date={<ArticleDate locale={locale} date={article.publishedAt} />}
+              date={
+                fields?.date ?? (
+                  <ArticleDate locale={locale} date={article.publishedAt} />
+                )
+              }
             />
           }
           cover={
-            coverImage ? (
+            fields?.cover ??
+            (coverImage ? (
               <Image
                 {...coverImage}
                 loading="eager"
@@ -75,10 +92,12 @@ export function ArticleView({
                 height={630}
                 alt=""
               />
-            )
+            ))
           }
         >
-          <p className="studio-text mt-5">{article.description}</p>
+          <p className="studio-text mt-5">
+            {fields?.description ?? article.description}
+          </p>
           <p className="mt-5 text-sm">
             {blog.editorial}{" "}
             {article.updatedAt && (
@@ -96,7 +115,7 @@ export function ArticleView({
               title={fa ? "آنچه در این مطلب خواهید خواند" : "In this article"}
             />
             <div id="article-body" className="blog-prose">
-              <ContentBody body={body} />
+              {fields?.body ?? <ContentBody body={body} />}
             </div>
           </div>
           {sidebar}

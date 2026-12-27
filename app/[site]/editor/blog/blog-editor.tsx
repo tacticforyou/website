@@ -10,20 +10,17 @@ import {
   type ReactNode,
 } from "react";
 import { useLocale } from "@/app/_components/locale-provider";
-import { DetailFrame } from "@/app/_landing/components/detail-frame";
-import { studioMotion } from "@/app/_landing/motion-timing";
-import { TacticMark } from "@/app/_landing/components/tactic-mark";
 import {
-  draftBody,
+  draftLayout,
   draftMarkdown,
   type ArticleDraft,
   type Block,
 } from "@/lib/content/article-draft";
 import type { ProjectImage } from "@/lib/content/types";
 import { ArticleView } from "../../blog/_components/article-view";
-import { ArticleMeta } from "../../blog/_components/article-meta";
-import { BlockPalette, Icon, Tool } from "./controls";
-import { BlockField } from "./block-field";
+import { ArticleDate } from "../../blog/_components/article-meta";
+import { Icon, Tool } from "./controls";
+import { BlockField, InsertBlock } from "./block-field";
 import { ImagePicker } from "./image-picker";
 
 function today() {
@@ -33,7 +30,9 @@ function today() {
 function focusBlock(id: string) {
   requestAnimationFrame(() => {
     const row = document.getElementById("block-" + id);
-    row?.querySelector("textarea")?.focus({ preventScroll: true });
+    row
+      ?.querySelector<HTMLElement>("textarea, .draft-image")
+      ?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: "nearest" });
   });
 }
@@ -41,32 +40,22 @@ function focusBlock(id: string) {
 type EditorProps = {
   example: ArticleDraft;
   images: ProjectImage[];
-  previewPage: ReactNode;
+  articlePage: ReactNode;
 };
 
 // Only the article changes in the server-rendered blog layout.
-const DraftContext = createContext<ArticleDraft | null>(null);
+type ViewProps = ComponentProps<typeof ArticleView>;
+const DraftContext = createContext<Pick<
+  ViewProps,
+  "article" | "fields"
+> | null>(null);
 
-export function PreviewArticle(
-  props: Pick<
-    ComponentProps<typeof ArticleView>,
-    "navigation" | "sidebar" | "related"
-  >,
+export function EditorArticle(
+  props: Pick<ViewProps, "navigation" | "sidebar" | "related">,
 ) {
-  const draft = useContext(DraftContext);
-  const locale = useLocale();
-  if (!draft) return null;
-  return (
-    <ArticleView
-      {...props}
-      article={{
-        ...draft,
-        locale,
-        body: { format: "markdown", value: draftBody(draft.blocks) },
-      }}
-      maskDraft
-    />
-  );
+  const view = useContext(DraftContext);
+  if (!view) return null;
+  return <ArticleView {...props} {...view} maskDraft />;
 }
 
 // Read the tab's own draft and local date only after hydration.
@@ -80,7 +69,7 @@ export function BlogEditor(props: EditorProps) {
   return ready ? <DraftEditor {...props} /> : null;
 }
 
-function DraftEditor({ example, images, previewPage }: EditorProps) {
+function DraftEditor({ example, images, articlePage }: EditorProps) {
   const locale = useLocale();
   const fa = locale === "fa";
   const storageKey = "tactic.blog.v1." + locale;
@@ -104,7 +93,7 @@ function DraftEditor({ example, images, previewPage }: EditorProps) {
   const [storageFailed, setStorageFailed] = useState(false);
 
   const { blocks, coverImage } = draft;
-  const body = draftBody(blocks);
+  const { value: body, parts } = draftLayout(blocks);
 
   function update(changes: Partial<ArticleDraft>) {
     setError("");
@@ -117,7 +106,7 @@ function DraftEditor({ example, images, previewPage }: EditorProps) {
       setStorageFailed(true);
     }
   }
-  function insert(kind: Block["kind"], index = blocks.length) {
+  function insert(kind: Block["kind"], index: number) {
     if (kind === "image") {
       setPicker({ target: "block", index });
       return;
@@ -219,243 +208,217 @@ function DraftEditor({ example, images, previewPage }: EditorProps) {
   function togglePreview() {
     setPreview(!preview);
     setError("");
-    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  if (preview)
-    return (
-      <DraftContext value={draft}>
-        {previewPage}
-        <div className="blog-editor fixed bottom-5 left-1/2 z-30 flex max-w-[90vw] -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-white/95 p-1 font-studio-body text-studio-ink shadow-lg backdrop-blur-md min-[1280px]:bottom-20 min-[1280px]:left-5 min-[1280px]:translate-x-0 print:hidden">
-          <button
-            type="button"
-            onClick={togglePreview}
-            className="flex items-center gap-2 rounded-full bg-studio-ink px-4 py-2 text-sm font-semibold text-white hover:bg-studio-focus max-sm:px-2"
-          >
-            <Icon name="edit" />
-            <span className="max-sm:sr-only">{fa ? "ویرایش" : "Edit"}</span>
-          </button>
-          <Tool icon="download" label={exportLabel} onClick={download} />
-          {error && (
-            <p
-              role="alert"
-              className="absolute bottom-full left-1/2 mb-2 w-max max-w-[85vw] -translate-x-1/2 rounded-xl bg-white p-3 text-sm text-red-800 shadow-md min-[1280px]:left-0 min-[1280px]:translate-x-0"
-            >
-              {error}
-            </p>
-          )}
-        </div>
-      </DraftContext>
-    );
+  const dateLabel = fa ? "تاریخ انتشار" : "Publication date";
+  const toggleLabel = preview
+    ? fa
+      ? "ویرایش"
+      : "Edit"
+    : fa
+      ? "پیش‌نمایش"
+      : "Preview";
 
-  const toggleLabel = fa ? "پیش‌نمایش" : "Preview";
-  return (
-    <main
-      className="studio-landing blog-editor min-h-screen overflow-clip bg-studio-white font-studio-body text-studio-ink"
-      style={studioMotion}
-      data-clarity-mask="true"
-    >
-      <div className="sticky top-0 z-30 border-b border-border/70 bg-white/95 backdrop-blur-md">
-        <div className="studio-shell flex min-h-18 items-center gap-3 max-sm:gap-1">
-          <TacticMark className="aspect-120/162 w-6 max-[370px]:me-auto min-[371px]:max-sm:hidden" />
-          <strong className="me-auto text-lg max-[370px]:sr-only max-sm:text-sm">
-            {fa ? "ویرایشگر بلاگ" : "Blog editor"}
-          </strong>
-          <Tool
-            icon="new"
-            label={fa ? "مقالهٔ جدید" : "New article"}
-            onClick={startNew}
+  const fields: ViewProps["fields"] = preview
+    ? undefined
+    : {
+        category: (
+          <input
+            className="editor-input"
+            aria-label={category}
+            placeholder={category}
+            value={draft.category}
+            onChange={(event) => update({ category: event.target.value })}
           />
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-studio-focus hover:bg-canvas"
-            aria-label={toggleLabel}
-            title={toggleLabel}
-            onClick={togglePreview}
-          >
-            <Icon name="preview" />
-            <span className="max-sm:sr-only">{toggleLabel}</span>
-          </button>
-          <button type="button" className="editor-primary" onClick={download}>
-            <Icon name="download" />
-            {exportLabel}
-          </button>
-        </div>
-        {error && (
-          <p role="alert" className="studio-shell pb-3 text-sm text-red-800">
-            {error}
-          </p>
-        )}
-        {storageFailed && (
-          <output className="studio-shell block pb-2 text-sm">
-            {fa
-              ? "ذخیرهٔ تب در دسترس نیست. قبل از خروج فایل را دانلود کنید."
-              : "Tab storage unavailable. Download before leaving."}
-          </output>
-        )}
-      </div>
-      <article className="draft-edit">
-        <DetailFrame
-          path="/blog"
-          label={
+        ),
+        date: (
+          <label className="draft-date relative">
+            {draft.publishedAt ? (
+              <ArticleDate locale={locale} date={draft.publishedAt} />
+            ) : (
+              dateLabel
+            )}
             <input
-              className="editor-input field-sizing-content max-w-full rounded-full bg-canvas px-4 py-1.5 text-studio-focus"
-              aria-label={category}
-              placeholder={category}
-              value={draft.category}
-              onChange={(event) => update({ category: event.target.value })}
+              type="date"
+              aria-label={dateLabel}
+              dir="ltr"
+              min="0001-01-01"
+              max="9999-12-31"
+              value={draft.publishedAt}
+              onChange={(event) => update({ publishedAt: event.target.value })}
             />
-          }
-          meta={
-            <ArticleMeta
-              locale={locale}
-              body={body}
-              date={
-                <input
-                  className="max-w-36"
-                  dir="ltr"
-                  type="date"
-                  aria-label={fa ? "تاریخ انتشار" : "Publication date"}
-                  value={draft.publishedAt}
-                  min="0001-01-01"
-                  max="9999-12-31"
-                  onChange={(event) =>
-                    update({ publishedAt: event.target.value })
-                  }
-                />
+          </label>
+        ),
+        title: (
+          <textarea
+            id="draft-title"
+            rows={1}
+            className="editor-input"
+            aria-label={title}
+            placeholder={title}
+            value={draft.title}
+            onChange={(event) => update({ title: event.target.value })}
+          />
+        ),
+        description: (
+          <textarea
+            rows={1}
+            className="editor-input"
+            aria-label={description}
+            placeholder={description}
+            value={draft.description}
+            onChange={(event) => update({ description: event.target.value })}
+          />
+        ),
+        cover: (
+          <div className="relative">
+            <button
+              type="button"
+              className="relative block aspect-4/3 w-full overflow-hidden rounded-(--studio-radius) bg-canvas text-studio-focus"
+              aria-label={coverLabel}
+              onClick={() =>
+                setPicker({ target: "cover", initial: coverImage })
               }
-            />
-          }
-          title={
-            <textarea
-              id="draft-title"
-              rows={1}
-              className="editor-input"
-              aria-label={title}
-              placeholder={title}
-              value={draft.title}
-              onChange={(event) => update({ title: event.target.value })}
-            />
-          }
-          cover={
-            <div className="relative">
-              {coverImage ? (
+            >
+              {coverImage && (
                 <Image
                   {...coverImage}
                   loading="eager"
                   sizes="(max-width:760px) 90vw, 42vw"
                 />
-              ) : (
-                <div className="aspect-4/3 rounded-(--studio-radius) border border-dashed border-studio-sage bg-canvas" />
               )}
-              <div
+              <span
                 className={
-                  "absolute flex items-center gap-2 " +
-                  (coverImage ? "start-4 bottom-4" : "inset-0 justify-center")
+                  "absolute flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-md " +
+                  (coverImage
+                    ? "cover-action start-4 bottom-4"
+                    : "inset-0 m-auto size-fit")
                 }
               >
-                <button
-                  type="button"
-                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-md"
-                  onClick={() =>
-                    setPicker({ target: "cover", initial: coverImage })
-                  }
-                >
-                  <Icon name="image" />
-                  {coverLabel}
-                </button>
-                {coverImage && (
-                  <span className="rounded-full bg-white shadow-md">
-                    <Tool
-                      icon="remove"
-                      label={fa ? "حذف تصویر شاخص" : "Remove cover"}
-                      onClick={() => update({ coverImage: undefined })}
-                    />
-                  </span>
-                )}
-              </div>
-            </div>
-          }
-        >
-          <p className="studio-text mt-5">
-            <textarea
-              className="editor-input"
-              rows={1}
-              aria-label={description}
-              placeholder={description}
-              value={draft.description}
-              onChange={(event) => update({ description: event.target.value })}
+                <Icon name="image" />
+                {coverLabel}
+              </span>
+            </button>
+            {coverImage && (
+              <span className="cover-action absolute end-4 bottom-4 rounded-full bg-white shadow-md">
+                <Tool
+                  icon="remove"
+                  label={fa ? "حذف تصویر شاخص" : "Remove cover"}
+                  onClick={() => update({ coverImage: undefined })}
+                />
+              </span>
+            )}
+          </div>
+        ),
+        body: (
+          <div className="draft-blocks">
+            <InsertBlock index={0} insert={(kind) => insert(kind, 0)} />
+            {parts.map(({ block, value, lineOffset }, i) => (
+              <BlockField
+                key={block.id}
+                block={block}
+                index={i}
+                last={i === blocks.length - 1}
+                markdown={value}
+                lineOffset={lineOffset}
+                insert={(kind) => insert(kind, i + 1)}
+                change={(next) => update({ blocks: blocks.with(i, next) })}
+                move={(by) => {
+                  update({
+                    blocks: blocks.with(i, blocks[i + by]).with(i + by, block),
+                  });
+                  focusBlock(block.id);
+                }}
+                remove={() => update({ blocks: blocks.toSpliced(i, 1) })}
+                pick={() => {
+                  if (block.kind === "image")
+                    setPicker({
+                      target: "block",
+                      id: block.id,
+                      initial: block.image,
+                    });
+                }}
+              />
+            ))}
+          </div>
+        ),
+      };
+
+  return (
+    <DraftContext
+      value={{
+        article: {
+          ...draft,
+          locale,
+          body: { format: "markdown", value: body },
+        },
+        fields,
+      }}
+    >
+      {articlePage}
+      <div
+        className={
+          "blog-editor fixed bottom-5 z-30 flex items-center gap-1 rounded-full border border-border bg-white/95 p-1.5 font-studio-body text-studio-ink shadow-lg backdrop-blur-md print:hidden " +
+          (preview
+            ? "left-1/2 -translate-x-1/2 min-[1280px]:bottom-20 min-[1280px]:left-5 min-[1280px]:translate-x-0"
+            : "right-3 max-w-[calc(100vw-5rem)] sm:right-auto sm:left-1/2 sm:-translate-x-1/2")
+        }
+        data-clarity-mask="true"
+      >
+        {!preview && (
+          <>
+            <Tool
+              icon="new"
+              label={fa ? "مقالهٔ جدید" : "New article"}
+              onClick={startNew}
             />
-          </p>
-          <label className="mt-5 flex items-center gap-2 text-sm text-muted">
-            {fa ? "نام فایل" : "Filename"}
-            <span
+            <label
               dir="ltr"
-              className="flex min-w-0 items-center rounded-md border-b border-border font-sans text-sm"
+              className="flex min-w-0 items-center gap-1 border-x border-border px-3 font-sans text-sm text-muted max-sm:px-2"
             >
               <input
-                className="min-w-0 flex-1 py-1 text-studio-ink"
-                value={draft.slug}
-                aria-label={fa ? "نام فایل" : "Filename"}
+                className="w-48 min-w-0 py-1 text-studio-ink max-sm:w-[32vw]"
                 placeholder="article-slug"
+                aria-label={fa ? "نام فایل" : "Filename"}
+                value={draft.slug}
                 onChange={(event) => update({ slug: event.target.value })}
               />
               .md
-            </span>
-          </label>
-        </DetailFrame>
-        <div className="studio-shell article-columns">
-          <div>
-            <div className="blog-prose">
-              {blocks.map((block, i) => (
-                <BlockField
-                  key={block.id}
-                  block={block}
-                  first={i === 0}
-                  last={i === blocks.length - 1}
-                  insert={(kind) => insert(kind, i + 1)}
-                  change={(next) => update({ blocks: blocks.with(i, next) })}
-                  move={(by) => {
-                    update({
-                      blocks: blocks
-                        .with(i, blocks[i + by])
-                        .with(i + by, block),
-                    });
-                    focusBlock(block.id);
-                  }}
-                  remove={() => update({ blocks: blocks.toSpliced(i, 1) })}
-                  pick={() => {
-                    if (block.kind === "image")
-                      setPicker({
-                        target: "block",
-                        id: block.id,
-                        initial: block.image,
-                      });
-                  }}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => insert("paragraph")}
-              className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-studio-sage py-3 text-sm font-semibold text-studio-focus hover:bg-canvas"
-            >
-              <Icon name="plus" />
-              {fa ? "افزودن متن" : "Add text"}
-            </button>
-          </div>
-          <aside>
-            <div className="sticky top-24">
-              <BlockPalette insert={insert} />
-              <p className="mt-4 px-2 text-sm leading-6 text-muted">
-                {fa
-                  ? "پیش‌نویس در همین تب می‌ماند. قبل از بستن تب، خروجی بگیرید."
-                  : "Drafts stay in this tab. Export before closing it."}
-              </p>
-            </div>
-          </aside>
-        </div>
-      </article>
+            </label>
+          </>
+        )}
+        <button
+          type="button"
+          className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap text-studio-focus hover:bg-canvas max-sm:px-2"
+          onClick={togglePreview}
+          title={toggleLabel}
+        >
+          <Icon name={preview ? "edit" : "preview"} />
+          <span className="max-sm:sr-only">{toggleLabel}</span>
+        </button>
+        <button
+          type="button"
+          className="editor-primary shrink-0 whitespace-nowrap"
+          title={exportLabel}
+          onClick={download}
+        >
+          <Icon name="download" />
+          <span className={preview ? "sr-only" : "max-sm:sr-only"}>
+            {exportLabel}
+          </span>
+        </button>
+      </div>
+      {(error || storageFailed) && (
+        <p
+          role="alert"
+          className="fixed bottom-22 left-1/2 z-30 w-max max-w-[90vw] -translate-x-1/2 rounded-xl bg-white p-3 font-studio-body text-sm text-red-800 shadow-md"
+        >
+          {error ||
+            (fa
+              ? "ذخیرهٔ تب در دسترس نیست. قبل از خروج فایل را دانلود کنید."
+              : "Tab storage unavailable. Download before leaving.")}
+        </p>
+      )}
       {picker && (
         <ImagePicker
           images={images}
@@ -464,6 +427,6 @@ function DraftEditor({ example, images, previewPage }: EditorProps) {
           choose={choose}
         />
       )}
-    </main>
+    </DraftContext>
   );
 }

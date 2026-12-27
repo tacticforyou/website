@@ -3,7 +3,11 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { draftBody, draftMarkdown } from "../../lib/content/article-draft.ts";
+import {
+  draftBody,
+  draftMarkdown,
+  draftLayout,
+} from "../../lib/content/article-draft.ts";
 import { createMarkdownArticleRepository } from "../../lib/content/providers/markdown-articles.ts";
 
 const image = {
@@ -68,4 +72,14 @@ test("Markdown preserves block order, multiline quotes, lists and code fences", 
     draftBody(blocks),
     "### Detail\n\n> a\n> b\n\n- one\n- two\n\n1. first\n2. second\n\n---\n\n````\n  ```\ncode\n````",
   );
+});
+
+test("inline headings keep their contents anchors when blocks move or are empty", () => {
+  const [title, text, photo] = draft.blocks;
+  const list = { kind: "numbered", text: "one\ntwo" };
+  const empty = { kind: "paragraph", text: "" };
+  const { parts, value } = draftLayout([list, empty, title, photo, text]);
+  assert.equal(parts[2].lineOffset, 3);
+  assert.equal(value.split("\n")[parts[2].lineOffset], "## نور");
+  assert.equal(draftLayout([empty, title, list]).parts[1].lineOffset, 0);
 });

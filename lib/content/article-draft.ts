@@ -60,8 +60,24 @@ export function blockMarkdown(block: Block): string {
   }
 }
 
+// Block renderers and the full-page contents list share Markdown line numbers.
+export function draftLayout(blocks: Block[]) {
+  let offset = 0;
+  const parts = blocks.map((block) => {
+    const value = blockMarkdown(block);
+    const lineOffset = offset;
+    if (value) offset += value.split("\n").length + 1;
+    return { block, value, lineOffset };
+  });
+  const value = parts
+    .map((part) => part.value)
+    .filter(Boolean)
+    .join("\n\n");
+  return { parts, value };
+}
+
 export function draftBody(blocks: Block[]) {
-  return blocks.map(blockMarkdown).filter(Boolean).join("\n\n");
+  return draftLayout(blocks).value;
 }
 
 export function draftMarkdown(draft: ArticleDraft, locale: Locale) {

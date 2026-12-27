@@ -2,7 +2,13 @@ import Image from "next/image";
 import Markdown from "react-markdown";
 import type { ContentBody as Body } from "@/lib/content/types";
 
-export function ContentBody({ body }: { body: Body }) {
+export function ContentBody({
+  body,
+  lineOffset = 0,
+}: {
+  body: Body;
+  lineOffset?: number;
+}) {
   switch (body.format) {
     case "markdown":
       return (
@@ -10,7 +16,13 @@ export function ContentBody({ body }: { body: Body }) {
           skipHtml
           components={{
             h2: ({ node, children }) => (
-              <h2 id={"section-" + node?.position?.start.line}>{children}</h2>
+              <h2
+                id={
+                  "section-" + (lineOffset + (node?.position?.start.line ?? 1))
+                }
+              >
+                {children}
+              </h2>
             ),
             img: ({ src, alt }) =>
               typeof src === "string" &&
