@@ -1,8 +1,10 @@
 import { Suspense } from "react";
-import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import {
+  articleImagePaths,
+  type MarkdownArticle,
+} from "@/lib/content/article-draft";
 import sharp from "sharp";
 import { readMarkdownArticles } from "@/lib/content/providers/markdown-articles";
 import { ArticleSidebar } from "../../blog/_components/article-sidebar";
@@ -21,21 +23,23 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function blogImages() {
-  const folder = join(process.cwd(), "public/images/blog");
-  const files = (await readdir(folder)).filter((name) =>
-    /^[a-z0-9-]+\.webp$/.test(name),
+async function blogImages(articles: MarkdownArticle[]) {
+  const paths = new Set(
+    articles.flatMap((article) => [
+      ...articleImagePaths(article.markdown, article.coverImage),
+    ]),
   );
   return Promise.all(
-    files.map(async (name) => {
-      const { width, height } = await sharp(join(folder, name)).metadata();
-      return { src: "/images/blog/" + name, width, height, alt: "" };
+    [...paths].map(async (src) => {
+      const { width, height } = await sharp(
+        join(process.cwd(), "public", src),
+      ).metadata();
+      return { src, width, height, alt: "" };
     }),
   );
 }
 
 export default async function EditorPage() {
-  if (process.env.NODE_ENV !== "development") notFound();
   const { siteLocale } = await getServerCopy();
   const fa = siteLocale === "fa";
   return (
@@ -52,11 +56,14 @@ export default async function EditorPage() {
 }
 
 async function EditorContent({ fa }: { fa: boolean }) {
-  const [images, related, articles] = await Promise.all([
-    blogImages(),
+  const [related, records] = await Promise.all([
     getRelatedCards(),
     readMarkdownArticles(join(process.cwd(), "content/blog"), fa ? "fa" : "en"),
   ]);
+  // Filter on the server before building either client prop. Keep all sites
+  // on the published records so re-export preserves their front matter.
+  const articles = records.filter((record) => record.status === "published");
+  const images = await blogImages(articles);
   return (
     <BlogEditor
       articles={articles}

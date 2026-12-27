@@ -175,3 +175,21 @@ export function draftMarkdown(draft: ArticleDraft, locale: Locale) {
     );
   return ["---", ...fields, "---", "", draftBody(blocks), ""].join("\n");
 }
+
+// Use actual Markdown images, ignoring examples inside code fences.
+export function articleImagePaths(markdown: string, cover?: ProjectImage) {
+  const paths = new Set<string>();
+  if (cover) paths.add(cover.src);
+  type Node = { type: string; url?: string; children?: Node[] };
+  function visit(node: Node) {
+    if (
+      node.type === "image" &&
+      node.url &&
+      /^\/images\/blog\/[a-z0-9-]+\.webp$/.test(node.url)
+    )
+      paths.add(node.url);
+    node.children?.forEach(visit);
+  }
+  visit(fromMarkdown(markdown));
+  return paths;
+}

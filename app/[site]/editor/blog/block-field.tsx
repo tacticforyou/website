@@ -65,6 +65,7 @@ export function BlockField({
   index,
   markdown,
   lineOffset,
+  imageUrls,
   last,
   change,
   move,
@@ -76,6 +77,7 @@ export function BlockField({
   index: number;
   markdown: string;
   lineOffset: number;
+  imageUrls: Map<string, string>;
   last: boolean;
   change: (next: Block) => void;
   move: (by: number) => void;
@@ -97,6 +99,7 @@ export function BlockField({
         >
           <Image
             {...block.image}
+            src={imageUrls.get(block.image.src) ?? block.image.src}
             sizes="(max-width:760px) 90vw, 45vw"
             className="h-auto w-full rounded-(--studio-radius)"
           />
@@ -156,6 +159,7 @@ export function BlockField({
             <ContentBody
               body={{ format: "markdown", value: markdown }}
               lineOffset={lineOffset}
+              imageUrls={imageUrls}
             />
           </div>
         )}

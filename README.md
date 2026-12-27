@@ -56,15 +56,21 @@ npm run format:check
 
 See [AGENTS.md](AGENTS.md) for project conventions and the planned Payload field mapping.
 
-## Local blog editor
+## Blog editor
 
-Run `npm run preview:local` from `website/` and open [the Persian editor](http://localhost:3100/editor/blog). This starts only the Persian Next.js development server on loopback. On Linux it reuses a running preview from this checkout. For English, run `npm run dev:en` and open [the English editor](http://localhost:3101/editor/blog). Both editors are development-only.
+Open `/editor/blog` on either production site. The editor is public, unlisted and marked `noindex`. It only receives published articles and their gallery for that language. Writing, photo conversion and archive transfers run in the browser. The editor does not publish or write to the server.
 
-Use **Open article** to search the current language’s Markdown files by title, category or filename, including drafts. **Choose file from device** reads a local `.md` file in the browser. Use the blog’s YAML front matter and the corresponding language editor. You can reopen exported files this way. Unsupported block formats stay editable as Markdown text.
+For local development use `npm run preview:local` for [Persian](http://localhost:3100/editor/blog) or `npm run dev:en` for [English](http://localhost:3101/editor/blog).
 
-Edit the example or use **New article** to start blank. The browser keeps one draft per tab and locale across reloads. Export before closing the tab. Click a title, category, date, summary, image or text block to edit it in place. The **+** buttons before, between and after blocks open the block picker at that position. Hover over a block or focus it to move or remove it. Enter at the end of a paragraph adds another paragraph. Lists take one item per line. Text accepts inline Markdown.
+**Open article** searches local copies and published articles by title, category or filename. Editing a published article starts a separate local copy. Drafts and their images autosave to IndexedDB for this browser profile, origin and language. Deleting a local copy removes its photos too. Clearing browser data can remove all local work. Keep ZIP backups and use them to move articles across devices.
 
-The gallery reads `public/images/blog/`. Add lowercase, hyphenated WebP files there and reload to see them. Supply alt text for each image. The download references these files by path and does not bundle them. **Export Markdown** downloads `<slug>.md`. New articles default to draft status and the current locale. Existing files retain their publication status, sites, services and last update date. Nothing writes to the repository or publishes from this page.
+Edit the example or use **New article** to start blank. Click a title, category, date, summary, image or text block to edit it in place. The **+** buttons before, between and after blocks open the block picker at that position. Hover over a block or focus it to move or remove it. Enter at the end of a paragraph adds another paragraph. Lists take one item per line. Text accepts inline Markdown.
+
+Choose a published image or add a JPEG, PNG or WebP up to 24 MiB from your device. Supply alt text. The editor converts local images to WebP, up to 2560 pixels on the longest edge.
+
+- **Export ZIP** includes `content/blog/<locale>/<slug>.md` and the referenced new WebP files under `public/images/blog/`. Previously published images still load from the site. Review the files and publication status before copying them into the project.
+- **Export Markdown** downloads just `<slug>.md` with image paths. New articles default to draft status and the current locale. Existing files retain their publication status, sites, services and last update date.
+- **Choose file from device** imports a blog Markdown file or an exported ZIP as a new local copy in the matching language. An archive can hold one article up to 1 MiB and 64 new photos up to 12 MiB each, totaling up to 64 MiB uncompressed.
 
 The editor keeps ordered blocks in `lib/content/article-draft.ts`. Editing and preview both use the public blog layout and `ArticleView`, including the live table of contents, related articles, services, FAQ, contact section and footer. The floating toolbar lets you set the filename, switch between editing and preview, and export the draft. A future authenticated blog preview can map Sanity and later Payload records into the same view. The editor has no CMS connection, credentials or publishing API.
 

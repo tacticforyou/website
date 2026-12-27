@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@sentry/nextjs": "^11.19.0",
+    "fflate": "^0.8.4",
     "mdast-util-from-markdown": "^2.1.0",
     "motion": "^14.14.0",
     "next": "16.4.6",

@@ -5,9 +5,11 @@ import type { ContentBody as Body } from "@/lib/content/types";
 export function ContentBody({
   body,
   lineOffset = 0,
+  imageUrls,
 }: {
   body: Body;
   lineOffset?: number;
+  imageUrls?: Map<string, string>;
 }) {
   switch (body.format) {
     case "markdown":
@@ -29,7 +31,7 @@ export function ContentBody({
               /^\/images\/blog\/[a-z0-9-]+\.webp$/.test(src) ? (
                 <Image
                   className="my-10 h-auto w-full rounded-(--studio-radius)"
-                  src={src}
+                  src={imageUrls?.get(src) ?? src}
                   width={1024}
                   height={768}
                   sizes="(max-width:760px) 90vw, 45vw"

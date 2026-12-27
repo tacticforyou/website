@@ -5,6 +5,7 @@ import {
   createContext,
   useContext,
   useState,
+  useRef,
   useSyncExternalStore,
   type ComponentProps,
   type ReactNode,
@@ -24,6 +25,8 @@ import { ArticleDate } from "../../blog/_components/article-meta";
 import { Icon, Tool } from "./controls";
 import { BlockField, InsertBlock } from "./block-field";
 import { ImagePicker } from "./image-picker";
+import { useDraftLibrary } from "./use-draft-library";
+import type { LocalPhoto } from "@/lib/content/article-archive";
 import { ArticlePicker } from "./article-picker";
 
 function today() {
@@ -51,7 +54,7 @@ type EditorProps = {
 type ViewProps = ComponentProps<typeof ArticleView>;
 const DraftContext = createContext<Pick<
   ViewProps,
-  "article" | "fields"
+  "article" | "fields" | "imageUrls"
 > | null>(null);
 
 export function EditorArticle(
@@ -62,7 +65,7 @@ export function EditorArticle(
   return <ArticleView {...props} {...view} maskDraft />;
 }
 
-// Read the tab's own draft and local date only after hydration.
+// Resolve browser storage and the local date after hydration.
 const subscribe = () => () => {};
 export function BlogEditor(props: EditorProps) {
   const ready = useSyncExternalStore(
@@ -76,18 +79,10 @@ export function BlogEditor(props: EditorProps) {
 function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
   const locale = useLocale();
   const fa = locale === "fa";
-  const storageKey = "tactic.blog.v1." + locale;
-  const [draft, setDraft] = useState<ArticleDraft & { edited?: boolean }>(
-    () => {
-      try {
-        const saved = sessionStorage.getItem(storageKey);
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // Private browsing may disable storage. Editing still works in memory.
-      }
-      return { ...example, publishedAt: today(), edited: false };
-    },
-  );
+  const library = useDraftLibrary(locale, { ...example, publishedAt: today() });
+  const { draft, photos, imageUrls, status } = library;
+  const downloadMenu = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
   const [showArticles, setShowArticles] = useState(false);
   const [preview, setPreview] = useState(false);
   const [picker, setPicker] = useState<{
@@ -97,24 +92,18 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
     initial?: ProjectImage;
   }>();
   const [error, setError] = useState("");
-  const [storageFailed, setStorageFailed] = useState(false);
-
   const { blocks, coverImage } = draft;
   const { value: body, parts } = draftLayout(blocks);
+  if (status === "loading")
+    return (
+      <p className="p-8">
+        {fa ? "در حال باز کردن مقاله…" : "Opening article…"}
+      </p>
+    );
 
-  function update(changes: Partial<ArticleDraft>) {
-    save({ ...draft, ...changes }, true);
-  }
-  function save(article: ArticleDraft, edited: boolean) {
+  function update(changes: Partial<ArticleDraft>, photo?: LocalPhoto) {
     setError("");
-    const next = { ...article, edited };
-    setDraft(next);
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify(next));
-      setStorageFailed(false);
-    } catch {
-      setStorageFailed(true);
-    }
+    library.update(changes, photo);
   }
   function insert(kind: Block["kind"], index: number) {
     if (kind === "image") {
@@ -127,56 +116,65 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
     update({ blocks: blocks.toSpliced(index, 0, next) });
     focusBlock(id);
   }
-  function choose(image: ProjectImage) {
-    if (picker?.target === "cover") update({ coverImage: image });
+  function choose(image: ProjectImage, photo?: LocalPhoto) {
+    if (picker?.target === "cover") update({ coverImage: image }, photo);
     else if (picker?.id)
-      update({
-        blocks: blocks.map((b) =>
-          b.id === picker.id ? { ...b, kind: "image", image } : b,
-        ),
-      });
+      update(
+        {
+          blocks: blocks.map((b) =>
+            b.id === picker.id ? { ...b, kind: "image", image } : b,
+          ),
+        },
+        photo,
+      );
     else {
       const id = crypto.randomUUID();
-      update({
-        blocks: blocks.toSpliced(picker?.index ?? blocks.length, 0, {
-          kind: "image",
-          image,
-          id,
-        }),
-      });
+      update(
+        {
+          blocks: blocks.toSpliced(picker?.index ?? blocks.length, 0, {
+            kind: "image",
+            image,
+            id,
+          }),
+        },
+        photo,
+      );
       focusBlock(id);
     }
     setPicker(undefined);
   }
 
-  function replace(next: ArticleDraft) {
-    if (
-      draft.edited !== false &&
-      !window.confirm(
-        fa
-          ? "تغییرات فعلی این تب جایگزین می‌شوند. اگر هنوز خروجی نگرفته‌اید، اول انصراف بدهید. ادامه می‌دهید؟"
-          : "Replace this tab’s changes? Cancel and export first to keep a copy.",
-      )
-    )
-      return;
-    save(next, false);
+  function opened() {
+    setError("");
     setShowArticles(false);
-    window.scrollTo({ top: 0 });
-    if (!next.title) document.getElementById("draft-title")?.focus();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  function canSwitch() {
+    return (
+      status !== "failed" ||
+      window.confirm(
+        fa
+          ? "تغییرات ذخیره نشده‌اند. برای نگه داشتن آن‌ها اول خروجی بگیرید. ادامه می‌دهید؟"
+          : "Changes are not saved. Export a copy first. Continue?",
+      )
+    );
   }
   function startNew() {
-    replace({
+    if (!canSwitch()) return;
+    library.start({
       title: "",
       description: "",
       category: "",
       slug: "",
       publishedAt: today(),
-      coverImage: undefined,
       blocks: [{ kind: "paragraph", text: "", id: "first" }],
     });
+    opened();
+    document.getElementById("draft-title")?.focus();
   }
-
-  function download() {
+  async function download(zip: boolean) {
+    downloadMenu.current?.hidePopover();
+    setError("");
     if (
       !draft.title.trim() ||
       !draft.description.trim() ||
@@ -207,16 +205,28 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
       );
       return;
     }
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(
-      new Blob([draftMarkdown(draft, locale)], {
-        type: "text/markdown;charset=utf-8",
-      }),
-    );
-    link.download = draft.slug + ".md";
-    link.click();
-    save(draft, false);
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    setExporting(true);
+    try {
+      const markdown = draftMarkdown(draft, locale);
+      const file = zip
+        ? await (
+            await import("@/lib/content/article-archive")
+          ).packArticle(markdown, locale, photos)
+        : new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = draft.slug + (zip ? ".zip" : ".md");
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch {
+      setError(
+        fa
+          ? "ساخت ZIP انجام نشد. اندازهٔ تصاویر و مشخصات مقاله را بررسی کنید."
+          : "ZIP export failed. Check image sizes and article details.",
+      );
+    } finally {
+      setExporting(false);
+    }
   }
   const title = fa ? "عنوان مقاله" : "Article title";
   const openLabel = fa ? "باز کردن مقاله" : "Open article";
@@ -229,7 +239,17 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
     : fa
       ? "افزودن تصویر شاخص"
       : "Add cover";
-  const exportLabel = fa ? "خروجی Markdown" : "Export Markdown";
+  const exportLabel = fa ? "خروجی" : "Export";
+  const saveLabel =
+    status === "saved"
+      ? fa
+        ? "در این مرورگر ذخیره شد"
+        : "Saved in this browser"
+      : status === "saving"
+        ? fa
+          ? "در حال ذخیره…"
+          : "Saving…"
+        : "";
   function togglePreview() {
     setPreview(!preview);
     setError("");
@@ -308,6 +328,7 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
               {coverImage && (
                 <Image
                   {...coverImage}
+                  src={imageUrls.get(coverImage.src) ?? coverImage.src}
                   loading="eager"
                   sizes="(max-width:760px) 90vw, 42vw"
                 />
@@ -346,6 +367,7 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
                 last={i === blocks.length - 1}
                 markdown={value}
                 lineOffset={lineOffset}
+                imageUrls={imageUrls}
                 insert={(kind) => insert(kind, i + 1)}
                 change={(next) => update({ blocks: blocks.with(i, next) })}
                 move={(by) => {
@@ -378,6 +400,7 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
           body: { format: "markdown", value: body },
         },
         fields,
+        imageUrls,
       }}
     >
       {articlePage}
@@ -395,13 +418,17 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
             <Tool
               icon="new"
               label={fa ? "مقالهٔ جدید" : "New article"}
+              disabled={status === "saving"}
               onClick={startNew}
             />
             <button
               type="button"
               className="flex shrink-0 items-center gap-2 rounded-full p-2 text-sm font-semibold hover:bg-canvas"
               title={openLabel}
-              onClick={() => setShowArticles(true)}
+              disabled={status === "saving"}
+              onClick={() => {
+                if (canSwitch()) setShowArticles(true);
+              }}
             >
               <Icon name="open" />
               <span className="max-lg:sr-only">{openLabel}</span>
@@ -418,6 +445,15 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
                 onChange={(event) => update({ slug: event.target.value })}
               />
               .md
+              <output
+                title={saveLabel}
+                className="hidden w-4 text-center text-studio-focus sm:block"
+              >
+                <span className="sr-only">{saveLabel}</span>
+                <span aria-hidden>
+                  {status === "saved" ? "✓" : status === "saving" ? "…" : ""}
+                </span>
+              </output>
             </label>
           </>
         )}
@@ -434,7 +470,8 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
           type="button"
           className="editor-primary shrink-0 whitespace-nowrap"
           title={exportLabel}
-          onClick={download}
+          disabled={exporting}
+          popoverTarget="export-options"
         >
           <Icon name="download" />
           <span className={preview ? "sr-only" : "max-sm:sr-only"}>
@@ -442,27 +479,89 @@ function DraftEditor({ example, images, articles, articlePage }: EditorProps) {
           </span>
         </button>
       </div>
-      {(error || storageFailed) && (
+      <div
+        id="export-options"
+        popover="auto"
+        ref={downloadMenu}
+        className="blog-editor fixed inset-0 m-auto max-h-[85dvh] w-[min(90%,23rem)] rounded-3xl border border-border bg-white p-5 text-studio-ink shadow-xl backdrop:bg-studio-ink/30"
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold">
+            {fa ? "خروجی مقاله" : "Export article"}
+          </h2>
+          <Tool
+            icon="close"
+            label={fa ? "بستن" : "Close"}
+            onClick={() => downloadMenu.current?.hidePopover()}
+          />
+        </div>
+        <button
+          type="button"
+          className="editor-primary w-full justify-center"
+          onClick={() => download(true)}
+        >
+          <Icon name="download" />
+          {fa ? "خروجی ZIP" : "Export ZIP"}
+        </button>
+        <p className="my-3 text-sm text-muted">
+          {fa
+            ? "شامل Markdown و عکس‌های جدید است. می‌توانید این فایل را در مرورگر دیگری باز کنید."
+            : "Includes Markdown and new images. Reopen this file in another browser."}
+        </p>
+        <button
+          type="button"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-border p-2 text-sm font-bold hover:bg-canvas"
+          onClick={() => download(false)}
+        >
+          <Icon name="download" />
+          {fa ? "خروجی Markdown" : "Export Markdown"}
+        </button>
+        {photos.length > 0 && (
+          <p className="mt-2 text-sm text-muted">
+            {fa
+              ? "فایل Markdown فقط مسیر عکس‌ها را نگه می‌دارد."
+              : "Markdown includes only the image paths."}
+          </p>
+        )}
+      </div>
+      {(error || status === "failed") && (
         <p
           role="alert"
           className="fixed bottom-22 left-1/2 z-30 w-max max-w-[90vw] -translate-x-1/2 rounded-xl bg-white p-3 font-studio-body text-sm text-red-800 shadow-md"
         >
           {error ||
             (fa
-              ? "ذخیرهٔ تب در دسترس نیست. قبل از خروج فایل را دانلود کنید."
-              : "Tab storage unavailable. Download before leaving.")}
+              ? "ذخیرهٔ محلی انجام نشد. قبل از خروج فایل را دانلود کنید."
+              : "Local storage unavailable. Download before leaving.")}
         </p>
       )}
       {showArticles && (
         <ArticlePicker
           articles={articles}
           close={() => setShowArticles(false)}
-          choose={(record) => replace(articleDraft(record, images))}
+          images={images}
+          choose={(record) => {
+            library.start(articleDraft(record, images), record.slug);
+            opened();
+          }}
+          select={async (id) => {
+            await library.select(id);
+            opened();
+          }}
+          importDraft={async (draft, media) => {
+            await library.importDraft(draft, media);
+            opened();
+          }}
+          remove={library.remove}
         />
       )}
       {picker && (
         <ImagePicker
-          images={images}
+          images={[
+            ...photos.map((item) => item.image),
+            ...images.filter((img) => !imageUrls.has(img.src)),
+          ]}
+          imageUrls={imageUrls}
           initial={picker.initial}
           close={() => setPicker(undefined)}
           choose={choose}

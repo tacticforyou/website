@@ -28,6 +28,7 @@ export function ArticleView({
   sidebar,
   related,
   maskDraft,
+  imageUrls,
   fields,
   children,
 }: {
@@ -37,6 +38,7 @@ export function ArticleView({
   related: { slug: string; card: ReactNode }[];
   children?: ReactNode;
   maskDraft?: boolean;
+  imageUrls?: Map<string, string>;
   fields?: {
     title: ReactNode;
     category: ReactNode;
@@ -82,6 +84,7 @@ export function ArticleView({
             (coverImage ? (
               <Image
                 {...coverImage}
+                src={imageUrls?.get(coverImage.src) ?? coverImage.src}
                 loading="eager"
                 sizes="(max-width:760px) 90vw, 42vw"
               />
@@ -115,7 +118,9 @@ export function ArticleView({
               title={fa ? "آنچه در این مطلب خواهید خواند" : "In this article"}
             />
             <div id="article-body" className="blog-prose">
-              {fields?.body ?? <ContentBody body={body} />}
+              {fields?.body ?? (
+                <ContentBody body={body} imageUrls={imageUrls} />
+              )}
             </div>
           </div>
           {sidebar}
