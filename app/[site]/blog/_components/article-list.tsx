@@ -5,18 +5,11 @@ import type { Article } from "@/lib/content/types";
 import { articlePath } from "@/lib/content/article-publication";
 import { ArticleDate } from "./article-meta";
 import { CollectionGrid } from "@/app/_landing/components/collection-grid";
-import { Gallery } from "@/app/_landing/components/gallery";
+import { getPublishedArticles } from "@/lib/content/articles";
 
-export async function ArticleList({
-  articles,
-  compact = false,
-}: {
-  articles: Article[];
-  compact?: boolean;
-}) {
-  const { siteLocale, blog, serviceTitles } = await getServerCopy();
+function articleCards(articles: Article[], compact: boolean) {
   const Heading = compact ? "h3" : "h2";
-  const cards = articles.map((article, index) => (
+  return articles.map((article, index) => (
     <Link
       className="story-card group"
       key={article.slug}
@@ -36,7 +29,7 @@ export async function ArticleList({
       <div className="px-3">
         <div className="mt-1 mb-4 flex flex-wrap justify-between gap-2 text-base text-studio-sage">
           <span>{article.category}</span>
-          <ArticleDate date={article.publishedAt} />
+          <ArticleDate locale={article.locale} date={article.publishedAt} />
         </div>
         <Heading className="text-[clamp(1.2rem,1.3vw,1.5rem)] leading-snug font-bold group-hover:text-studio-focus">
           {article.title}
@@ -44,13 +37,23 @@ export async function ArticleList({
         <p className="studio-text mt-2 line-clamp-2">{article.description}</p>
       </div>
       <span className="studio-pill">
-        {siteLocale === "fa" ? "مطالعه" : "Read article"}
+        {article.locale === "fa" ? "مطالعه" : "Read article"}
       </span>
     </Link>
   ));
-  return compact ? (
-    <Gallery label={blog.next}>{cards}</Gallery>
-  ) : (
+}
+
+export async function getRelatedCards() {
+  const { siteLocale } = await getServerCopy();
+  const articles = await getPublishedArticles(siteLocale);
+  const cards = articleCards(articles, true);
+  return articles.map(({ slug }, i) => ({ slug, card: cards[i] }));
+}
+
+export async function ArticleList({ articles }: { articles: Article[] }) {
+  const { serviceTitles } = await getServerCopy();
+  const cards = articleCards(articles, false);
+  return (
     <CollectionGrid
       serviceTitles={serviceTitles}
       articles

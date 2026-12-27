@@ -1,3 +1,4 @@
+import { DetailFrame } from "./detail-frame";
 import { getServerCopy } from "@/app/_landing/server-copy";
 import { EditorialWaterBackground } from "./water-background";
 import Link from "next/link";
@@ -62,26 +63,21 @@ export async function DetailHero({
 }) {
   const { siteLocale } = await getServerCopy();
   return (
-    <div id="top" className="detail-hero" data-section={path}>
-      <EditorialWaterBackground layout="detail" />
-      <SiteHeader path={path} />
-      <header className="studio-shell detail-intro">
-        <div>
-          <div className="detail-meta flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link className="studio-pill" href={back}>
-              {siteLocale === "fa" ? "بازگشت" : "Back"}
-            </Link>
-            <span>{label}</span>
-            {meta}
-          </div>
-          <h1 className="studio-title">
-            {title}
-            {subtitle && <span>{subtitle}</span>}
-          </h1>
-          {children}
-        </div>
-        <div className="detail-cover">{cover}</div>
-      </header>
-    </div>
+    <DetailFrame
+      path={path}
+      navigation={<SiteHeader path={path} />}
+      back={
+        <Link className="studio-pill" href={back}>
+          {siteLocale === "fa" ? "بازگشت" : "Back"}
+        </Link>
+      }
+      label={label}
+      title={title}
+      subtitle={subtitle}
+      meta={meta}
+      cover={cover}
+    >
+      {children}
+    </DetailFrame>
   );
 }

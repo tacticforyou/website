@@ -1,12 +1,18 @@
-import { getServerCopy } from "@/app/_landing/server-copy";
-import type { Article } from "@/lib/content/types";
-import { localeSettings } from "@/lib/i18n/locales";
+import type { ReactNode } from "react";
+import { getCopy } from "@/lib/i18n/messages";
+import { localeSettings, type Locale } from "@/lib/i18n/locales";
 
-export async function ArticleDate({ date }: { date: string }) {
-  const { siteLocale } = await getServerCopy();
+export function ArticleDate({
+  date,
+  locale,
+}: {
+  date: string;
+  locale: Locale;
+}) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   return (
     <time dateTime={date}>
-      {new Intl.DateTimeFormat(localeSettings[siteLocale].numberLocale, {
+      {new Intl.DateTimeFormat(localeSettings[locale].numberLocale, {
         dateStyle: "long",
         timeZone: "UTC",
       }).format(new Date(date + "T00:00:00Z"))}
@@ -14,18 +20,23 @@ export async function ArticleDate({ date }: { date: string }) {
   );
 }
 
-export async function ArticleMeta({ article }: { article: Article }) {
-  const { siteLocale, blog } = await getServerCopy();
-  const minutes = Math.max(
-    1,
-    Math.ceil(article.body.value.split(/\s+/u).length / 200),
-  );
+export function ArticleMeta({
+  locale,
+  body,
+  date,
+}: {
+  locale: Locale;
+  body: string;
+  date: ReactNode;
+}) {
+  const { blog } = getCopy(locale);
+  const minutes = Math.max(1, Math.ceil(body.split(/\s+/u).length / 200));
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-7 text-muted">
-      <ArticleDate date={article.publishedAt} />
+      {date}
       <span aria-hidden="true">·</span>
       <span>
-        {new Intl.NumberFormat(localeSettings[siteLocale].numberLocale).format(
+        {new Intl.NumberFormat(localeSettings[locale].numberLocale).format(
           minutes,
         )}{" "}
         {blog.readingTime}

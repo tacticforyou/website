@@ -56,6 +56,16 @@ npm run format:check
 
 See [AGENTS.md](AGENTS.md) for project conventions and the planned Payload field mapping.
 
+## Local blog editor
+
+Run `npm run preview:local` from `website/` and open [the Persian editor](http://localhost:3100/editor/blog). This starts only the Persian Next.js development server on loopback. On Linux it reuses a running preview from this checkout. For English, run `npm run dev:en` and open [the English editor](http://localhost:3101/editor/blog). Both editors are development-only.
+
+Edit the example or use **New article** to start blank. The browser keeps one draft per tab and locale across reloads. Export before closing the tab. Add a block from the side panel or insert one after a specific block with **+**. Enter at the end of a paragraph adds another paragraph. Lists take one item per line. Text accepts inline Markdown.
+
+The gallery reads `public/images/blog/`. Add lowercase, hyphenated WebP files there and reload to see them. Supply alt text for each image. The download references these files by path and does not bundle them. **Export Markdown** downloads `<slug>.md` with draft status and the current locale. Nothing writes to the repository or publishes from this page.
+
+The editor keeps ordered blocks in `lib/content/article-draft.ts`. Preview uses the public blog layout and `ArticleView`, including related articles, services, FAQ, contact section and footer. The floating controls return to editing or export the draft. A future authenticated blog preview can map Sanity and later Payload records into the same view. The editor has no CMS connection, credentials or publishing API.
+
 ## Independent blog publications
 
 The shared blog UI is at `/blog`; articles use `/blog/<slug>`. Persian articles live in `content/blog/fa/` and English articles in `content/blog/en/`. These are independently authored publications. Matching slugs do not imply a translation, neither language falls back to the other, and article language switches always lead to the other publication's `/blog` index. Blog metadata and sitemap entries do not declare language counterparts.

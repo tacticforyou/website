@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs both",
     "dev:both": "node scripts/dev.mjs both",
+    "preview:local": "node scripts/dev.mjs local",
     "dev:fa": "node scripts/dev.mjs fa",
     "dev:en": "node scripts/dev.mjs en",
     "build": "next build",

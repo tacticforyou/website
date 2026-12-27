@@ -136,6 +136,11 @@
   .blog-prose :where(strong) {
     @apply font-bold;
   }
+  .blog-prose pre {
+    @apply overflow-x-auto rounded-xl bg-canvas p-4 font-mono text-sm leading-relaxed;
+    direction: ltr;
+  }
+
   .blog-prose :where(blockquote) {
     @apply border-s-2 border-studio-sage ps-6 text-muted;
   }
